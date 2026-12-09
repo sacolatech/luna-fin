@@ -159,7 +159,7 @@ public class EmailChangeService {
               new OutgoingMail(
                   MailKind.EMAIL_CHANGE_CODE,
                   normalizedEmail,
-                  "GEFINC: código de confirmação",
+                  "Luna Fin: código de confirmação",
                   body,
                   userId);
 
@@ -262,7 +262,7 @@ public class EmailChangeService {
               new OutgoingMail(
                   MailKind.EMAIL_CHANGE_NOTICE,
                   oldEmail,
-                  "GEFINC: seu e-mail de acesso foi alterado",
+                  "Luna Fin: seu e-mail de acesso foi alterado",
                   MailTemplates.render("email-change-notice-old", Map.of()),
                   userId);
           mailService.send(oldNotice, DeliveryMode.WITH_RETRY);
@@ -271,7 +271,7 @@ public class EmailChangeService {
               new OutgoingMail(
                   MailKind.EMAIL_CHANGE_NOTICE,
                   newEmail,
-                  "GEFINC: seu e-mail de acesso foi alterado",
+                  "Luna Fin: seu e-mail de acesso foi alterado",
                   MailTemplates.render("email-change-notice-new", Map.of()),
                   userId);
           mailService.send(newNotice, DeliveryMode.WITH_RETRY);

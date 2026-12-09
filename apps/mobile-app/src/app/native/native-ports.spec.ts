@@ -42,9 +42,9 @@ describe('portas para os plugins nativos', () => {
   it('biometria: autentica com o texto do motivo e nunca permite a senha do aparelho no lugar', async () => {
     biometric.authenticate.mockResolvedValue(undefined);
 
-    await biometricPort().authenticate('Desbloquear o GEFINC');
+    await biometricPort().authenticate('Desbloquear o Luna Fin');
 
-    expect(biometric.authenticate).toHaveBeenCalledWith(expect.objectContaining({ reason: 'Desbloquear o GEFINC', allowDeviceCredential: false }));
+    expect(biometric.authenticate).toHaveBeenCalledWith(expect.objectContaining({ reason: 'Desbloquear o Luna Fin', allowDeviceCredential: false }));
   });
 
   it.each([

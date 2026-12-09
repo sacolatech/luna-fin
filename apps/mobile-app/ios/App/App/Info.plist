@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>GEFINC</string>
+        <string>Luna Fin</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,6 +67,6 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>O GEFINC usa o Face ID para desbloquear o aplicativo e proteger seus dados financeiros.</string>
+	<string>O Luna Fin usa o Face ID para desbloquear o aplicativo e proteger seus dados financeiros.</string>
 </dict>
 </plist>

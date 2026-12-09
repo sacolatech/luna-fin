@@ -1,6 +1,6 @@
 Olá,
 
-Você foi convidado(a) a criar uma conta no GEFINC.
+Você foi convidado(a) a criar uma conta no Luna Fin.
 
 Para concluir o cadastro, acesse o link abaixo. Ele é válido por {{validade}} e só pode ser usado uma vez:
 
@@ -8,4 +8,4 @@ Para concluir o cadastro, acesse o link abaixo. Ele é válido por {{validade}} 
 
 Se você não esperava este convite, ignore esta mensagem: nenhuma conta será criada.
 
-Equipe GEFINC
+Equipe Luna Fin

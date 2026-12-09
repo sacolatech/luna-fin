@@ -12,7 +12,7 @@ import { MoreMenu } from './more-menu';
 interface Tab {
   path: string;
   label: string;
-  /** Nome do ícone no conjunto do GEFINC. */
+  /** Nome do ícone no conjunto do Luna Fin. */
   icon: string;
   exact: boolean;
 }

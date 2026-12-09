@@ -19,18 +19,18 @@ describe('gef-logo', () => {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('gef-logo'));
   }
 
-  it('mostra o símbolo com nome acessível GEFINC', () => {
+  it('mostra o símbolo com nome acessível Luna Fin', () => {
     const [, symbol] = render();
     const svg = symbol.querySelector('svg');
     expect(svg?.getAttribute('role')).toBe('img');
-    expect(svg?.getAttribute('aria-label')).toBe('GEFINC');
+    expect(svg?.getAttribute('aria-label')).toBe('Luna Fin');
     expect(symbol.textContent?.trim()).toBe('');
   });
 
-  it('a variante com nome mostra o texto GEFINC visível', () => {
+  it('a variante com nome mostra o texto Luna Fin visível', () => {
     const [fallback, , full] = render();
-    expect(full.textContent).toContain('GEFINC');
-    expect(fallback.textContent).toContain('GEFINC');
+    expect(full.textContent).toContain('Luna Fin');
+    expect(fallback.textContent).toContain('Luna Fin');
   });
 
   it('respeita o tamanho informado', () => {

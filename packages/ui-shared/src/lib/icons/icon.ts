@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { iconPaths } from './icon-set';
 
 /**
- * Ícone do conjunto do GEFINC. Sem `label` é decorativo (o texto ao lado diz o que é); com `label` vira
+ * Ícone do conjunto do Luna Fin. Sem `label` é decorativo (o texto ao lado diz o que é); com `label` vira
  * uma imagem com nome acessível.
  */
 @Component({

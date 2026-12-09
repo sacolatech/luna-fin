@@ -148,7 +148,7 @@ class MailStartTlsIT {
                       new OutgoingMail(
                           MailKind.TEST,
                           DESTINATARIO,
-                          "GEFINC: teste STARTTLS",
+                          "Luna Fin: teste STARTTLS",
                           "Mensagem enviada com STARTTLS obrigatório.",
                           null),
                       DeliveryMode.SYNC_ONCE);
@@ -165,7 +165,7 @@ class MailStartTlsIT {
     JsonNode body = fetchMessages();
     assertThat(body.get("total").asInt()).isEqualTo(1);
     JsonNode message = body.get("messages").get(0);
-    assertThat(message.get("Subject").asText()).isEqualTo("GEFINC: teste STARTTLS");
+    assertThat(message.get("Subject").asText()).isEqualTo("Luna Fin: teste STARTTLS");
     assertThat(message.get("To").get(0).get("Address").asText()).isEqualTo(DESTINATARIO);
   }
 

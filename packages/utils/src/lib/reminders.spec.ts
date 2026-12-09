@@ -21,7 +21,7 @@ describe('planReminders (avisos locais de vencimento)', () => {
         at: at(2026, 11, 10, 20),
         kind: 'DUE_TOMORROW',
         count: 3,
-        title: 'GEFINC',
+        title: 'Luna Fin',
         body: '3 contas vencem amanhã',
         route: '/lancamentos?status=PENDING&month=2026-11',
       },
@@ -101,7 +101,7 @@ describe('planReminders (avisos locais de vencimento)', () => {
     for (const p of plan) {
       expect(p.body).toMatch(/^\d+ contas? (vence|vencem|atrasadas?)( amanhã| hoje)?$|^\d+ conta atrasada$/);
       expect(p.body).not.toMatch(/R\$|\d+[,.]\d{2}/);
-      expect(p.title).toBe('GEFINC');
+      expect(p.title).toBe('Luna Fin');
     }
   });
 });

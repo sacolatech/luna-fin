@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: GEFINC API
+  title: Luna Fin API
   version: 1.0.0
   description: |
-    Contrato da API REST do GEFINC (gestão financeira pessoal).
+    Contrato da API REST do Luna Fin (gestão financeira pessoal).
 
     Convenções:
     - Valores monetários são **strings decimais** com 2 casas (`"1234.56"`), nunca números JSON.

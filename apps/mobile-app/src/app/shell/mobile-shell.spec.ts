@@ -200,7 +200,7 @@ describe('shell do app móvel', () => {
   it('tem cabeçalho com a marca respeitando a área segura superior', async () => {
     const { el } = await open('/');
     const header = el.querySelector('header.gef-app-header') as HTMLElement;
-    expect(header.textContent).toContain('GEFINC');
+    expect(header.textContent).toContain('Luna Fin');
   });
 
   const chipOf = (el: HTMLElement) => el.querySelector('header [data-testid="account-chip"]') as HTMLButtonElement;

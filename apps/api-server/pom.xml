@@ -14,7 +14,7 @@
   <artifactId>gefinc-api-server</artifactId>
   <version>0.1.0</version>
   <name>gefinc-api-server</name>
-  <description>API do GEFINC - Gestão Financeira Pessoal</description>
+  <description>API do Luna Fin - Gestão Financeira Pessoal</description>
 
   <properties>
     <java.version>21</java.version>

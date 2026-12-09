@@ -8,7 +8,7 @@ const p = (d: string, fill?: string): IconPath => (fill ? { d, fill } : { d });
 const card = (fill: string): IconPath[] => [p('M3 6h18v12H3z', fill), p('M3 10h18M7 15h4')];
 
 /**
- * Conjunto único de ícones do GEFINC (traço de 1,75 px, pontas arredondadas, `currentColor`):
+ * Conjunto único de ícones do Luna Fin (traço de 1,75 px, pontas arredondadas, `currentColor`):
  * contas e cartões, navegação, ações, natureza (receita/despesa) e status. Sem dependências externas
  * e sem marcas registradas; as chaves de conta são as do contrato (`ACCOUNT_ICONS`).
  */

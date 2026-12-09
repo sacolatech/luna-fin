@@ -82,7 +82,7 @@ export class RemindersService {
       if (permission !== 'granted') {
         return {
           ok: false,
-          message: 'Para receber lembretes, libere as notificações do GEFINC nas configurações do aparelho e tente de novo.',
+          message: 'Para receber lembretes, libere as notificações do Luna Fin nas configurações do aparelho e tente de novo.',
         };
       }
     }

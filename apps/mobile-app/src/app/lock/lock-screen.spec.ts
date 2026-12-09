@@ -50,7 +50,7 @@ describe('LockScreen', () => {
     const screen = el.querySelector('[data-testid="lock-screen"]') as HTMLElement;
     expect(screen.getAttribute('role')).toBe('dialog');
     expect(screen.getAttribute('aria-modal')).toBe('true');
-    expect(screen.textContent).toContain('GEFINC');
+    expect(screen.textContent).toContain('Luna Fin');
     expect(screen.textContent).not.toMatch(/R\$/);
     expect(lock.unlock).toHaveBeenCalledTimes(1);
   });

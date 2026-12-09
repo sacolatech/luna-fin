@@ -46,7 +46,7 @@ class MailTemplatesTest {
   void cadaModeloExisteEmUtf8EUsaSoOsPlaceholdersDeclarados() throws IOException {
     for (Map.Entry<String, Set<String>> template : TEMPLATES.entrySet()) {
       String text = raw(template.getKey());
-      assertThat(text).as(template.getKey()).isNotBlank().startsWith("Olá,").contains("GEFINC");
+      assertThat(text).as(template.getKey()).isNotBlank().startsWith("Olá,").contains("Luna Fin");
       assertThat(MailTemplates.placeholders(template.getKey()))
           .as(template.getKey())
           .containsExactlyInAnyOrderElementsOf(template.getValue());

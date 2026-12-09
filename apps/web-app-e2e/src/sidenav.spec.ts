@@ -21,7 +21,7 @@ test.describe('menu lateral do web', () => {
     if (!box) throw new Error('Bounding box ausente');
     expect(box.x).toBeLessThan(2);
     expect(box.width).toBeGreaterThan(200);
-    await expect(side.getByLabel('GEFINC, ir para o painel')).toBeVisible();
+    await expect(side.getByLabel('Luna Fin, ir para o painel')).toBeVisible();
 
     for (const [name] of AREAS) {
       const link = side.getByRole('link', { name, exact: true });

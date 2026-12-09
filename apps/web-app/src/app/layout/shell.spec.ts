@@ -480,7 +480,7 @@ describe('Shell (menu lateral)', () => {
 
     it('os alvos do menu têm 44 px: logo, recolher e abrir menu usam a classe de 44 px (sem h-9)', async () => {
       const { el } = await setup(true);
-      const logo = el.querySelector('aside a[aria-label="GEFINC, ir para o painel"]') as HTMLElement;
+      const logo = el.querySelector('aside a[aria-label="Luna Fin, ir para o painel"]') as HTMLElement;
       expect(logo.className).toContain('min-h-11');
       expect(logo.className).toContain('min-w-11');
       for (const label of ['Recolher menu', 'Abrir menu']) {

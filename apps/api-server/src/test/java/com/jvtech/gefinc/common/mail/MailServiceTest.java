@@ -111,7 +111,7 @@ class MailServiceTest {
   }
 
   private static OutgoingMail mail(MailKind kind) {
-    return new OutgoingMail(kind, DESTINATARIO, "GEFINC: assunto", "Corpo " + LINK, 7L);
+    return new OutgoingMail(kind, DESTINATARIO, "Luna Fin: assunto", "Corpo " + LINK, 7L);
   }
 
   /** Ouvinte que guarda cada chamada. */
@@ -441,7 +441,7 @@ class MailServiceTest {
           assertThat(outcome.sent()).isTrue();
           assertThat(GREEN_MAIL.waitForIncomingEmail(5000, 1)).isTrue();
           MimeMessage message = GREEN_MAIL.getReceivedMessages()[0];
-          assertThat(message.getSubject()).isEqualTo("GEFINC: assunto");
+          assertThat(message.getSubject()).isEqualTo("Luna Fin: assunto");
           assertThat(String.valueOf(message.getContent())).contains("Corpo " + LINK);
           assertThat(message.getFrom()[0].toString()).isEqualTo(REMETENTE);
         });
@@ -606,7 +606,7 @@ class MailServiceTest {
 
           assertThat(GREEN_MAIL.waitForIncomingEmail(5000, 1)).isTrue();
           MimeMessage message = GREEN_MAIL.getReceivedMessages()[0];
-          assertThat(message.getSubject()).isEqualTo("GEFINC: redefinição de senha");
+          assertThat(message.getSubject()).isEqualTo("Luna Fin: redefinição de senha");
           assertThat(String.valueOf(message.getContent())).contains(LINK).doesNotContain("{{");
         });
   }

@@ -30,7 +30,7 @@ describe('App web', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('GEFINC');
+    expect(el.textContent).toContain('Luna Fin');
     expect(el.textContent).toContain('Sair');
 
     TestBed.inject(NoticeService).staleVersion();

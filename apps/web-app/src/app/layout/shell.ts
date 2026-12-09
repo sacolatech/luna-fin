@@ -93,7 +93,7 @@ function writeCollapsed(collapsed: boolean): void {
         [attr.data-collapsed]="collapsed() ? 'true' : null"
       >
         <div class="gef-sidenav-head">
-          <a routerLink="/" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg" aria-label="GEFINC, ir para o painel">
+          <a routerLink="/" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg" aria-label="Luna Fin, ir para o painel">
             <gef-logo [variant]="collapsed() ? 'symbol' : 'full'" [size]="32" />
           </a>
           <button

@@ -94,8 +94,8 @@ export function biometricPort(): BiometricPort {
     },
     authenticate: async (reason) => {
       try {
-        // Só a biometria: a senha do aparelho não substitui o desbloqueio do GEFINC.
-        await BiometricAuth.authenticate({ reason, cancelTitle: 'Cancelar', allowDeviceCredential: false, androidTitle: 'GEFINC', androidSubtitle: reason });
+        // Só a biometria: a senha do aparelho não substitui o desbloqueio do Luna Fin.
+        await BiometricAuth.authenticate({ reason, cancelTitle: 'Cancelar', allowDeviceCredential: false, androidTitle: 'Luna Fin', androidSubtitle: reason });
       } catch (error) {
         throw toFailure(error);
       }

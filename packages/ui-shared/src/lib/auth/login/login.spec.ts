@@ -25,10 +25,10 @@ describe('Login', () => {
   }
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
-  it('mostra o logo do GEFINC no cartão de acesso', async () => {
+  it('mostra o logo do Luna Fin no cartão de acesso', async () => {
     const { el } = await setup();
-    expect(el.querySelector('gef-auth-card gef-logo svg[aria-label="GEFINC"]')).not.toBeNull();
-    expect(el.querySelector('gef-logo')?.textContent).toContain('GEFINC');
+    expect(el.querySelector('gef-auth-card gef-logo svg[aria-label="Luna Fin"]')).not.toBeNull();
+    expect(el.querySelector('gef-logo')?.textContent).toContain('Luna Fin');
   });
 
   it('não chama a API com o formulário inválido', async () => {

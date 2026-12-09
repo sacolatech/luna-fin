@@ -6,7 +6,7 @@ const rgb = (r: number, g: number, b: number) => `rgb(${r}, ${g}, ${b})`;
 test.describe('identidade visual Aurora FinTech (app)', () => {
   test('telas de acesso mostram o logo, o fundo escuro (padrão da suíte) e a fonte da marca', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.locator('gef-auth-card gef-logo svg[aria-label="GEFINC"]')).toBeVisible();
+    await expect(page.locator('gef-auth-card gef-logo svg[aria-label="Luna Fin"]')).toBeVisible();
     const style = await page.evaluate(() => ({
       body: getComputedStyle(document.body).backgroundColor,
       font: getComputedStyle(document.body).fontFamily,
@@ -20,7 +20,7 @@ test.describe('identidade visual Aurora FinTech (app)', () => {
   test('o cabeçalho do app mostra o logo e a barra de abas usa o conjunto único de ícones', async ({ page, request }) => {
     const user = await newUser(request);
     await signIn(page, user.email);
-    await expect(page.locator('header gef-logo svg[aria-label="GEFINC"]')).toBeVisible();
+    await expect(page.locator('header gef-logo svg[aria-label="Luna Fin"]')).toBeVisible();
     const tabs = page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link');
     await expect(tabs).toHaveCount(4);
     for (const tab of await tabs.all()) {

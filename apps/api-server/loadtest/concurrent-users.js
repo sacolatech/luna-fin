@@ -1,5 +1,5 @@
 /*
- * Teste de carga do GEFINC (SC-008): 1.000 usuários simultâneos nos fluxos de lançamento, painel e
+ * Teste de carga do Luna Fin (SC-008): 1.000 usuários simultâneos nos fluxos de lançamento, painel e
  * projeção de faturas. Rode sob demanda e antes de releases (não faz parte da pipeline padrão).
  *
  * Pré-requisitos:

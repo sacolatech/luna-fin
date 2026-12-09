@@ -69,7 +69,7 @@ class EmailOutboxWorkerTest {
             new OutgoingMail(
                 MailKind.PASSWORD_RESET,
                 EMAIL,
-                "GEFINC: redefinição de senha",
+                "Luna Fin: redefinição de senha",
                 "Corpo com link",
                 10L));
   }

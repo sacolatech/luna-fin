@@ -157,7 +157,7 @@ public class PendingCommunicationService {
         return new OutgoingMail(
             MailKind.DELETION_NOTICE,
             recipient,
-            "GEFINC: exclusão de conta",
+            "Luna Fin: exclusão de conta",
             body,
             comm.getUserId());
       } else {
@@ -169,7 +169,7 @@ public class PendingCommunicationService {
         return new OutgoingMail(
             MailKind.DELETION_NOTICE,
             recipient,
-            "GEFINC: exclusão de conta",
+            "Luna Fin: exclusão de conta",
             body,
             comm.getUserId());
       }
@@ -182,7 +182,7 @@ public class PendingCommunicationService {
         return new OutgoingMail(
             MailKind.CANCELLATION_NOTICE,
             recipient,
-            "GEFINC: exclusão de conta cancelada",
+            "Luna Fin: exclusão de conta cancelada",
             body,
             comm.getUserId());
       } else {
@@ -190,7 +190,7 @@ public class PendingCommunicationService {
         return new OutgoingMail(
             MailKind.CANCELLATION_NOTICE,
             recipient,
-            "GEFINC: exclusão de conta cancelada",
+            "Luna Fin: exclusão de conta cancelada",
             body,
             comm.getUserId());
       }

@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/gefinc-wordmark-dark-1200.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/brand/gefinc-wordmark-light-1200.png" />
-  <img alt="GEFINC — Gestão Financeira Pessoal" src="docs/brand/gefinc-wordmark-1200.png" width="420" />
+  <img alt="Luna Fin — Gestão Financeira Pessoal" src="docs/brand/gefinc-wordmark-1200.png" width="420" />
 </picture>
 
 ### Gestão Financeira Pessoal — Web & Mobile em Monorepo
@@ -35,7 +35,7 @@ Controle completo de contas PF/PJ, cartões de crédito, crediário, transferên
 
 ## 💡 Sobre o Projeto
 
-O **GEFINC** é um sistema completo de gestão financeira pessoal construído como monorepo [Nx](https://nx.dev/), compartilhando contrato OpenAPI 3.1, regras utilitárias e componentes de interface entre o **Web App** (desktop/gestão analítica) e o **Mobile App** (Android/iOS via Ionic + Capacitor), servidos por uma API REST segura em **Java 21 + Spring Boot 3.5** com **PostgreSQL 16**.
+O **Luna Fin** é um sistema completo de gestão financeira pessoal construído como monorepo [Nx](https://nx.dev/), compartilhando contrato OpenAPI 3.1, regras utilitárias e componentes de interface entre o **Web App** (desktop/gestão analítica) e o **Mobile App** (Android/iOS via Ionic + Capacitor), servidos por uma API REST segura em **Java 21 + Spring Boot 3.5** com **PostgreSQL 16**.
 
 A aplicação combina design de alta legibilidade em temas **escuro e claro** (sistema visual **Aurora FinTech** com suporte a superfícies *Liquid Glass*), paridade funcional entre Web e Mobile, operação **offline-first** no celular com sincronização automática sem duplicação, e governança operacional completa (painel administrativo, trilha de auditoria, modo de manutenção e conformidade LGPD).
 
@@ -225,7 +225,7 @@ npx nx run web-app:check-prod-bundle
 
 ## 🎨 Identidade Visual (Aurora FinTech)
 
-O GEFINC segue o design system **Aurora FinTech** ([docs/gefinc_identidade_visual_design_system.md](docs/gefinc_identidade_visual_design_system.md)):
+O Luna Fin segue o design system **Aurora FinTech** ([docs/gefinc_identidade_visual_design_system.md](docs/gefinc_identidade_visual_design_system.md)):
 - **Paleta:** fundo escuro `#090D16`, superfície `#131B2E`, verde-esmeralda `#00E599`, ciano `#00B4D8`, violeta `#7C3AED` e paleta clara equivalente.
 - **Tipografia & Ícones:** fonte *Plus Jakarta Sans Variable* e conjunto unificado de ícones (`gef-icon`).
 - **Assets gerados automaticamente:** a partir do SVG-fonte (`packages/ui-shared/src/brand/gefinc-symbol.svg`), todos os favicons, manifesto PWA, ícones Android/iOS, telas de abertura e wordmarks (claro/escuro) são gerados com:
@@ -294,5 +294,8 @@ O repositório inclui a stack completa de produção em [`docker-compose.selfhos
 ---
 
 ## 📄 Licença
+
+
+O Luna Fin é baseado no projeto [GEFINC](https://github.com/jaovinic/gefinc), criado por João VFS e distribuído sob a Licença MIT.
 
 Este projeto está licenciado sob a **Licença MIT** — consulte o arquivo [LICENSE](LICENSE) para mais detalhes.

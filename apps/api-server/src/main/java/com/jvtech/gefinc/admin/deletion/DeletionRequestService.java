@@ -320,7 +320,7 @@ public class DeletionRequestService {
           new OutgoingMail(
               MailKind.DELETION_NOTICE,
               target.getEmail(),
-              "GEFINC: exclusão de conta",
+              "Luna Fin: exclusão de conta",
               body,
               target.getId());
     } else {
@@ -332,7 +332,7 @@ public class DeletionRequestService {
           new OutgoingMail(
               MailKind.DELETION_NOTICE,
               target.getEmail(),
-              "GEFINC: exclusão de conta",
+              "Luna Fin: exclusão de conta",
               body,
               target.getId());
     }
@@ -371,7 +371,7 @@ public class DeletionRequestService {
           new OutgoingMail(
               MailKind.CANCELLATION_NOTICE,
               target.getEmail(),
-              "GEFINC: exclusão de conta cancelada",
+              "Luna Fin: exclusão de conta cancelada",
               body,
               target.getId());
     } else {
@@ -380,7 +380,7 @@ public class DeletionRequestService {
           new OutgoingMail(
               MailKind.CANCELLATION_NOTICE,
               target.getEmail(),
-              "GEFINC: exclusão de conta cancelada",
+              "Luna Fin: exclusão de conta cancelada",
               body,
               target.getId());
     }

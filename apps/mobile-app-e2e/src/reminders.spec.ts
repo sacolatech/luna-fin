@@ -55,7 +55,7 @@ test.describe('lembretes de vencimento', () => {
     await toggle(page, 'Contas que vencem amanhã').check();
     await expect.poll(() => bodies(page)).toEqual(['2 contas vencem amanhã']);
     const [notification] = await scheduled(page);
-    expect(notification.title).toBe('GEFINC');
+    expect(notification.title).toBe('Luna Fin');
     expect(JSON.stringify(notification)).not.toMatch(/Aluguel|Internet|R\$|1000|100,/);
     expect(new Date(notification.at).getHours()).toBe(23);
 

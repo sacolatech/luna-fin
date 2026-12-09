@@ -6,8 +6,8 @@ const rgb = (r: number, g: number, b: number) => `rgb(${r}, ${g}, ${b})`;
 test.describe('identidade visual Aurora FinTech (web)', () => {
   test('telas de acesso mostram o logo, o fundo escuro, a superfície de vidro e a fonte da marca', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.locator('gef-auth-card gef-logo svg[aria-label="GEFINC"]')).toBeVisible();
-    await expect(page.locator('gef-auth-card gef-logo')).toContainText('GEFINC');
+    await expect(page.locator('gef-auth-card gef-logo svg[aria-label="Luna Fin"]')).toBeVisible();
+    await expect(page.locator('gef-auth-card gef-logo')).toContainText('Luna Fin');
 
     const style = await page.evaluate(() => {
       const card = document.querySelector('gef-auth-card section') as HTMLElement;
@@ -34,7 +34,7 @@ test.describe('identidade visual Aurora FinTech (web)', () => {
 
   test('a área autenticada mostra o logo no menu lateral', async ({ page }) => {
     await register(page, uniqueEmail());
-    await expect(page.getByTestId('sidenav').locator('gef-logo svg[aria-label="GEFINC"]')).toBeVisible();
+    await expect(page.getByTestId('sidenav').locator('gef-logo svg[aria-label="Luna Fin"]')).toBeVisible();
   });
 
   test('favicons, ícone de toque e manifesto estão declarados e carregam', async ({ page, request }) => {
@@ -53,7 +53,7 @@ test.describe('identidade visual Aurora FinTech (web)', () => {
     const manifestHref = hrefs.find((h) => h.endsWith('manifest.webmanifest'));
     if (!manifestHref) throw new Error('Manifest não encontrado');
     const manifest = await (await request.get(manifestHref)).json();
-    expect(manifest.name).toContain('GEFINC');
+    expect(manifest.name).toContain('Luna Fin');
     expect(manifest.theme_color).toBe('#090D16');
     for (const icon of manifest.icons as { src: string }[]) {
       expect((await request.get(new URL(icon.src, hrefs[0]).href)).ok(), icon.src).toBe(true);

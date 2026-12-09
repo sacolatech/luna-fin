@@ -3,7 +3,7 @@ import { Component, computed, input } from '@angular/core';
 let nextGradient = 0;
 
 /**
- * Logo do GEFINC: o símbolo (hexágono com seta de crescimento e barras de parcelas, no gradiente
+ * Logo do Luna Fin: o símbolo (lua crescente com barras de crescimento, no gradiente
  * Aurora FinTech) sozinho ou junto do nome. O desenho é o mesmo de `src/brand/gefinc-symbol.svg`.
  */
 @Component({
@@ -14,7 +14,7 @@ let nextGradient = 0;
       [attr.width]="size()"
       [attr.height]="size()"
       role="img"
-      aria-label="GEFINC"
+      aria-label="Luna Fin"
       focusable="false"
     >
       <defs>
@@ -23,27 +23,13 @@ let nextGradient = 0;
           <stop offset="1" stop-color="#00B4D8" />
         </linearGradient>
       </defs>
-      <path
-        d="M64 8 L113 36 V92 L64 120 L15 92 V36 Z"
-        fill="none"
-        [attr.stroke]="gradientRef"
-        stroke-width="7"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M38 74 L82 30 M64 30 H82 V48"
-        fill="none"
-        [attr.stroke]="gradientRef"
-        stroke-width="7"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <rect x="44" y="80" width="10" height="16" rx="2.5" [attr.fill]="gradientRef" />
-      <rect x="60" y="68" width="10" height="28" rx="2.5" [attr.fill]="gradientRef" />
-      <rect x="76" y="56" width="10" height="40" rx="2.5" [attr.fill]="gradientRef" />
+      <path d="M52.4 16.3 A50 50 0 1 0 106.1 79.7 A42 42 0 0 1 52.4 16.3 Z" [attr.fill]="gradientRef" />
+      <rect x="66" y="54" width="9" height="16" rx="2.5" [attr.fill]="gradientRef" />
+      <rect x="80" y="42" width="9" height="28" rx="2.5" [attr.fill]="gradientRef" />
+      <rect x="94" y="30" width="9" height="40" rx="2.5" [attr.fill]="gradientRef" />
     </svg>
     @if (showName()) {
-      <span class="gef-wordmark" [style.font-size.px]="size() * 0.6">GEFINC</span>
+      <span class="gef-wordmark" [style.font-size.px]="size() * 0.6">Luna Fin</span>
     }
   `,
   host: { class: 'inline-flex items-center gap-2' },

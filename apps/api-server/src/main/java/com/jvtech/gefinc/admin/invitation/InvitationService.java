@@ -44,7 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InvitationService {
 
-  private static final String INVITATION_SUBJECT = "GEFINC: convite para criar sua conta";
+  private static final String INVITATION_SUBJECT = "Luna Fin: convite para criar sua conta";
 
   private final InvitationRepository invitations;
   private final UserRepository users;

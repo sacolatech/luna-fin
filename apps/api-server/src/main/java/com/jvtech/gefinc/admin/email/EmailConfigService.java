@@ -81,7 +81,7 @@ public class EmailConfigService {
                   new OutgoingMail(
                       MailKind.TEST,
                       email,
-                      "GEFINC: e-mail de teste",
+                      "Luna Fin: e-mail de teste",
                       MailTemplates.render("test", Map.of()),
                       adminId),
                   DeliveryMode.SYNC_ONCE);

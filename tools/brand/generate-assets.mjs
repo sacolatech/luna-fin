@@ -9,7 +9,7 @@
  */
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIco } from './ico.mjs';
 
@@ -50,11 +50,11 @@ function tile({ size, shape = 'none', scale = 0.62, white = false, border = fals
 
 /** Logo com o nome: o símbolo e o texto em Plus Jakarta Sans (a fonte vai embutida para a renderização). */
 function wordmark({ height, textColor = WORDMARK_TEXT }) {
-  const width = Math.round(height * (440 / 128));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 440 128">
+  const width = Math.round(height * (470 / 128));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 470 128">
 <style>@font-face{font-family:'Plus Jakarta Sans Variable';src:url(data:font/woff2;base64,${fontBase64}) format('woff2');font-weight:200 800}</style>
 ${symbolInner}
-<text x="140" y="82" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="64" font-weight="800" letter-spacing="3" fill="${textColor}">GEFINC</text></svg>`;
+<text x="140" y="82" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="64" font-weight="800" letter-spacing="3" fill="${textColor}">Luna Fin</text></svg>`;
 }
 
 const outputs = [];
@@ -107,8 +107,8 @@ for (const app of ['web-app', 'mobile-app']) {
     `${pub}/manifest.webmanifest`,
     JSON.stringify(
       {
-        name: 'GEFINC – Gestão Financeira Pessoal',
-        short_name: 'GEFINC',
+        name: 'Luna Fin – Gestão Financeira Pessoal',
+        short_name: 'Luna Fin',
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
@@ -163,7 +163,7 @@ for (const app of ['web-app', 'mobile-app']) {
   <rect width="1200" height="630" fill="url(#og-c)"/>
   <rect x="48" y="48" width="1104" height="534" rx="28" fill="${SURFACE}" fill-opacity="0.65" stroke="#94A3B8" stroke-opacity="0.22" stroke-width="1.5"/>
   <g transform="translate(96 108) scale(0.72)">${symbolInner}</g>
-  <text x="206" y="168" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="48" font-weight="800" letter-spacing="4" fill="${WORDMARK_TEXT}">GEFINC</text>
+  <text x="206" y="168" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="48" font-weight="800" letter-spacing="4" fill="${WORDMARK_TEXT}">Luna Fin</text>
   <text x="96" y="292" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="56" font-weight="800" fill="${WORDMARK_TEXT}">Gestão financeira pessoal</text>
   <text x="96" y="362" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="56" font-weight="800" fill="url(#og-accent)">clara, rápida e sem ruído.</text>
   <text x="96" y="432" font-family="'Plus Jakarta Sans Variable',sans-serif" font-size="26" font-weight="500" fill="#94A3B8">Contas, cartões, faturas, crediário e fluxo de caixa no desktop e no celular.</text>
@@ -230,7 +230,7 @@ function walk(dir) {
   });
 }
 const splashFiles = [
-  ...walk(join(root, res)).filter((f) => f.endsWith('/splash.png')),
+  ...walk(join(root, res)).filter((f) => /[\\/]splash\.png$/.test(f)),
   ...walk(join(root, 'apps/mobile-app/ios/App/App/Assets.xcassets/Splash.imageset')).filter((f) => f.endsWith('.png')),
 ];
 for (const absolute of splashFiles) {
@@ -239,7 +239,7 @@ for (const absolute of splashFiles) {
   const left = Math.round((width - logo) / 2);
   const top = Math.round((height - logo) / 2);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${BG}"/><g transform="translate(${left} ${top}) scale(${logo / 128})">${symbolInner}</g></svg>`;
-  await renderPng(absolute.replace(`${root}/`, ''), svg, width, height, false);
+  await renderPng(relative(root, absolute), svg, width, height, false);
 }
 
 // ---------------------------------------------------------------- iOS (ícone 1024, sem transparência)

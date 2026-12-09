@@ -63,7 +63,7 @@ export class AppLockService {
     if (!check.available) {
       return { ok: false, reason: 'unavailable', message: check.reason ?? MESSAGES.notEnrolled };
     }
-    const confirmed = await this.confirm('Confirme para ativar o bloqueio do GEFINC');
+    const confirmed = await this.confirm('Confirme para ativar o bloqueio do Luna Fin');
     if (!confirmed.ok) {
       return confirmed;
     }
@@ -72,7 +72,7 @@ export class AppLockService {
   }
 
   async disable(): Promise<LockChange> {
-    const confirmed = await this.confirm('Confirme para desativar o bloqueio do GEFINC');
+    const confirmed = await this.confirm('Confirme para desativar o bloqueio do Luna Fin');
     if (!confirmed.ok) {
       return confirmed;
     }
@@ -83,7 +83,7 @@ export class AppLockService {
 
   async unlock(): Promise<void> {
     try {
-      await this.askBiometric('Desbloquear o GEFINC');
+      await this.askBiometric('Desbloquear o Luna Fin');
       this.locked.set(false);
       this.failures.set(0);
       this.message.set(null);

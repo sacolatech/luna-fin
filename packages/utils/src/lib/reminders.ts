@@ -59,7 +59,7 @@ export function planReminders(summary: DueSummaryInput, prefs: ReminderPrefs, no
       at,
       kind,
       count,
-      title: 'GEFINC',
+      title: 'Luna Fin',
       body,
       route: `/lancamentos?status=PENDING&month=${iso(routeDay).slice(0, 7)}`,
     });

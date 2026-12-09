@@ -34,7 +34,7 @@ public class MailService {
 
   private static final Pattern EMAIL_ADDRESS = Pattern.compile("[^\\s<>\"',;:]+@[^\\s<>\"',;]+");
   private static final int MAX_CAUSE_LENGTH = 200;
-  private static final String PASSWORD_RESET_SUBJECT = "GEFINC: redefinição de senha";
+  private static final String PASSWORD_RESET_SUBJECT = "Luna Fin: redefinição de senha";
 
   private final JavaMailSender sender;
   private final AppProperties properties;
