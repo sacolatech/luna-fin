@@ -1,4 +1,7 @@
+// Produção (Render): o site e a API ficam no mesmo endereço. O site estático encaminha `/api/*`
+// para o serviço da API (regra de rewrite em `render.yaml`), então o cookie de sessão
+// (SameSite=Strict) funciona sem domínio próprio.
 export const environment = {
-  apiUrl: 'https://api.gefinc.tech/api/v1',
-  mobileUrl: 'https://m.gefinc.tech',
+  apiUrl: '/api/v1',
+  mobileUrl: '/',
 };
