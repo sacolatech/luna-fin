@@ -1,0 +1,24 @@
+{
+  "name": "luna-fin-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API do Luna Fin em TypeScript (Hono + Postgres)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx --env-file=../../.env.local src/server.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "hono": "^4.13.0",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^1.19.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": { "node": ">=20" }
+}

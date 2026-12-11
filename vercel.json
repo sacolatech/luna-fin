@@ -2,9 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "api": {
-      "root": "apps/api-server",
-      "runtime": "container",
-      "entrypoint": "Dockerfile.vercel"
+      "root": "apps/api-node",
+      "framework": "hono",
+      "entrypoint": "src/index.ts",
+      "installCommand": "npm ci --no-audit --no-fund",
+      "buildCommand": "npx tsc --noEmit"
     },
     "web": {
       "root": ".",
