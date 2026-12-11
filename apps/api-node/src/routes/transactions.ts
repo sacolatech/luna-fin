@@ -182,9 +182,20 @@ function requireFixed(group: Group, message: string): void {
 
 export const groups = new Hono<Env>();
 
-groups.post('/', async (c) => {
-  const userId = await currentUser(c);
-  const r = await readBody(c.req.raw);
+type GroupInput = {
+  description: string;
+  recurrenceType: RecurrenceType;
+  totalAmount: string;
+  totalInstallments: number | null;
+  accountId: number;
+  categoryId: number;
+  purchaseDate: string;
+  firstDueDate: string | null;
+  payNow: boolean;
+};
+
+/** Lê e valida o corpo de cadastro (e de relançamento) de um lançamento; quem chama faz o `r.check()`. */
+function readGroupInput(r: Awaited<ReturnType<typeof readBody>>): GroupInput {
   const description = r.str('description');
   const recurrenceType = r.enumOf('recurrenceType', RECURRENCE_TYPES);
   const totalAmount = r.money('totalAmount');
@@ -204,9 +215,28 @@ groups.post('/', async (c) => {
   r.require('accountId', accountId, 'Informe a conta.');
   r.require('categoryId', categoryId, 'Informe a categoria.');
   r.require('purchaseDate', purchaseDate, 'Informe a data da compra.');
-  r.check();
+  return {
+    description: description!,
+    recurrenceType: recurrenceType!,
+    totalAmount: totalAmount!,
+    totalInstallments,
+    accountId: accountId!,
+    categoryId: categoryId!,
+    purchaseDate: purchaseDate!,
+    firstDueDate,
+    payNow,
+  };
+}
 
-  const groupId = await tx(async (client) => {
+/** Grava o lançamento e as ocorrências; devolve o grupo, a conta e as ocorrências criadas. */
+async function insertGroup(
+  client: Db,
+  userId: number,
+  input: GroupInput,
+): Promise<{ group: Group; created: Tx[]; account: Account }> {
+  const { description, recurrenceType, totalAmount, totalInstallments, accountId, categoryId, purchaseDate, firstDueDate, payNow } =
+    input;
+  {
     const account = await findAccount(client, userId, accountId!);
     if (!account) throw notFound('Conta não encontrada.');
     if (!account.active) {
@@ -307,8 +337,19 @@ groups.post('/', async (c) => {
         [first.id],
       );
     }
+    return { group: group!, created: created!, account };
+  }
+}
+
+groups.post('/', async (c) => {
+  const userId = await currentUser(c);
+  const r = await readBody(c.req.raw);
+  const input = readGroupInput(r);
+  r.check();
+  const groupId = await tx(async (client) => {
+    const { group } = await insertGroup(client, userId, input);
     await settleDueIncome(client, userId);
-    return group!.id;
+    return group.id;
   });
   return c.json(await groupDetail(db, userId, groupId), 201);
 });
@@ -357,6 +398,82 @@ groups.put('/:id', async (c) => {
     return groupDetail(client, userId, id);
   });
   return c.json(result);
+});
+
+/**
+ * Edição completa ("relançar"): troca natureza, conta, categoria, valor, datas e tipo de uma vez.
+ * O lançamento antigo é refeito com os dados novos; o que já estava pago continua pago
+ * (mesma parcela/mês), e o "Já paguei" (`payNow`), quando enviado, decide a 1ª ocorrência.
+ */
+groups.post('/:id/replace', async (c) => {
+  const userId = await currentUser(c);
+  const id = pathId(c.req.param('id'));
+  const r = await readBody(c.req.raw);
+  const input = readGroupInput(r);
+  const payNowSent = r.bool('payNow');
+  const version = r.long('version');
+  r.require('version', version, 'Informe a versão.');
+  r.check();
+  const newId = await tx(async (client) => {
+    await settleDueIncome(client, userId);
+    const group = await loadGroup(client, userId, id, true);
+    if (group.version !== version) {
+      throw staleVersion('O lançamento foi alterado em outro lugar. Recarregue e tente de novo.');
+    }
+    const oldCard = await lockIfCard(client, userId, group.account_id);
+    const old = await rows<Tx>(
+      client,
+      'SELECT * FROM transactions WHERE group_id = $1 AND user_id = $2 ORDER BY installment_number',
+      [id, userId],
+    );
+    await client.query('DELETE FROM transactions WHERE group_id = $1 AND user_id = $2', [id, userId]);
+    await client.query('DELETE FROM transaction_groups WHERE id = $1 AND user_id = $2', [id, userId]);
+
+    const { group: created, created: list, account } = await insertGroup(client, userId, input);
+    const paidBefore = new Map(old.filter((t) => t.status === 'PAID').map((t) => [t.installment_number, t]));
+    for (const t of list) {
+      const was = paidBefore.get(t.installment_number);
+      // A 1ª ocorrência segue o "Já paguei" quando ele vem no pedido.
+      if (t.installment_number === 1 && payNowSent !== null) {
+        if (payNowSent && was) {
+          await client.query('UPDATE transactions SET payment_date = $2 WHERE id = $1 AND status = $3', [
+            t.id,
+            was.payment_date,
+            'PAID',
+          ]);
+        }
+        continue;
+      }
+      if (!was) continue;
+      if (t.account_id === was.account_id) {
+        // Mesma conta: fatura só continua quitada se a parcela ficou no mesmo mês da fatura.
+        const settled = was.settled_by_payment_id !== null && t.reference_month === was.reference_month ? was.settled_by_payment_id : null;
+        if (was.settled_by_payment_id !== null && settled === null) continue;
+        await client.query(
+          `UPDATE transactions SET status = 'PAID', payment_date = $2, settled_by_payment_id = $3,
+             paid_from_account_id = $4, version = version + 1 WHERE id = $1`,
+          [t.id, was.payment_date, settled, was.paid_from_account_id],
+        );
+      } else if (holdsBalance(account)) {
+        await client.query(
+          `UPDATE transactions SET status = 'PAID', payment_date = $2, version = version + 1 WHERE id = $1`,
+          [t.id, was.payment_date],
+        );
+      } else if (isStoreCredit(account) && was.paid_from_account_id !== null) {
+        await client.query(
+          `UPDATE transactions SET status = 'PAID', payment_date = $2, paid_from_account_id = $3,
+             version = version + 1 WHERE id = $1`,
+          [t.id, was.payment_date, was.paid_from_account_id],
+        );
+      }
+    }
+    if (oldCard) {
+      await assertNotOverpaid(client, userId, group.account_id, [...new Set(old.map((t) => t.reference_month))]);
+    }
+    await settleDueIncome(client, userId);
+    return created.id;
+  });
+  return c.json(await groupDetail(db, userId, newId));
 });
 
 groups.post('/:id/amount-changes', async (c) => {

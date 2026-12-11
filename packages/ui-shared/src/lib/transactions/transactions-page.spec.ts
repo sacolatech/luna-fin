@@ -188,9 +188,41 @@ describe('TransactionsPage', () => {
     listRequest(http).flush(page([]));
   });
 
-  it('editar com o vencimento apagado não envia e avisa dentro do painel', async () => {
-    const { http, el, fixture } = await setup();
+  it('Editar abre o formulário completo preenchido e salvar relança com tudo o que mudou', async () => {
+    const { http, el, fixture, flushReference } = await setup();
     chooseAction(fixture, el, 'Mercado', 'Editar');
+    http.expectOne({ method: 'GET', url: `${API}/transaction-groups/100` }).flush({
+      id: 100, description: 'Mercado', recurrenceType: 'VARIABLE', totalInstallments: 1, totalAmount: '150.00',
+      accountId: 1, categoryId: 10, purchaseDate: '2026-11-15', version: 3, transactions: [pending],
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    fixture.detectChanges();
+    flushReference();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('Editar lançamento');
+    const description = el.querySelector<HTMLInputElement>('gef-group-form #description');
+    expect(description?.value).toBe('Mercado');
+    type(el, 'gef-group-form #description', 'Supermercado');
+    pickOption(fixture, 'Categoria', 'Lazer');
+    clickButton(el, 'Salvar alterações');
+
+    const replace = http.expectOne({ method: 'POST', url: `${API}/transaction-groups/100/replace` });
+    expect(replace.request.body).toMatchObject({
+      description: 'Supermercado', categoryId: 11, accountId: 1, totalAmount: '150.00',
+      recurrenceType: 'VARIABLE', firstDueDate: '2026-11-15', version: 3,
+    });
+    replace.flush({ id: 200 });
+    listRequest(http).flush(page([]));
+    fixture.detectChanges();
+    expect(el.querySelector('gef-group-form')).toBeNull();
+  });
+
+  it('editar só este mês com o vencimento apagado não envia e avisa dentro do painel', async () => {
+    const { http, el, fixture } = await setup([{ ...pending, recurrenceType: 'FIXED' }]);
+    chooseAction(fixture, el, 'Mercado', 'Editar só este mês');
     type(el, '#editDue', '');
     clickButton(el, 'Salvar');
     fixture.detectChanges();
@@ -515,10 +547,10 @@ describe('TransactionsPage', () => {
     http.verify();
   });
 
-  it('despesa paga oferece Editar (somente descrição), Desfazer e Excluir', async () => {
-    const { el, http, fixture } = await setup([paid]);
-    expect(menuLabels(fixture, el, 'Cinema')).toEqual(['Editar', 'Desfazer', 'Excluir']);
-    chooseAction(fixture, el, 'Cinema', 'Editar');
+  it('despesa fixa paga oferece Editar, Editar só este mês (somente descrição), Desfazer e Excluir', async () => {
+    const { el, http, fixture } = await setup([{ ...paid, recurrenceType: 'FIXED' }]);
+    expect(menuLabels(fixture, el, 'Cinema')).toEqual(['Editar', 'Editar só este mês', 'Desfazer', 'Excluir']);
+    chooseAction(fixture, el, 'Cinema', 'Editar só este mês');
     expect(el.querySelector('#editDescription')).not.toBeNull();
     expect(el.querySelector('gef-money-input')).toBeNull();
     expect(el.querySelector('#editDue')).toBeNull();
@@ -526,13 +558,13 @@ describe('TransactionsPage', () => {
     clickButton(el, 'Salvar');
     const patch = http.expectOne({ method: 'PATCH', url: `${API}/transactions/3` });
     expect(patch.request.body).toEqual({ description: 'Cinema IMAX', version: 0 });
-    patch.flush({ ...paid, description: 'Cinema IMAX' });
+    patch.flush({ ...paid, recurrenceType: 'FIXED', description: 'Cinema IMAX' });
     listRequest(http).flush(page([{ ...paid, description: 'Cinema IMAX' }]));
   });
 
-  it('editar descrição em branco não envia e avisa dentro do painel', async () => {
-    const { http, el, fixture } = await setup();
-    chooseAction(fixture, el, 'Mercado', 'Editar');
+  it('editar só este mês com a descrição em branco não envia e avisa dentro do painel', async () => {
+    const { http, el, fixture } = await setup([{ ...pending, recurrenceType: 'FIXED' }]);
+    chooseAction(fixture, el, 'Mercado', 'Editar só este mês');
     type(el, '#editDescription', '   ');
     clickButton(el, 'Salvar');
     fixture.detectChanges();
@@ -542,7 +574,7 @@ describe('TransactionsPage', () => {
 
   it('editar lançamento fixo avisa que a descrição vale para todas as ocorrências', async () => {
     const { http, el, fixture } = await setup([fixedIncome]);
-    chooseAction(fixture, el, 'Salário', 'Editar');
+    chooseAction(fixture, el, 'Salário', 'Editar só este mês');
     expect(el.querySelector('[role="dialog"]')?.textContent).toContain('todas as ocorrências');
     type(el, '#editDescription', 'Salário Mensal');
     clickButton(el, 'Salvar');
@@ -564,9 +596,9 @@ describe('TransactionsPage', () => {
     listRequest(http).flush(page([]));
   });
 
-  it('editar receita já recebida envia a nova data do recebimento com a versão', async () => {
-    const { http, el, fixture } = await setup([receivedIncome]);
-    chooseAction(fixture, el, 'Bônus', 'Editar');
+  it('editar só este mês numa receita fixa já recebida envia a nova data do recebimento com a versão', async () => {
+    const { http, el, fixture } = await setup([{ ...receivedIncome, recurrenceType: 'FIXED' }]);
+    chooseAction(fixture, el, 'Bônus', 'Editar só este mês');
     expect(el.querySelector('label[for="editDue"]')?.textContent).toContain('Data do recebimento');
     expect(el.querySelector('[role="dialog"]')?.textContent).toContain('Entra na conta na data informada');
 
@@ -863,7 +895,7 @@ describe('TransactionsPage - alterações pendentes de envio e exclusão sem con
     TestBed.inject(HttpTestingController).verify();
   });
 
-  async function setup(options: { compact?: boolean; offlineWrites?: boolean } = {}) {
+  async function setup(options: { compact?: boolean; offlineWrites?: boolean; content?: unknown[] } = {}) {
     TestBed.configureTestingModule({
       providers: [
         { provide: Viewport, useValue: { compact: signal(options.compact ?? false) } },
@@ -874,7 +906,7 @@ describe('TransactionsPage - alterações pendentes de envio e exclusão sem con
     const ctx = configureHttpTesting();
     const fixture = TestBed.createComponent(TransactionsPage);
     fixture.detectChanges();
-    ctx.http.expectOne((r) => r.url === `${API}/transactions`).flush(page([pending, late]));
+    ctx.http.expectOne((r) => r.url === `${API}/transactions`).flush(page(options.content ?? [pending, late]));
     ctx.flushReference();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -1023,9 +1055,9 @@ describe('TransactionsPage - alterações pendentes de envio e exclusão sem con
   });
 
   it('editar valor e vencimento sem conexão: o envio é aceito, a lista recarrega e o painel fecha', async () => {
-    const { http, el, fixture } = await setup();
+    const { http, el, fixture } = await setup({ content: [pending, { ...late, recurrenceType: 'FIXED' }] });
 
-    chooseAction(fixture, el, 'Luz', 'Editar');
+    chooseAction(fixture, el, 'Luz', 'Editar só este mês');
     fillDate(el, '#editDue', '2026-11-25');
     clickButton(el, 'Salvar');
     const patch = http.expectOne((r) => r.method === 'PATCH' && r.url === `${API}/transactions/2`);

@@ -86,6 +86,11 @@ export class TransactionsApi {
     });
   }
 
+  /** Edição completa: refaz o lançamento com os dados novos (o que já estava pago continua pago). */
+  replaceGroup(id: number, input: TransactionGroupInput & { version: number }): Observable<TransactionGroupDetail> {
+    return this.http.post<TransactionGroupDetail>(`${this.base}/transaction-groups/${id}/replace`, input);
+  }
+
   getGroup(id: number): Observable<TransactionGroupDetail> {
     return this.http.get<TransactionGroupDetail>(`${this.base}/transaction-groups/${id}`);
   }

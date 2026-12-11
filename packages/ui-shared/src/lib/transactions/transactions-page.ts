@@ -7,6 +7,7 @@ import type {
   CategoryType,
   GroupImpact,
   Transaction,
+  TransactionGroupInput,
   TransactionStatus,
 } from '@gefinc/core-models';
 import { DATA_FRESHNESS, NoticeService, ReferenceData, TRANSACTIONS_PAGE_SIZE, TransactionsApi, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
@@ -88,7 +89,7 @@ function statusQuery(value: StatusFilter): { status?: TransactionStatus; due?: '
                 }
               </button>
             }
-            <button type="button" class="gef-btn-primary flex w-auto flex-1 basis-auto items-center justify-center gap-2 md:flex-none md:w-auto" (click)="formOpen.set(true)">
+            <button type="button" class="gef-btn-primary flex w-auto flex-1 basis-auto items-center justify-center gap-2 md:flex-none md:w-auto" (click)="openNew()">
               <gef-icon name="plus" [size]="18" />Novo lançamento
             </button>
           </div>
@@ -105,9 +106,15 @@ function statusQuery(value: StatusFilter): { status?: TransactionStatus; due?: '
       }
 
       @if (viewport.compact()) {
-        <gef-sheet heading="Novo lançamento" [open]="formOpen()" (closed)="formOpen.set(false)">
+        <gef-sheet [heading]="editing() ? 'Editar lançamento' : 'Novo lançamento'" [open]="formOpen()" (closed)="closeForm()">
           @if (formOpen()) {
-            <gef-group-form [showTitle]="false" (saved)="onCreated()" (cancelled)="formOpen.set(false)" />
+            <gef-group-form
+              [showTitle]="false"
+              [initial]="editInitial()"
+              [editing]="editing()"
+              (saved)="onCreated()"
+              (cancelled)="closeForm()"
+            />
           }
         </gef-sheet>
         <gef-sheet heading="Filtros" [open]="filtersOpen()" (closed)="filtersOpen.set(false)">
@@ -118,7 +125,7 @@ function statusQuery(value: StatusFilter): { status?: TransactionStatus; due?: '
         </gef-sheet>
       } @else {
         @if (formOpen()) {
-          <gef-group-form (saved)="onCreated()" (cancelled)="formOpen.set(false)" />
+          <gef-group-form [initial]="editInitial()" [editing]="editing()" (saved)="onCreated()" (cancelled)="closeForm()" />
         }
         <ng-container *ngTemplateOutlet="filtersTpl" />
       }
@@ -344,7 +351,7 @@ function statusQuery(value: StatusFilter): { status?: TransactionStatus; due?: '
           @if (searchQuery()) {
             <button type="button" class="gef-btn-secondary" (click)="clearSearch()">Limpar busca</button>
           } @else {
-            <button type="button" class="gef-btn-secondary" (click)="formOpen.set(true)">Novo lançamento</button>
+            <button type="button" class="gef-btn-secondary" (click)="openNew()">Novo lançamento</button>
           }
         </gef-empty>
       } @else if (cardList()) {
@@ -543,6 +550,9 @@ export class TransactionsPage implements OnInit {
   });
   protected readonly message = signal<string | null>(null);
   protected readonly formOpen = signal(false);
+  /** Edição completa aberta no formulário de lançamento (dados atuais e versão do lançamento). */
+  protected readonly editInitial = signal<TransactionGroupInput | null>(null);
+  protected readonly editing = signal<{ groupId: number; version: number; paid: boolean } | null>(null);
   protected readonly filtersOpen = signal(false);
   protected readonly kindOptions: SelectOption[] = [
     { value: '', label: 'Receitas e despesas' },
@@ -735,9 +745,51 @@ export class TransactionsPage implements OnInit {
   }
 
   protected onCreated(): void {
-    this.formOpen.set(false);
+    const edited = this.editing() !== null;
+    this.closeForm();
     this.load();
-    this.notices.toast('Lançamento registrado.');
+    this.notices.toast(edited ? 'Lançamento atualizado.' : 'Lançamento registrado.');
+  }
+
+  protected openNew(): void {
+    this.editInitial.set(null);
+    this.editing.set(null);
+    this.formOpen.set(true);
+  }
+
+  protected closeForm(): void {
+    this.formOpen.set(false);
+    this.editInitial.set(null);
+    this.editing.set(null);
+  }
+
+  /** Abre o formulário completo já preenchido com o lançamento, para mudar o que quiser (como relançar). */
+  protected openEditAll(tx: Transaction): void {
+    this.api.getGroup(tx.groupId).subscribe({
+      next: (group) => {
+        const first = group.transactions[0];
+        this.formOpen.set(false);
+        this.editInitial.set({
+          description: group.description,
+          recurrenceType: group.recurrenceType,
+          totalAmount: group.totalAmount,
+          ...(group.recurrenceType === 'INSTALLMENT' ? { totalInstallments: group.totalInstallments } : {}),
+          accountId: group.accountId,
+          categoryId: group.categoryId,
+          purchaseDate: group.purchaseDate,
+          ...(first ? { firstDueDate: first.dueDate } : {}),
+        });
+        this.editing.set({ groupId: group.id, version: group.version, paid: first?.status === 'PAID' });
+        // Fecha e reabre (no próximo ciclo) para o formulário nascer com os dados do lançamento.
+        setTimeout(() => {
+          this.formOpen.set(true);
+          if (!this.viewport.compact() && typeof document !== 'undefined') {
+            setTimeout(() => document.querySelector('gef-group-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+          }
+        });
+      },
+      error: (e: unknown) => this.message.set(messageFor(toProblem(e))),
+    });
   }
 
   protected br(iso: string): string {
@@ -804,7 +856,10 @@ export class TransactionsPage implements OnInit {
     if (tx.status === 'PENDING') {
       actions.push({ id: 'pay', label: this.payLabel(tx), icon: 'check', tone: 'primary' });
     }
-    actions.push({ id: 'edit', label: 'Editar', icon: 'edit' });
+    actions.push({ id: 'editAll', label: 'Editar', icon: 'edit' });
+    if (tx.recurrenceType !== 'VARIABLE') {
+      actions.push({ id: 'edit', label: 'Editar só este mês', icon: 'edit' });
+    }
     if (this.canUndo(tx)) {
       actions.push({ id: 'unpay', label: 'Desfazer', icon: 'undo' });
     }
@@ -820,6 +875,9 @@ export class TransactionsPage implements OnInit {
     switch (actionId) {
       case 'pay':
         this.openPay(tx);
+        break;
+      case 'editAll':
+        this.openEditAll(tx);
         break;
       case 'edit':
         this.openEdit(tx);

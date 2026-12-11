@@ -3201,6 +3201,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/transaction-groups/{groupId}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: components["parameters"]["GroupId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edita tudo num lançamento (relança com os dados novos)
+         * @description Refaz o lançamento com natureza, conta, categoria, valor, datas e tipo novos. As ocorrências que já estavam pagas continuam pagas (mesma parcela). Quando `payNow` vem no pedido, ele decide a 1ª ocorrência. Devolve o lançamento novo (o `id` muda).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: components["parameters"]["GroupId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TransactionGroupInput"] & {
+                        /** Format: int64 */
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Lançamento refeito */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransactionGroupDetail"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/transaction-groups/{groupId}/end": {
         parameters: {
             query?: never;

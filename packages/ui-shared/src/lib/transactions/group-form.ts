@@ -42,7 +42,7 @@ const RECURRENCE_LABELS: Record<RecurrenceType, string> = {
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 gef-card gef-form-card" novalidate>
       @if (showTitle()) {
-        <h2 class="text-title-md font-semibold">Novo lançamento</h2>
+        <h2 class="text-title-md font-semibold">{{ editing() ? 'Editar lançamento' : 'Novo lançamento' }}</h2>
       }
       @if (error(); as message) {
         <p class="gef-alert-error" role="alert">{{ message }}</p>
@@ -216,7 +216,7 @@ const RECURRENCE_LABELS: Record<RecurrenceType, string> = {
       }
       <div class="gef-sheet-actions flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button type="button" class="gef-btn-secondary w-full sm:w-auto" (click)="cancelled.emit()">Cancelar</button>
-        <button type="submit" class="gef-btn-primary sm:w-auto" [disabled]="busy()">Salvar</button>
+        <button type="submit" class="gef-btn-primary sm:w-auto" [disabled]="busy()">{{ editing() ? 'Salvar alterações' : 'Salvar' }}</button>
       </div>
     </form>
   `,
@@ -356,6 +356,8 @@ export class GroupForm implements OnInit {
 
   /** Dados para preencher o formulário (ex.: corrigir uma operação recusada); aplicados uma vez, quando as contas e categorias chegam. */
   readonly initial = input<TransactionGroupInput | null>(null);
+  /** Edição completa de um lançamento existente: salvar refaz o lançamento com os dados do formulário. */
+  readonly editing = input<{ groupId: number; version: number; paid: boolean } | null>(null);
   private initialApplied = false;
 
   constructor() {
@@ -388,6 +390,10 @@ export class GroupForm implements OnInit {
           firstDueDate: kind === 'INCOME' ? date : (initial.firstDueDate ?? initial.purchaseDate),
         });
         this.reconcile(kind);
+        const editing = this.editing();
+        if (editing) {
+          this.payNow.set(editing.paid);
+        }
       });
     });
   }
@@ -541,10 +547,19 @@ export class GroupForm implements OnInit {
       ...(card ? {} : { firstDueDate: income ? value.purchaseDate : value.firstDueDate }),
       ...(this.canPayNow() && this.payNow() ? { payNow: true } : {}),
     };
+    const editing = this.editing();
+    // Na edição o "Já paguei" vai sempre que aparece (ligado ou desligado): ele decide se a 1ª ocorrência fica paga.
+    const request$ = editing
+      ? this.api.replaceGroup(editing.groupId, {
+          ...input,
+          ...(this.canPayNow() ? { payNow: this.payNow() } : {}),
+          version: editing.version,
+        })
+      : this.api.createGroup(input);
     this.error.set(null);
     this.serverErrors.set({});
     this.busy.set(true);
-    this.api.createGroup(input).subscribe({
+    request$.subscribe({
       next: () => {
         this.busy.set(false);
         this.saved.emit();

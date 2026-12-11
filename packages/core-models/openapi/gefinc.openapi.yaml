@@ -1492,6 +1492,37 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
+  /transaction-groups/{groupId}/replace:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [Transaction Groups]
+      summary: Edita tudo num lançamento (relança com os dados novos)
+      description: >-
+        Refaz o lançamento com natureza, conta, categoria, valor, datas e tipo novos. As ocorrências que já
+        estavam pagas continuam pagas (mesma parcela). Quando `payNow` vem no pedido, ele decide a 1ª ocorrência.
+        Devolve o lançamento novo (o `id` muda).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TransactionGroupInput'
+                - type: object
+                  required: [version]
+                  properties:
+                    version: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Lançamento refeito
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransactionGroupDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
   /transaction-groups/{groupId}/end:
     parameters:
       - $ref: '#/components/parameters/GroupId'
