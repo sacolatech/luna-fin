@@ -1,0 +1,11 @@
+node_modules
+dist
+.nx
+tmp
+coverage
+.angular
+apps/mobile-app/android
+apps/mobile-app/ios
+apps/api-server/target
+.env
+.env.local

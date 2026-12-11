@@ -1,0 +1,28 @@
+# API do Luna Fin no Vercel (serviço "api" em vercel.json, contexto = apps/api-server).
+FROM eclipse-temurin:21-jdk-jammy AS builder
+WORKDIR /workspace
+RUN apt-get update && apt-get install -y maven && rm -rf /var/lib/apt/lists/*
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src src
+RUN mvn clean package -DskipTests -B
+
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
+RUN groupadd -r gefinc && useradd -r -g gefinc gefinc
+COPY --from=builder /workspace/target/*.jar app.jar
+RUN chown -R gefinc:gefinc /app
+USER gefinc
+
+# O banco vem da integração Neon do Vercel (variáveis PGHOST, PGDATABASE, PGUSER, PGPASSWORD).
+# O Spring resolve os ${...} abaixo na inicialização.
+ENV PORT=8080 \
+    SERVER_PORT=8080 \
+    DB_URL="jdbc:postgresql://\${PGHOST_UNPOOLED}/\${PGDATABASE}?sslmode=require" \
+    DB_USER="\${PGUSER}" \
+    DB_PASSWORD="\${PGPASSWORD}" \
+    FORWARD_HEADERS_STRATEGY=none \
+    JAVA_TOOL_OPTIONS='-Xms256m -Xmx1200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dspring.main.lazy-initialization=false'
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

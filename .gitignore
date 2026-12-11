@@ -56,3 +56,5 @@ Thumbs.db
 npm-debug.log*
 
 .angular
+.vercel
+.env*
