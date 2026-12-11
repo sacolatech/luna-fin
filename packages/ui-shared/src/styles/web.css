@@ -18,7 +18,7 @@
   }
   .gef-table th,
   .gef-table td {
-    @apply px-4 py-3;
+    @apply px-3 py-3;
   }
   /* Célula com botão de 44 px: o respiro menor mantém a linha na altura das de só texto (44 + 16 = 60 px). */
   .gef-table td:has(.gef-btn-sm, .gef-btn-secondary) {
@@ -38,6 +38,60 @@
     content: '';
     position: absolute;
     inset: -0.75rem -0.25rem;
+  }
+  /* Até 1279 px (celular, tablet e notebook pequeno): cada linha da tabela vira um cartão, com o nome da coluna (data-label, preenchido em
+     core/table-labels.ts) à esquerda e o valor à direita. Nada rola de lado. */
+  @media (max-width: 79.999rem) {
+    .gef-table-wrap {
+      @apply overflow-visible rounded-none border-0;
+    }
+    /* O cabeçalho some: cada célula mostra o nome da coluna (data-label). */
+    .gef-table thead {
+      display: none;
+    }
+    .gef-table,
+    .gef-table tbody,
+    .gef-table tr,
+    .gef-table td {
+      @apply block;
+    }
+    /* Tablet e notebook pequeno: dois cartões por linha. */
+    .gef-table tbody {
+      @apply md:grid md:grid-cols-2 md:items-start md:gap-3;
+    }
+    .gef-table tbody tr {
+      @apply mb-3 rounded-xl md:mb-0 border border-gefinc-border p-3;
+      background-color: var(--glass-bg);
+    }
+    .gef-table tbody tr + tr {
+      @apply border-t;
+    }
+    .gef-table td,
+    .gef-table td:has(.gef-btn-sm, .gef-btn-secondary) {
+      @apply flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0 py-1.5 text-right;
+      overflow-wrap: anywhere;
+    }
+    .gef-table td[data-label]::before {
+      content: attr(data-label);
+      max-width: 100%;
+      @apply text-left text-caption font-semibold uppercase tracking-wide text-gefinc-muted;
+    }
+    .gef-table td[data-label='']::before {
+      content: none;
+    }
+    .gef-table td[data-label=''] {
+      @apply justify-end;
+    }
+    /* Primeira célula (o "título" do cartão): ocupa a linha toda, sem rótulo. */
+    .gef-table td:first-child {
+      @apply block border-b border-gefinc-border pb-2 text-left;
+    }
+    .gef-table td:first-child::before {
+      content: none;
+    }
+    .gef-table td + td:not(:first-child) {
+      @apply border-0;
+    }
   }
   /* Menu lateral do web (e a mesma lista dentro da gaveta em tela estreita). */
   .gef-sidenav {
@@ -102,5 +156,20 @@
   .gef-topbar {
     @apply sticky top-0 z-30 flex items-center gap-3 border-b border-gefinc-border px-4 py-3 lg:px-6;
     border-color: var(--glass-border);
+  }
+  /* iPhone (app na tela inicial, viewport-fit=cover): nada fica sob o entalhe, a barra de status ou a barra de
+     gestos. Fora do iPhone os env() valem 0 e nada muda. */
+  .gef-topbar {
+    padding-top: calc(env(safe-area-inset-top) + 0.75rem);
+  }
+  .gef-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .gef-sheet-left {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
   }
 }

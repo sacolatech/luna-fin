@@ -83,8 +83,8 @@ import { blockedAccountMessage } from './account-usage';
         >
           <button type="button" class="gef-btn-secondary" (click)="startCreate()">Nova conta</button>
         </gef-empty>
-      } @else if (viewport.compact()) {
-        <ul class="space-y-3">
+      } @else if (cardList()) {
+        <ul class="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
           @for (account of visible(); track account.id) {
             <li data-testid="account-card" class="gef-card p-4">
               <div class="flex items-start justify-between gap-3">
@@ -239,6 +239,10 @@ export class AccountsPage implements OnInit {
   private readonly notices = inject(NoticeService);
   private readonly freshness = inject(DATA_FRESHNESS);
   protected readonly viewport = inject(Viewport);
+  /** Cartões no celular, no tablet e no notebook pequeno; tabela só em tela larga (1280 px ou mais). */
+  protected cardList(): boolean {
+    return this.viewport.compact() || (this.viewport.cards?.() ?? false);
+  }
 
   protected readonly labels = ACCOUNT_TYPE_LABELS;
   protected readonly accounts = signal<Account[]>([]);

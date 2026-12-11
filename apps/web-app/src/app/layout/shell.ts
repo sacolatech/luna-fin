@@ -86,7 +86,7 @@ function writeCollapsed(collapsed: boolean): void {
       }
     </ng-template>
 
-    <div class="flex min-h-screen">
+    <div class="gef-shell flex min-h-screen">
       <aside
         class="gef-sidenav"
         data-testid="sidenav"

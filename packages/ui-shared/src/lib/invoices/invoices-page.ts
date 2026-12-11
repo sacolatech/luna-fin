@@ -198,8 +198,8 @@ import { currentMonth, formatBRL, isoToBR, monthLabelBR, todayIso } from '@gefin
                 <li data-testid="projection-card" class="gef-card p-4">
                   <div class="flex items-center justify-between gap-3">
                     <gef-account-badge [account]="cardOf(card.accountId, card.name)" [showHolder]="false" />
-                    <p class="text-caption text-gefinc-muted">
-                      Comprometido <span class="financial-value font-semibold text-gefinc-text">{{ money(card.totalCommitted) }}</span>
+                    <p class="shrink-0 text-right text-caption text-gefinc-muted">
+                      Comprometido<br /><span class="financial-value whitespace-nowrap font-semibold text-gefinc-text">{{ money(card.totalCommitted) }}</span>
                     </p>
                   </div>
                   <div class="mt-2 flex flex-wrap gap-2">
@@ -222,9 +222,9 @@ import { currentMonth, formatBRL, isoToBR, monthLabelBR, todayIso } from '@gefin
             <table class="w-full text-left text-body-base" aria-label="Projeção de faturas">
               <thead class="bg-gefinc-surface text-caption uppercase text-gefinc-muted">
                 <tr>
-                  <th class="px-4 py-3">Cartão</th>
+                  <th class="sticky left-0 z-[1] bg-gefinc-surface px-4 py-3">Cartão</th>
                   @for (m of proj.months; track m) {
-                    <th class="px-4 py-3 text-right">{{ label(m) }}</th>
+                    <th class="whitespace-nowrap px-4 py-3 text-right">{{ label(m) }}</th>
                   }
                   <th class="px-4 py-3 text-right">Comprometido</th>
                 </tr>
@@ -232,13 +232,14 @@ import { currentMonth, formatBRL, isoToBR, monthLabelBR, todayIso } from '@gefin
               <tbody>
                 @for (card of proj.cards; track card.accountId) {
                   <tr class="border-t border-gefinc-border">
-                    <td class="px-4 py-3"><gef-account-badge [account]="cardOf(card.accountId, card.name)" [showHolder]="false" /></td>
+                    <!-- Coluna do cartão fixa: os meses rolam para o lado e o nome continua à vista. -->
+                    <td class="sticky left-0 z-[1] min-w-44 max-w-56 px-4 py-3" style="background-color: var(--glass-sheet-bg)"><gef-account-badge [account]="cardOf(card.accountId, card.name)" [showHolder]="false" /></td>
                     @for (inv of card.invoices; track inv.month) {
-                      <td class="financial-value px-4 py-3 text-right">
+                      <td class="financial-value whitespace-nowrap px-4 py-3 text-right">
                         <button type="button" class="gef-hit-area hover:underline" (click)="open(card.accountId, inv.month)">{{ money(inv.remaining) }}</button>
                       </td>
                     }
-                    <td class="financial-value px-4 py-3 text-right font-semibold">{{ money(card.totalCommitted) }}</td>
+                    <td class="financial-value whitespace-nowrap px-4 py-3 text-right font-semibold">{{ money(card.totalCommitted) }}</td>
                   </tr>
                 }
               </tbody>

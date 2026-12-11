@@ -41,7 +41,9 @@ const RECURRENCE_LABELS: Record<RecurrenceType, string> = {
   imports: [AccountPicker, AmountModeSwitch, DateField, KindSwitch, ReactiveFormsModule, MoneyInput, NumberInput, Select],
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 gef-card gef-form-card" novalidate>
-      <h2 class="text-title-md font-semibold">Novo lançamento</h2>
+      @if (showTitle()) {
+        <h2 class="text-title-md font-semibold">Novo lançamento</h2>
+      }
       @if (error(); as message) {
         <p class="gef-alert-error" role="alert">{{ message }}</p>
       }
@@ -211,6 +213,8 @@ const RECURRENCE_LABELS: Record<RecurrenceType, string> = {
   `,
 })
 export class GroupForm implements OnInit {
+  /** Dentro de um painel que já tem o título, o formulário não repete o cabeçalho. */
+  readonly showTitle = input(true);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(TransactionsApi);
   protected readonly reference = inject(ReferenceData);

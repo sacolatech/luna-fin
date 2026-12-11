@@ -11,7 +11,11 @@ function fakeMatchMedia(initial: boolean) {
     addEventListener: (_: string, fn: Listener) => (listener = fn),
     removeEventListener: () => undefined,
   };
-  window.matchMedia = jest.fn().mockReturnValue(query) as unknown as typeof window.matchMedia;
+  // Só a consulta do celular é simulada; a dos cartões (até 1279 px) fica estável, com ouvinte próprio.
+  const other = { matches: false, addEventListener: () => undefined, removeEventListener: () => undefined };
+  window.matchMedia = jest
+    .fn()
+    .mockImplementation((q: string) => (q === '(max-width: 767px)' ? query : other)) as unknown as typeof window.matchMedia;
   return { change: (matches: boolean) => listener?.({ matches }) };
 }
 
@@ -36,6 +40,12 @@ describe('Viewport', () => {
     expect(viewport.compact()).toBe(true);
     media.change(false);
     expect(viewport.compact()).toBe(false);
+  });
+
+  it('usa cartões até 1279 px (tablet e notebook pequeno)', () => {
+    fakeMatchMedia(false);
+    TestBed.inject(Viewport);
+    expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 1279px)');
   });
 
   it('funciona sem matchMedia (ambiente de teste ou navegador antigo)', () => {
