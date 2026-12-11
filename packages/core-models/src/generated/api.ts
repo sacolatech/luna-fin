@@ -4858,7 +4858,7 @@ export interface components {
              * @description Obrigatório fora do cartão de crédito; ignorado em cartão (calculado pelo servidor). Para receita, é a data em que o dinheiro entra na conta: data de hoje ou anterior entra automaticamente (`PAID`); data futura fica `PENDING` até a data chegar.
              */
             firstDueDate?: string;
-            /** @description "Pagar agora": a ocorrência é criada já `PAID`, com `paymentDate` igual ao vencimento (`firstDueDate`), na mesma requisição. Vale só para despesa avulsa (`VARIABLE`, ou `INSTALLMENT` com 1 parcela) em conta `CHECKING` ou `CASH`, com vencimento de hoje ou anterior. Em cartão de crédito, crediário, receita, `FIXED`, `INSTALLMENT` com 2+ parcelas ou vencimento futuro, `true` responde `422` com erro no campo `payNow` e nada é gravado. Omitido equivale a `false`. */
+            /** @description "Já paguei": a primeira ocorrência é criada já `PAID`, com `paymentDate` igual ao vencimento (`firstDueDate`), na mesma requisição. Vale para despesa (avulsa, fixa ou parcelada; nas duas últimas só a primeira ocorrência/parcela entra paga) em conta `CHECKING` ou `CASH`, com vencimento de hoje ou anterior. Em cartão de crédito, crediário, receita ou vencimento futuro, `true` responde `422` com erro no campo `payNow` e nada é gravado. Omitido equivale a `false`. */
             payNow?: boolean;
         };
         TransactionGroupUpdate: {

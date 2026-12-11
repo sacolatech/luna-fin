@@ -160,14 +160,23 @@ const RECURRENCE_LABELS: Record<RecurrenceType, string> = {
           }
         }
       </div>
-      @if (canPayNow()) {
-        <div>
+      @if (showPayNow()) {
+        <div data-field="payNow">
           <label class="gef-switch-row">
-            <input id="payNow" type="checkbox" role="switch" class="gef-switch" aria-describedby="payNow-hint" [checked]="payNow()" (change)="onPayNow($event)" />
-            <span>Já paguei, dar baixa hoje</span>
+            <input
+              id="payNow"
+              type="checkbox"
+              role="switch"
+              class="gef-switch"
+              aria-describedby="payNow-hint"
+              [checked]="payNow() && canPayNow()"
+              [disabled]="!canPayNow()"
+              (change)="onPayNow($event)"
+            />
+            <span>Já paguei (marcar como paga)</span>
           </label>
           <p id="payNow-hint" class="mt-1 text-caption text-gefinc-muted" aria-live="polite" data-testid="pay-now-hint">
-            {{ payNow() ? 'Será dada baixa hoje e o valor sai do saldo da conta.' : 'Fica pendente até você registrar o pagamento.' }}
+            {{ payNowHint() }}
           </p>
           @if (serverErrors()['payNow']; as message) {
             <p class="gef-field-error">{{ message }}</p>
@@ -277,7 +286,7 @@ export class GroupForm implements OnInit {
     return total ? installmentSummary(total, this.count()) : '';
   });
   private readonly firstDueDate = signal(todayIso());
-  /** Escolha do usuário em "dar baixa hoje" (ligada por padrão); só vale enquanto `canPayNow()` for verdadeiro. */
+  /** Escolha do usuário em "Já paguei" (ligada por padrão no avulso); só vale enquanto `canPayNow()` for verdadeiro. */
   protected readonly payNow = signal(true);
 
   /**
@@ -406,6 +415,8 @@ export class GroupForm implements OnInit {
     });
     this.form.controls.recurrenceType.valueChanges.subscribe((v) => {
       this.recurrence.set(v);
+      // Avulso costuma ser compra já feita (ligada); fixo e parcelado começam pendentes, o usuário liga se já pagou.
+      this.payNow.set(v === 'VARIABLE');
       const installments = this.form.controls.totalInstallments;
       if (v === 'INSTALLMENT') {
         installments.enable();
@@ -419,17 +430,41 @@ export class GroupForm implements OnInit {
   }
 
   /**
-   * "Dar baixa hoje" só para despesa avulsa em conta bancária ou dinheiro com vencimento hoje; o servidor valida de
-   * novo. Método (e não `computed`) para reavaliar o "hoje" se a tela ficar aberta na virada do dia.
+   * A chave "Já paguei" aparece em toda despesa fora do cartão e do crediário (também antes de escolher a conta), para o
+   * usuário saber que ela existe. Cartão é pago pela fatura; crediário, escolhendo a conta pagadora.
+   */
+  protected showPayNow(): boolean {
+    const type = this.selectedAccount()?.type;
+    return this.kind() === 'EXPENSE' && (type === undefined || type === 'CHECKING' || type === 'CASH');
+  }
+
+  /**
+   * Só dá para marcar como paga com a conta escolhida e o vencimento hoje ou antes (o servidor valida de novo). Em fixo
+   * e parcelado, a primeira ocorrência entra paga. Método (e não `computed`) para reavaliar o "hoje" na virada do dia.
    */
   protected canPayNow(): boolean {
     const type = this.selectedAccount()?.type;
-    return (
-      this.kind() === 'EXPENSE' &&
-      this.recurrence() === 'VARIABLE' &&
-      (type === 'CHECKING' || type === 'CASH') &&
-      this.firstDueDate() === todayIso()
-    );
+    const due = this.firstDueDate();
+    return this.kind() === 'EXPENSE' && (type === 'CHECKING' || type === 'CASH') && !!due && due <= todayIso();
+  }
+
+  protected payNowHint(): string {
+    if (!this.selectedAccount()) {
+      return 'Escolha a conta para poder marcar como paga.';
+    }
+    if (!this.canPayNow()) {
+      return 'Para marcar como paga, o vencimento precisa ser hoje ou uma data que já passou.';
+    }
+    if (!this.payNow()) {
+      return 'Fica pendente até você registrar o pagamento.';
+    }
+    if (this.recurrence() === 'FIXED') {
+      return 'A primeira ocorrência entra como paga e o valor sai do saldo da conta; as próximas ficam pendentes.';
+    }
+    if (this.recurrence() === 'INSTALLMENT' && this.count() > 1) {
+      return 'A 1ª parcela entra como paga e o valor sai do saldo da conta; as outras ficam pendentes.';
+    }
+    return 'Entra como paga e o valor sai do saldo da conta.';
   }
 
   protected onPayNow(event: Event): void {

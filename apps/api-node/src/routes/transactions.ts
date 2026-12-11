@@ -231,9 +231,7 @@ groups.post('/', async (c) => {
       if (isCard(account)) message = 'Compras no cartão são pagas pela fatura.';
       else if (!holdsBalance(account)) message = 'Lançamentos de crediário devem ser baixados escolhendo a conta pagadora.';
       else if (category.type !== 'EXPENSE') message = 'Somente despesas podem ser pagas na criação.';
-      else if (recurrenceType === 'FIXED' || (recurrenceType === 'INSTALLMENT' && installments > 1)) {
-        message = 'Somente lançamentos avulsos podem ser pagos na criação.';
-      } else if (firstDueDate === null || firstDueDate > today()) {
+      else if (firstDueDate === null || firstDueDate > today()) {
         message = 'Só é possível pagar na criação lançamentos com vencimento até hoje.';
       }
       if (message) throw fieldsInvalid().field('payNow', message);

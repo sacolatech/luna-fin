@@ -63,7 +63,8 @@ describe('GroupForm', () => {
     fill(el, fixture, '1');
     expect(el.querySelector('#firstDueDate')).not.toBeNull();
     fillDate(el, '#purchaseDate', '2026-11-08');
-    fillDate(el, '#firstDueDate', '2026-11-12');
+    // vencimento futuro: a despesa fica pendente (a chave "Já paguei" não vale)
+    fillDate(el, '#firstDueDate', '2099-11-12');
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
 
     const post = http.expectOne({ method: 'POST', url: `${API}/transaction-groups` });
@@ -74,7 +75,7 @@ describe('GroupForm', () => {
       accountId: 1,
       categoryId: 10,
       purchaseDate: '2026-11-08',
-      firstDueDate: '2026-11-12',
+      firstDueDate: '2099-11-12',
     });
     post.flush({}, { status: 201, statusText: 'Created' });
   });
@@ -895,10 +896,10 @@ describe('GroupForm - dar baixa hoje (payNow)', () => {
       expect(input).not.toBeNull();
       expect(input.checked).toBe(true);
       expect(input.getAttribute('role')).toBe('switch');
-      expect(el.querySelector(`label[for="payNow"], label:has(#payNow)`)?.textContent).toContain('Já paguei, dar baixa hoje');
+      expect(el.querySelector(`label[for="payNow"], label:has(#payNow)`)?.textContent).toContain('Já paguei (marcar como paga)');
       const hint = el.querySelector('#payNow-hint') as HTMLElement;
       expect(input.getAttribute('aria-describedby')).toBe('payNow-hint');
-      expect(hint.textContent).toContain('dada baixa hoje');
+      expect(hint.textContent).toContain('Entra como paga');
 
       submit(el);
       const post = http.expectOne({ method: 'POST', url: `${API}/transaction-groups` });
@@ -919,12 +920,15 @@ describe('GroupForm - dar baixa hoje (payNow)', () => {
       post.flush({}, { status: 201, statusText: 'Created' });
     });
 
-    it('vencimento diferente de hoje esconde a chave e não envia payNow', async () => {
+    it('vencimento futuro deixa a chave desligada e desabilitada, explica o motivo e não envia payNow', async () => {
       const { http, el, fixture } = await setup();
       fill(el, fixture, '1');
       fillDate(el, '#firstDueDate', '2099-01-10');
       fixture.detectChanges();
-      expect(toggle(el)).toBeNull();
+      const input = toggle(el) as HTMLInputElement;
+      expect(input.disabled).toBe(true);
+      expect(input.checked).toBe(false);
+      expect(el.querySelector('#payNow-hint')?.textContent).toContain('hoje ou uma data que já passou');
 
       submit(el);
       const post = http.expectOne({ method: 'POST', url: `${API}/transaction-groups` });
@@ -932,18 +936,58 @@ describe('GroupForm - dar baixa hoje (payNow)', () => {
       post.flush({}, { status: 201, statusText: 'Created' });
     });
 
-    it('voltar o vencimento para hoje mostra a chave de novo', async () => {
+    it('vencimento passado permite marcar como paga e envia payNow', async () => {
+      const { http, el, fixture } = await setup();
+      fill(el, fixture, '1');
+      fillDate(el, '#firstDueDate', '2020-01-10');
+      fixture.detectChanges();
+      expect(toggle(el)?.disabled).toBe(false);
+      expect(toggle(el)?.checked).toBe(true);
+
+      submit(el);
+      const post = http.expectOne({ method: 'POST', url: `${API}/transaction-groups` });
+      expect(post.request.body.payNow).toBe(true);
+      post.flush({}, { status: 201, statusText: 'Created' });
+    });
+
+    it('voltar o vencimento para hoje habilita a chave de novo', async () => {
       const { el, fixture } = await setup();
       fill(el, fixture, '1');
       fillDate(el, '#firstDueDate', '2099-01-10');
       fixture.detectChanges();
-      expect(toggle(el)).toBeNull();
+      expect(toggle(el)?.disabled).toBe(true);
       fillDate(el, '#firstDueDate', todayIso());
       fixture.detectChanges();
-      expect(toggle(el)).not.toBeNull();
+      expect(toggle(el)?.disabled).toBe(false);
     });
 
-    it('cartão, receita, fixo e parcelado não têm a chave nem enviam payNow', async () => {
+    it('sem conta escolhida a chave aparece desabilitada, pedindo a conta', async () => {
+      const { el, fixture } = await setup();
+      fixture.detectChanges();
+      expect(toggle(el)?.disabled).toBe(true);
+      expect(el.querySelector('#payNow-hint')?.textContent).toContain('Escolha a conta');
+    });
+
+    it('fixo e parcelado mostram a chave desligada; ligada no fixo, envia payNow', async () => {
+      const { http, el, fixture } = await setup();
+      fill(el, fixture, '1');
+      pickOption(fixture, 'Tipo', 'Parcelado');
+      fixture.detectChanges();
+      expect(toggle(el)?.checked).toBe(false);
+      pickOption(fixture, 'Tipo', 'Fixo mensal');
+      fixture.detectChanges();
+      expect(toggle(el)?.checked).toBe(false);
+      toggle(el)?.click();
+      fixture.detectChanges();
+      expect(el.querySelector('#payNow-hint')?.textContent).toContain('primeira ocorrência entra como paga');
+
+      submit(el);
+      const post = http.expectOne({ method: 'POST', url: `${API}/transaction-groups` });
+      expect(post.request.body.payNow).toBe(true);
+      post.flush({}, { status: 201, statusText: 'Created' });
+    });
+
+    it('cartão e receita não têm a chave nem enviam payNow', async () => {
       const { http, el, fixture } = await setup();
       fill(el, fixture, '2');
       fixture.detectChanges();
@@ -954,15 +998,6 @@ describe('GroupForm - dar baixa hoje (payNow)', () => {
       card.flush({}, { status: 201, statusText: 'Created' });
 
       chooseAccount(fixture, el, '1');
-      fixture.detectChanges();
-      expect(toggle(el)).not.toBeNull();
-      pickOption(fixture, 'Tipo', 'Fixo mensal');
-      fixture.detectChanges();
-      expect(toggle(el)).toBeNull();
-      pickOption(fixture, 'Tipo', 'Parcelado');
-      fixture.detectChanges();
-      expect(toggle(el)).toBeNull();
-      pickOption(fixture, 'Tipo', 'Avulso');
       fixture.detectChanges();
       expect(toggle(el)).not.toBeNull();
 
