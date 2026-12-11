@@ -20,15 +20,21 @@ import { ChartSlice } from './chart-slice';
         <li [attr.data-testid]="testId() + '-row'">
           <div class="mb-1.5 flex items-center justify-between gap-3">
             <span class="flex min-w-0 items-center gap-2">
-              <span
-                class="gef-account-tile"
-                [class]="row.tile ? '' : defaultTileTone()"
-                [attr.data-color]="row.tile"
-                [style.background-color]="row.tile"
-                [style.color]="row.mark"
-              >
-                <gef-icon [name]="row.icon" [size]="18" />
-              </span>
+              @if (row.photo) {
+                <span class="gef-account-tile gef-account-tile-photo" [style.background-color]="row.tile" data-photo>
+                  <img [src]="row.photo" alt="" />
+                </span>
+              } @else {
+                <span
+                  class="gef-account-tile"
+                  [class]="row.tile ? '' : defaultTileTone()"
+                  [attr.data-color]="row.tile"
+                  [style.background-color]="row.tile"
+                  [style.color]="row.mark"
+                >
+                  <gef-icon [name]="row.icon" [size]="18" />
+                </span>
+              }
               <span class="truncate font-medium" [attr.title]="row.label">{{ row.label }}</span>
             </span>
             <span class="financial-value shrink-0 font-semibold">{{ row.money }}</span>
@@ -75,6 +81,7 @@ export class CardBars {
       return {
         label: s.label,
         icon: s.icon ?? fallbackIcon,
+        photo: s.imageData ?? null,
         /** Cor personalizada da conta (ou `null`: tile no visual padrão). */
         tile,
         mark: tile ? markColor(tile) : null,

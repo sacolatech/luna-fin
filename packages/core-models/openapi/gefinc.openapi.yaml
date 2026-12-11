@@ -2778,6 +2778,10 @@ components:
           type: string
           pattern: '^#[0-9A-F]{6}$'
           description: "Cor personalizada do ícone, em maiúsculas. Ausente quando a conta usa o visual padrão do tipo."
+        imageData:
+          type: string
+          nullable: true
+          description: "Foto escolhida pelo usuário (data URL `data:image/webp|jpeg|png;base64,...`, até 150 000 caracteres). Quando presente, aparece no lugar do ícone."
         openingBalance:
           allOf:
             - $ref: '#/components/schemas/Money'
@@ -2802,6 +2806,9 @@ components:
           type: string
           pattern: '^#[0-9A-Fa-f]{6}$'
           description: "Cor personalizada do ícone (`#RRGGBB`; o servidor guarda em maiúsculas). Opcional: ausente usa o visual padrão do tipo. Texto vazio ou fora do formato responde `422` com erro no campo `colorHex`."
+        imageData:
+          type: string
+          description: "Foto da conta (data URL WebP, JPEG ou PNG em base64, até 150 000 caracteres). Opcional. Formato ou tamanho inválido responde `422` no campo `imageData`."
         openingBalance:
           allOf:
             - $ref: '#/components/schemas/Money'
@@ -2825,6 +2832,9 @@ components:
           type: string
           pattern: '^(#[0-9A-Fa-f]{6})?$'
           description: "Cor personalizada do ícone (`#RRGGBB`; o servidor guarda em maiúsculas). Ausente mantém a cor atual (assim um cliente antigo não apaga cores); a string vazia `\"\"` remove a cor e volta ao visual padrão do tipo. Formato inválido responde `422` com erro no campo `colorHex`."
+        imageData:
+          type: string
+          description: "Foto da conta. Ausente mantém a atual; a string vazia `\"\"` remove a foto e volta ao ícone."
         openingBalance:
           allOf:
             - $ref: '#/components/schemas/Money'

@@ -175,6 +175,7 @@ export class DashboardPage {
         color: CARD_COLORS[i % CARD_COLORS.length],
         icon: account?.icon ?? 'card',
         colorHex: account?.colorHex ?? null,
+        imageData: account?.imageData ?? null,
       };
     }),
   );
@@ -187,6 +188,7 @@ export class DashboardPage {
         color: CARD_COLORS[i % CARD_COLORS.length],
         icon: account?.icon ?? 'shopping-bag',
         colorHex: account?.colorHex ?? null,
+        imageData: account?.imageData ?? null,
       };
     }),
   );

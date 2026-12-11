@@ -26,6 +26,9 @@ const ICONS = [
 ] as const;
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
 const COLOR_MESSAGE = 'Use uma cor no formato #RRGGBB.';
+// Foto da conta: data URL já reduzida no navegador (o servidor só confere formato e tamanho).
+const IMAGE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
+const IMAGE_MAX = 150_000;
 
 function defaultIcon(type: AccountType, holder: string | null): string {
   switch (type) {
@@ -53,6 +56,7 @@ function response(a: Account, bank: Account | undefined) {
     bankAccountId: a.bank_account_id,
     bankAccountName: bank ? bank.name : null,
     colorHex: a.color_hex,
+    imageData: a.image_data,
     openingBalance: money(a.opening_balance),
     includeInBalance: a.include_in_balance,
     active: a.active,
@@ -75,6 +79,7 @@ interface Input {
   icon: string | null;
   bankAccountId: number | null;
   colorHex: string | null;
+  imageData: string | null;
   openingBalance: string | null;
   includeInBalance: boolean | null;
   active: boolean | null;
@@ -91,6 +96,7 @@ function readInput(r: Reader, update: boolean): Input {
     icon: r.enumOf('icon', ICONS),
     bankAccountId: r.long('bankAccountId'),
     colorHex: r.str('colorHex'),
+    imageData: r.str('imageData'),
     openingBalance: r.money('openingBalance'),
     includeInBalance: r.bool('includeInBalance'),
     active: update ? r.bool('active') : null,
@@ -105,6 +111,10 @@ function readInput(r: Reader, update: boolean): Input {
   }
   if (input.colorHex !== null && !(update && input.colorHex === '') && !COLOR.test(input.colorHex)) {
     r.fail('colorHex', COLOR_MESSAGE);
+  }
+  if (input.imageData !== null && input.imageData !== '') {
+    if (input.imageData.length > IMAGE_MAX) r.fail('imageData', 'A foto é grande demais. Escolha outra ou aproxime mais.');
+    else if (!IMAGE.test(input.imageData)) r.fail('imageData', 'Foto inválida. Use uma imagem JPG, PNG ou WebP.');
   }
   digitsLimit(r, 'openingBalance', input.openingBalance);
   if (update) {
@@ -343,12 +353,12 @@ accounts.post('/', async (c) => {
       const account = await one<Account>(
         client,
         `INSERT INTO accounts (user_id, name, type, closing_day, due_day, holder_type, icon,
-           bank_account_id, color_hex, opening_balance, include_in_balance, active, version)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, true, 0) RETURNING *`,
+           bank_account_id, color_hex, opening_balance, include_in_balance, image_data, active, version)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, true, 0) RETURNING *`,
         [
           userId, name, input.type, input.closingDay, input.dueDay, input.holderType, input.icon,
           input.bankAccountId, normalizeColor(input.colorHex), input.openingBalance ?? '0.00',
-          input.includeInBalance ?? true,
+          input.includeInBalance ?? true, input.imageData === '' ? null : input.imageData,
         ],
       );
       return respondOne(client, userId, account!);
@@ -396,6 +406,8 @@ accounts.put('/:id', async (c) => {
       validateOpeningBalance(account.type, input.openingBalance);
       validateIncludeInBalance(account.type, input.includeInBalance);
       const color = input.colorHex === null ? account.color_hex : normalizeColor(input.colorHex);
+      // Foto: ausente mantém a atual; "" remove; data URL troca.
+      const image = input.imageData === null ? account.image_data : input.imageData === '' ? null : input.imageData;
       const onlyActiveChanged =
         isCard(account) &&
         account.bank_account_id === null &&
@@ -404,6 +416,7 @@ accounts.put('/:id', async (c) => {
         account.closing_day === input.closingDay &&
         account.due_day === input.dueDay &&
         account.color_hex === color &&
+        account.image_data === image &&
         (input.includeInBalance === null || input.includeInBalance === account.include_in_balance) &&
         (input.icon === null || input.icon === defaultIcon(account.type, null) || input.icon === account.icon);
       await validateProfile(
@@ -422,12 +435,13 @@ accounts.put('/:id', async (c) => {
            color_hex = CASE WHEN $6 THEN color_hex ELSE $10 END,
            opening_balance = COALESCE($11::numeric, opening_balance),
            include_in_balance = COALESCE($12::boolean, include_in_balance),
+           image_data = CASE WHEN $6 THEN image_data ELSE $14 END,
            active = $13, version = version + 1
          WHERE id = $1 AND user_id = $2 RETURNING *`,
         [
           id, userId, name, input.closingDay, input.dueDay, onlyActiveChanged, input.holderType,
           input.icon, input.bankAccountId, color, input.openingBalance, input.includeInBalance,
-          input.active,
+          input.active, image,
         ],
       );
       if (daysChanged) await recalculateFixed(client, userId, updated!);

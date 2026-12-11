@@ -4748,6 +4748,8 @@ export interface components {
             bankAccountName?: string;
             /** @description Cor personalizada do ícone, em maiúsculas. Ausente quando a conta usa o visual padrão do tipo. */
             colorHex?: string;
+            /** @description Foto escolhida pelo usuário (data URL `data:image/webp|jpeg|png;base64,...`, até 150 000 caracteres). Quando presente, aparece no lugar do ícone. */
+            imageData?: string | null;
             /** @description Saldo inicial da conta (parte do saldo de `GET /balances`). Sempre devolvido; `0.00` quando nunca informado e sempre `0.00` em cartão de crédito e crediário. */
             openingBalance: components["schemas"]["Money"];
             /** @description Se o saldo da conta entra no Saldo Geral (`GET /balances`). Sempre `true` em cartão de crédito e crediário. */
@@ -4768,6 +4770,8 @@ export interface components {
             bankAccountId?: number;
             /** @description Cor personalizada do ícone (`#RRGGBB`; o servidor guarda em maiúsculas). Opcional: ausente usa o visual padrão do tipo. Texto vazio ou fora do formato responde `422` com erro no campo `colorHex`. */
             colorHex?: string;
+            /** @description Foto da conta (data URL WebP, JPEG ou PNG em base64, até 150 000 caracteres). Opcional. Formato ou tamanho inválido responde `422` no campo `imageData`. */
+            imageData?: string;
             /** @description Saldo inicial da conta, pode ser negativo. Opcional: ausente vale `0.00`. Valor diferente de zero em CREDIT_CARD ou STORE_CREDIT responde `422` com erro no campo `openingBalance`. */
             openingBalance?: components["schemas"]["Money"];
             /** @description Incluir no Saldo Geral. Opcional: ausente vale `true`. Valor `false` em CREDIT_CARD ou STORE_CREDIT responde `422` com erro no campo `includeInBalance`. */
@@ -4785,6 +4789,8 @@ export interface components {
             bankAccountId?: number;
             /** @description Cor personalizada do ícone (`#RRGGBB`; o servidor guarda em maiúsculas). Ausente mantém a cor atual (assim um cliente antigo não apaga cores); a string vazia `""` remove a cor e volta ao visual padrão do tipo. Formato inválido responde `422` com erro no campo `colorHex`. */
             colorHex?: string;
+            /** @description Foto da conta. Ausente mantém a atual; a string vazia `""` remove a foto e volta ao ícone. */
+            imageData?: string;
             /** @description Saldo inicial da conta. Opcional: ausente mantém o valor atual. Valor diferente de zero em CREDIT_CARD ou STORE_CREDIT responde `422` com erro no campo `openingBalance`. */
             openingBalance?: components["schemas"]["Money"];
             /** @description Incluir no Saldo Geral. Opcional: ausente mantém o valor atual. Valor `false` em CREDIT_CARD ou STORE_CREDIT responde `422` com erro no campo `includeInBalance`. */

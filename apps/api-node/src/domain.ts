@@ -22,6 +22,7 @@ export interface Account {
   icon: string | null;
   bank_account_id: number | null;
   color_hex: string | null;
+  image_data: string | null;
   opening_balance: string;
   include_in_balance: boolean;
   active: boolean;

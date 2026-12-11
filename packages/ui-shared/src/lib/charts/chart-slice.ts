@@ -7,4 +7,6 @@ export interface ChartSlice {
   icon?: string;
   /** Cor personalizada da conta (`#RRGGBB`), quando existe: pinta o tile do ícone e a barra no lugar de `color`. */
   colorHex?: string | null;
+  /** Foto da conta (data URL), mostrada no lugar do ícone. */
+  imageData?: string | null;
 }

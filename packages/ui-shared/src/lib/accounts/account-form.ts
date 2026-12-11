@@ -11,6 +11,7 @@ import { Select, type SelectOption } from '../select/select';
 import { ACCOUNT_COLORS, accountColor } from './account-colors';
 import { holdsBalance } from './account-rules';
 import { IconPicker } from './icon-picker';
+import { PhotoPicker } from './photo-picker';
 import { AccountPicker } from './account-picker';
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
@@ -69,7 +70,7 @@ function openingToField(opening: string | undefined): { amount: string | null; s
 @Component({
   selector: 'gef-account-form',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, ColorSwatch, Icon, IconPicker, AccountPicker, MoneyInput, NumberInput, Select],
+  imports: [ReactiveFormsModule, ColorSwatch, Icon, IconPicker, PhotoPicker, AccountPicker, MoneyInput, NumberInput, Select],
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4" novalidate>
       @if (error(); as message) {
@@ -193,8 +194,19 @@ function openingToField(opening: string | undefined): { amount: string | null; s
           </div>
         }
 
+        <div class="sm:col-span-2" data-field="imageData">
+          <span class="gef-label">Foto (opcional)</span>
+          <gef-photo-picker formControlName="imageData" [background]="form.controls.colorHex.value" />
+          @if (serverErrors()['imageData']; as message) {
+            <p class="gef-field-error">{{ message }}</p>
+          }
+        </div>
+
         <div class="sm:col-span-2">
           <span class="gef-label" id="icon-label">Ícone</span>
+          @if (form.controls.imageData.value) {
+            <p class="mb-2 text-caption text-gefinc-muted">Com foto escolhida, o ícone só aparece se você remover a foto.</p>
+          }
           <gef-icon-picker label="Ícone" formControlName="icon" />
         </div>
 
@@ -246,6 +258,8 @@ export class AccountForm {
       icon: this.fb.control<AccountIcon | null>(null),
       /** Cor do ícone (`#RRGGBB`); `null`: visual padrão do tipo. */
       colorHex: this.fb.control<string | null>(null),
+      /** Foto da conta (data URL); `null`: usa o ícone. */
+      imageData: this.fb.control<string | null>(null),
       /** Valor absoluto do saldo inicial: o campo de valor (`gef-money-input`) não aceita sinal. */
       openingBalance: this.fb.control<string | null>(null),
       /** Sentido do saldo inicial: positivo ou negativo (conta que já começa devendo). */
@@ -288,6 +302,7 @@ export class AccountForm {
         holderType: account?.type === 'CHECKING' ? (account.holderType ?? 'PF') : null,
         icon: account?.icon ?? null,
         colorHex: accountColor(account?.colorHex),
+        imageData: account?.imageData ?? null,
         openingBalance: opening.amount,
         openingSign: opening.sign,
         includeInBalance: account?.includeInBalance ?? true,
@@ -361,6 +376,15 @@ export class AccountForm {
     return accountColor(this.account()?.colorHex) ? { colorHex: '' } : {};
   }
 
+  /** Foto no corpo: nova ou trocada vai inteira; removida vai `""`; sem mudança é omitida. */
+  private imagePart(imageData: string | null): { imageData?: string } {
+    const current = this.account()?.imageData ?? null;
+    if (imageData === current) {
+      return {};
+    }
+    return { imageData: imageData ?? '' };
+  }
+
   protected submit(): void {
     if (this.busy()) {
       return;
@@ -380,6 +404,7 @@ export class AccountForm {
         : {}),
       ...(raw.icon ? { icon: raw.icon } : {}),
       ...this.colorPart(raw.colorHex),
+      ...this.imagePart(raw.imageData),
       ...this.openingPart(raw),
       ...this.includeInBalancePart(raw),
     };
