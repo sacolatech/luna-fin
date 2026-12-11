@@ -5,13 +5,13 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Política de senha: mínimo de 10 caracteres e máximo de 72 <b>bytes</b> em UTF-8 (limite do
+ * Política de senha: sem mínimo de tamanho (só não pode ser vazia) e máximo de 72 <b>bytes</b> em UTF-8 (limite do
  * BCrypt, que ignoraria o excedente). Senha só com espaços é recusada.
  */
 @Component
 public class PasswordPolicy {
 
-  public static final int MIN_LENGTH = 10;
+  public static final int MIN_LENGTH = 1;
   public static final int MAX_BYTES = 72;
 
   public boolean isValid(String password) {
@@ -23,7 +23,7 @@ public class PasswordPolicy {
     if (password == null
         || password.isBlank()
         || password.codePointCount(0, password.length()) < MIN_LENGTH) {
-      return Optional.of("A senha deve ter pelo menos " + MIN_LENGTH + " caracteres.");
+      return Optional.of("Informe a senha.");
     }
     if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
       return Optional.of(

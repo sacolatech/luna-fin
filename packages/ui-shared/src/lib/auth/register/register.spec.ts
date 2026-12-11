@@ -38,13 +38,13 @@ describe('Register', () => {
     const { el, http, fixture } = await setup();
     type(el, '#name', 'Ana Souza');
     type(el, '#email', 'ana@example.com');
-    type(el, '#password', 'curta');
+    type(el, '#password', '   ');
     type(el, '#confirm', 'outra');
     submit(el);
     fixture.detectChanges();
 
     http.expectNone(`${API}/auth/register`);
-    expect(el.textContent).toContain('pelo menos 10 caracteres');
+    expect(el.textContent).toContain('Informe a senha.');
     expect(el.textContent).toContain('As senhas não conferem.');
   });
 

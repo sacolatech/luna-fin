@@ -1,16 +1,16 @@
 import { passwordViolation } from './password-policy';
 
 describe('passwordViolation', () => {
-  it('aceita 10 caracteres ou mais', () => {
-    expect(passwordViolation('1234567890')).toBeNull();
+  it('aceita senha de qualquer tamanho', () => {
+    expect(passwordViolation('1')).toBeNull();
+    expect(passwordViolation('1234')).toBeNull();
     expect(passwordViolation('uma frase longa e segura')).toBeNull();
   });
 
-  it('recusa senha curta, vazia ou só com espaços', () => {
-    expect(passwordViolation('123456789')).toContain('pelo menos 10');
-    expect(passwordViolation('')).toContain('pelo menos 10');
-    expect(passwordViolation(null)).toContain('pelo menos 10');
-    expect(passwordViolation('          ')).toContain('pelo menos 10');
+  it('recusa senha vazia ou só com espaços', () => {
+    expect(passwordViolation('')).toContain('Informe a senha');
+    expect(passwordViolation(null)).toContain('Informe a senha');
+    expect(passwordViolation('          ')).toContain('Informe a senha');
   });
 
   it('limita em 72 bytes UTF-8, não em 72 caracteres', () => {

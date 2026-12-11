@@ -63,7 +63,7 @@ class AuthRegistrationLoginIT extends IntegrationTestBase {
         .perform(
             post("/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json(Map.of("email", "isso-nao-e-email", "password", "curta"))))
+                .content(json(Map.of("email", "isso-nao-e-email", "password", "   "))))
         .andExpect(status().isUnprocessableEntity())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
         .andExpect(jsonPath("$.errors[?(@.field=='email')]").exists())

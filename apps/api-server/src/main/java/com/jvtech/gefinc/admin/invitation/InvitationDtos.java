@@ -52,7 +52,7 @@ public final class InvitationDtos {
   /** Aceite público do convite para criação de conta. */
   public record AcceptInvitationRequest(
       @NotBlank(message = "Informe a senha.")
-          @Size(min = 10, max = 72, message = "A senha deve ter entre 10 e 72 caracteres.")
+          @Size(max = 72, message = "A senha deve ter no máximo 72 caracteres.")
           String password,
       @Size(max = 80, message = "O nome pode ter no máximo 80 caracteres.") String name) {
 

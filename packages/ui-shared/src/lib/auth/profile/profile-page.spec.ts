@@ -79,7 +79,7 @@ describe('ProfilePage (Minha conta)', () => {
   it('trocar a senha exige confirmação igual e segue a política', async () => {
     const { el, fixture } = await setup();
     type(el, '#current-password', 'senha-forte-123');
-    type(el, '#new-password', 'curta');
+    type(el, '#new-password', '   ');
     type(el, '#confirm-password', 'outra');
     submitForm(el, '#new-password');
     fixture.detectChanges();

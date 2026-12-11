@@ -168,7 +168,7 @@ paths:
               required: [token, newPassword]
               properties:
                 token: { type: string }
-                newPassword: { type: string, format: password, minLength: 10, description: 'Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8' }
+                newPassword: { type: string, format: password, minLength: 1, description: 'Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8' }
       responses:
         '204': { description: Senha alterada; sessões anteriores encerradas }
         '400':
@@ -2275,7 +2275,7 @@ components:
       required: [email, password]
       properties:
         email: { type: string, format: email, maxLength: 254 }
-        password: { type: string, format: password, minLength: 10, description: 'Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8 (limite do BCrypt), validado no servidor' }
+        password: { type: string, format: password, minLength: 1, description: 'Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8' }
         name: { type: [string, 'null'], maxLength: 80, description: 'Nome de exibição opcional' }
     Credentials:
       type: object
@@ -2330,7 +2330,7 @@ components:
       type: object
       required: [password]
       properties:
-        password: { type: string, format: password, minLength: 10, description: 'Política de senha existente: mínimo de 10 caracteres e máximo de 72 bytes em UTF-8' }
+        password: { type: string, format: password, minLength: 1, description: 'Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8' }
         name: { type: string, maxLength: 80, description: 'Nome de exibição opcional' }
     UserNotice:
       type: object

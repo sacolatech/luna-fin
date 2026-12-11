@@ -489,12 +489,12 @@ class InvitationIT extends IntegrationTestBase {
     MimeMessage[] msgs = GREEN_MAIL.getReceivedMessages();
     String token = extractToken(msgs[msgs.length - 1]);
 
-    // Senha com menos de 10 caracteres dá 422
+    // Senha em branco dá 422
     mockMvc
         .perform(
             post("/auth/invitations/" + token + "/accept")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(Map.of("password", "curta"))))
+                .content(objectMapper.writeValueAsString(Map.of("password", "   "))))
         .andExpect(status().isUnprocessableEntity())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
   }

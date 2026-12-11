@@ -9,14 +9,14 @@ class PasswordPolicyTest {
   private final PasswordPolicy policy = new PasswordPolicy();
 
   @Test
-  void aceitaDezCaracteresOuMais() {
-    assertThat(policy.isValid("1234567890")).isTrue();
+  void aceitaSenhaDeQualquerTamanho() {
+    assertThat(policy.isValid("1")).isTrue();
+    assertThat(policy.isValid("1234")).isTrue();
     assertThat(policy.isValid("uma frase longa e segura")).isTrue();
   }
 
   @Test
-  void recusaMenosDeDezCaracteres() {
-    assertThat(policy.isValid("123456789")).isFalse();
+  void recusaSenhaVazia() {
     assertThat(policy.isValid("")).isFalse();
     assertThat(policy.isValid(null)).isFalse();
   }
@@ -38,8 +38,8 @@ class PasswordPolicyTest {
 
   @Test
   void informaOMotivoDaRecusa() {
-    assertThat(policy.violation("curta"))
-        .hasValueSatisfying(v -> assertThat(v).contains("pelo menos 10"));
+    assertThat(policy.violation(""))
+        .hasValueSatisfying(v -> assertThat(v).contains("Informe a senha"));
     assertThat(policy.violation("a".repeat(80)))
         .hasValueSatisfying(v -> assertThat(v).contains("72 bytes"));
     assertThat(policy.violation("uma senha valida")).isEmpty();

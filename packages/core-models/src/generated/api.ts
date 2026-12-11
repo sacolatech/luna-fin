@@ -283,7 +283,7 @@ export interface paths {
                         token: string;
                         /**
                          * Format: password
-                         * @description Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8
+                         * @description Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8
                          */
                         newPassword: string;
                     };
@@ -4287,7 +4287,7 @@ export interface components {
             email: string;
             /**
              * Format: password
-             * @description Mínimo de 10 caracteres e máximo de 72 bytes em UTF-8 (limite do BCrypt), validado no servidor
+             * @description Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8
              */
             password: string;
             /** @description Nome de exibição opcional */
@@ -4338,7 +4338,7 @@ export interface components {
         AcceptInvitationRequest: {
             /**
              * Format: password
-             * @description Política de senha existente: mínimo de 10 caracteres e máximo de 72 bytes em UTF-8
+             * @description Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8
              */
             password: string;
             /** @description Nome de exibição opcional */

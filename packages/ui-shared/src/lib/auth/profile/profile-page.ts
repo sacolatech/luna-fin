@@ -97,7 +97,6 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
           <div>
             <label class="gef-label" for="new-password">Nova senha</label>
             <input id="new-password" class="gef-input" type="password" autocomplete="new-password" formControlName="newPassword" />
-            <p class="mt-1 text-caption text-gefinc-muted">Mínimo de 10 caracteres.</p>
             @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.errors?.['passwordPolicy']; as reason) {
               <p class="gef-field-error">{{ reason }}</p>
             }
