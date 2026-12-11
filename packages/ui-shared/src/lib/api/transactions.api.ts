@@ -24,6 +24,8 @@ export interface TransactionFilter {
   kind?: CategoryType;
   recurrenceType?: RecurrenceType;
   status?: TransactionStatus;
+  /** Só pendentes pelo vencimento: vencidos (`OVERDUE`) ou a vencer (`UPCOMING`). */
+  due?: 'OVERDUE' | 'UPCOMING';
   /** Vencimento a partir desta data (`AAAA-MM-DD`, inclusiva). */
   dateFrom?: string;
   /** Vencimento até esta data (`AAAA-MM-DD`, inclusiva). */

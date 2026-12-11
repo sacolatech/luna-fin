@@ -3289,6 +3289,8 @@ export interface paths {
                     kind?: components["schemas"]["CategoryType"];
                     recurrenceType?: components["schemas"]["RecurrenceType"];
                     status?: components["schemas"]["TransactionStatus"];
+                    /** @description Só pendentes, pelo vencimento: `OVERDUE` (venceu antes de hoje) ou `UPCOMING` (vence hoje ou depois). Usado pelos quadros "Atrasado" e "A pagar" do painel. */
+                    due?: "OVERDUE" | "UPCOMING";
                     /** @description Busca literal na descrição do lançamento, sem diferenciar maiúsculas e minúsculas (até 120 caracteres). Combinável com os demais filtros. */
                     q?: string;
                     page?: number;

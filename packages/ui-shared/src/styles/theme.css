@@ -314,6 +314,18 @@ textarea:focus-visible,
 .gef-kpi {
   container-type: inline-size;
 }
+/* Quadro do painel que abre a lista filtrada: realça ao passar o mouse e ao tocar. */
+.gef-kpi-link {
+  display: block;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.gef-kpi-link:hover {
+  border-color: var(--color-gefinc-primary);
+}
+.gef-kpi-link:active {
+  transform: scale(0.98);
+}
 @media (max-width: 39.999rem) {
   .gef-kpi .financial-value {
     font-size: clamp(0.8125rem, 12cqw, 1.5rem);

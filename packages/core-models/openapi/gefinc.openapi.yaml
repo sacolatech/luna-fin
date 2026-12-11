@@ -1563,6 +1563,12 @@ paths:
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/TransactionStatus' }
+        - name: due
+          in: query
+          description: >-
+            Só pendentes, pelo vencimento: `OVERDUE` (venceu antes de hoje) ou `UPCOMING` (vence hoje ou depois).
+            Usado pelos quadros "Atrasado" e "A pagar" do painel.
+          schema: { type: string, enum: [OVERDUE, UPCOMING] }
         - name: q
           in: query
           description: >-

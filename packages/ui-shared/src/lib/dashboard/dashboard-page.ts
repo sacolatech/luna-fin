@@ -42,6 +42,7 @@ const CARD_COLORS = ['#00b4d8', '#7c3aed', '#00e599', '#f59e0b', '#f43f5e'];
 
       <section class="space-y-3" aria-labelledby="month-heading">
         <h2 id="month-heading" class="text-title-md font-semibold">Neste mês</h2>
+        <p class="-mt-2 text-caption text-gefinc-muted">Toque em um quadro para ver os lançamentos.</p>
         @if (loading()) {
           <gef-loading variant="cards" message="Carregando o painel…" />
         } @else if (error()) {
@@ -53,22 +54,22 @@ const CARD_COLORS = ['#00b4d8', '#7c3aed', '#00e599', '#f59e0b', '#f43f5e'];
             </gef-empty>
           } @else {
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div class="gef-kpi gef-card p-3" data-indicator="to-due">
+              <a class="gef-kpi gef-kpi-link gef-card p-3" data-indicator="to-due" [routerLink]="paths.transactions" [queryParams]="{ month: month(), kind: 'EXPENSE', status: 'UPCOMING' }">
                 <p class="flex items-center gap-1.5 text-caption text-gefinc-muted"><gef-icon name="clock" [size]="14" />A pagar</p>
                 <p class="financial-value text-title-md font-extrabold text-gefinc-warning">{{ money(d.totalToDue) }}</p>
-              </div>
-              <div class="gef-kpi gef-card p-3" data-indicator="paid">
+              </a>
+              <a class="gef-kpi gef-kpi-link gef-card p-3" data-indicator="paid" [routerLink]="paths.transactions" [queryParams]="{ month: month(), kind: 'EXPENSE', status: 'PAID' }">
                 <p class="flex items-center gap-1.5 text-caption text-gefinc-muted"><gef-icon name="check" [size]="14" />Pago</p>
                 <p class="financial-value text-title-md font-extrabold text-gefinc-primary">{{ money(d.totalPaid) }}</p>
-              </div>
-              <div class="gef-kpi gef-card p-3" [class.border-gefinc-danger]="d.overdueTotal !== '0.00'" data-indicator="overdue">
+              </a>
+              <a class="gef-kpi gef-kpi-link gef-card p-3" [class.border-gefinc-danger]="d.overdueTotal !== '0.00'" data-indicator="overdue" [routerLink]="paths.transactions" [queryParams]="{ month: month(), kind: 'EXPENSE', status: 'OVERDUE' }">
                 <p class="flex items-center gap-1.5 text-caption text-gefinc-muted"><gef-icon name="alert" [size]="14" />Atrasado</p>
                 <p class="financial-value text-title-md font-extrabold" [class.text-gefinc-danger]="d.overdueTotal !== '0.00'">{{ money(d.overdueTotal) }}</p>
-              </div>
-              <div class="gef-kpi gef-card p-3" data-indicator="to-receive">
+              </a>
+              <a class="gef-kpi gef-kpi-link gef-card p-3" data-indicator="to-receive" [routerLink]="paths.transactions" [queryParams]="{ month: month(), kind: 'INCOME', status: 'PENDING' }">
                 <p class="flex items-center gap-1.5 text-caption text-gefinc-muted"><gef-icon name="arrow-up" [size]="14" />A receber</p>
                 <p class="financial-value text-title-md font-extrabold">{{ money(toReceive(d)) }}</p>
-              </div>
+              </a>
             </div>
             <p class="text-caption text-gefinc-muted" data-indicator="total-month">
               Total do mês <span class="financial-value font-semibold text-gefinc-text">{{ money(d.totalMonth) }}</span>

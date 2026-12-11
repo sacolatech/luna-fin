@@ -50,6 +50,25 @@ const MAX_DESCRIPTION_LENGTH = 120;
 export const IMPACT_WAIT_MS = 3_000;
 
 /** Tabela analítica de lançamentos por mês de vencimento, com filtros e ações (FR-018 a FR-027). */
+/** Valores do filtro de status (`UPCOMING`/`OVERDUE` são pendentes separados pelo vencimento). */
+const STATUS_FILTERS = ['PENDING', 'PAID', 'UPCOMING', 'OVERDUE'] as const;
+type StatusFilter = (typeof STATUS_FILTERS)[number] | '';
+
+/** Rótulos do aviso "Mostrando…" quando a tela abre filtrada (ex.: toque num quadro do painel). */
+const STATUS_TITLES: Record<Exclude<StatusFilter, ''>, { expense: string; any: string }> = {
+  PENDING: { expense: 'despesas pendentes', any: 'lançamentos pendentes' },
+  PAID: { expense: 'despesas pagas', any: 'lançamentos pagos' },
+  UPCOMING: { expense: 'despesas a pagar (a vencer)', any: 'lançamentos a vencer' },
+  OVERDUE: { expense: 'despesas atrasadas', any: 'lançamentos atrasados' },
+};
+
+function statusQuery(value: StatusFilter): { status?: TransactionStatus; due?: 'OVERDUE' | 'UPCOMING' } {
+  if (value === 'UPCOMING' || value === 'OVERDUE') {
+    return { due: value };
+  }
+  return value ? { status: value } : {};
+}
+
 @Component({
   selector: 'gef-transactions-page',
   imports: [AccountBadge, AccountPicker, ActionMenu, ConfirmDialog, DateField, FormsModule, Icon, NgTemplateOutlet, EmptyView, ErrorView, GroupForm, LoadingView, MoneyInput, MonthPicker, Select, Sheet],
@@ -75,6 +94,15 @@ export const IMPACT_WAIT_MS = 3_000;
           </div>
         </div>
       </header>
+      @if (statusTitle(); as title) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gefinc-primary/40 bg-gefinc-primary/10 px-3 py-2 text-body-base font-semibold"
+          data-testid="status-chip"
+        >
+          <span class="flex items-center gap-2"><gef-icon name="filter" [size]="16" />{{ title }}</span>
+          <button type="button" class="gef-btn-sm" (click)="clearStatus()">Mostrar todos</button>
+        </div>
+      }
 
       @if (viewport.compact()) {
         <gef-sheet heading="Novo lançamento" [open]="formOpen()" (closed)="formOpen.set(false)">
@@ -468,7 +496,10 @@ export class TransactionsPage implements OnInit {
   private readonly initialStatus = this.initial?.get('status') ?? '';
   protected readonly month = signal(/^\d{4}-(0[1-9]|1[0-2])$/.test(this.initialMonth) ? this.initialMonth : currentMonth());
   protected readonly kind = signal<CategoryType | ''>(this.initialKind === 'EXPENSE' || this.initialKind === 'INCOME' ? this.initialKind : '');
-  protected readonly status = signal<TransactionStatus | ''>(this.initialStatus === 'PENDING' || this.initialStatus === 'PAID' ? this.initialStatus : '');
+  /** Filtro de status da tela: além de pendente e pago, "a vencer" e "atrasado" (pendentes separados pelo vencimento). */
+  protected readonly status = signal<StatusFilter>(
+    (STATUS_FILTERS as readonly string[]).includes(this.initialStatus) ? (this.initialStatus as StatusFilter) : '',
+  );
   protected readonly accountId = signal(0);
   protected readonly categoryId = signal(0);
   /** Período de vencimento (`AAAA-MM-DD`, inclusivo); vazio é sem limite. Com algum limite preenchido, o mês não é usado. */
@@ -522,7 +553,13 @@ export class TransactionsPage implements OnInit {
     const income = this.kind() === 'INCOME';
     return [
       { value: '', label: 'Todos os status' },
-      { value: 'PENDING', label: income ? 'A receber' : 'Pendentes' },
+      { value: 'PENDING', label: income ? 'A receber' : 'Pendentes (todos)' },
+      ...(income
+        ? []
+        : [
+            { value: 'UPCOMING', label: 'A pagar (a vencer)' },
+            { value: 'OVERDUE', label: 'Atrasados' },
+          ]),
       { value: 'PAID', label: income ? 'Recebidas' : 'Pagos' },
     ];
   });
@@ -592,6 +629,24 @@ export class TransactionsPage implements OnInit {
     this.reference.refresh();
   }
 
+  /** Texto do aviso de status ativo: "Despesas atrasadas", "Receitas a receber"… */
+  protected statusTitle(): string {
+    const status = this.status();
+    if (!status) {
+      return '';
+    }
+    const kind = this.kind();
+    if (kind === 'INCOME') {
+      return status === 'PAID' ? 'Mostrando: receitas recebidas' : 'Mostrando: receitas a receber';
+    }
+    return `Mostrando: ${STATUS_TITLES[status][kind === 'EXPENSE' ? 'expense' : 'any']}`;
+  }
+
+  protected clearStatus(): void {
+    this.status.set('');
+    this.kind.set('');
+  }
+
   /** Limpa o período e volta ao mês atual. */
   protected clearPeriod(): void {
     this.dateFrom.set('');
@@ -645,7 +700,7 @@ export class TransactionsPage implements OnInit {
         dateFrom: this.dateFrom() || undefined,
         dateTo: this.dateTo() || undefined,
         kind: this.kind() || undefined,
-        status: this.status() || undefined,
+        ...statusQuery(this.status()),
         accountId: this.accountId() || undefined,
         categoryId: this.categoryId() || undefined,
         q: this.searchQuery() || undefined,

@@ -540,6 +540,8 @@ transactions.get('/', async (c) => {
   const kind = qEnum(q('kind'), CATEGORY_TYPES);
   const recurrenceType = qEnum(q('recurrenceType'), RECURRENCE_TYPES);
   const status = qEnum(q('status'), TRANSACTION_STATUSES);
+  // Pendentes por vencimento: OVERDUE (vencidos antes de hoje) ou UPCOMING (vencem hoje ou depois).
+  const due = qEnum(q('due'), ['OVERDUE', 'UPCOMING'] as const);
   const dateFrom = qDate(q('dateFrom'));
   const dateTo = qDate(q('dateTo'));
   const search = q('q') ?? null;
@@ -565,6 +567,13 @@ transactions.get('/', async (c) => {
   if (kind) add('t.category_id IN (SELECT c.id FROM categories c WHERE c.user_id = $1 AND c.type = ?)', kind);
   if (recurrenceType) add('g.recurrence_type = ?', recurrenceType);
   if (status) add('t.status = ?', status);
+  if (due === 'OVERDUE') {
+    where.push("t.status = 'PENDING'");
+    add('t.due_date < ?', today());
+  } else if (due === 'UPCOMING') {
+    where.push("t.status = 'PENDING'");
+    add('t.due_date >= ?', today());
+  }
   if (dateFrom) add('t.due_date >= ?', dateFrom);
   if (dateTo) add('t.due_date <= ?', dateTo);
   const term = search?.trim();

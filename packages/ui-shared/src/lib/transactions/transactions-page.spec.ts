@@ -356,10 +356,58 @@ describe('TransactionsPage', () => {
     });
   });
 
+  describe('aberta por um quadro do painel (A pagar, Pago, Atrasado, A receber)', () => {
+    function open(query: Record<string, string>) {
+      TestBed.configureTestingModule({
+        providers: [{ provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }],
+      });
+      const ctx = configureHttpTesting();
+      const fixture = TestBed.createComponent(TransactionsPage);
+      fixture.detectChanges();
+      const request = ctx.http.expectOne((r) => r.url === `${API}/transactions`);
+      return { ...ctx, fixture, request, el: fixture.nativeElement as HTMLElement };
+    }
+
+    it('Atrasado busca só os pendentes vencidos do mês e mostra o aviso com "Mostrar todos"', async () => {
+      const { request, fixture, el, flushReference, http } = open({ month: '2027-01', kind: 'EXPENSE', status: 'OVERDUE' });
+      expect(request.request.params.get('month')).toBe('2027-01');
+      expect(request.request.params.get('kind')).toBe('EXPENSE');
+      expect(request.request.params.get('due')).toBe('OVERDUE');
+      expect(request.request.params.has('status')).toBe(false);
+      request.flush(page([late]));
+      flushReference();
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="status-chip"]')?.textContent).toContain('despesas atrasadas');
+
+      clickButton(el, 'Mostrar todos');
+      fixture.detectChanges();
+      const all = listRequest(http);
+      expect(all.request.params.has('due')).toBe(false);
+      expect(all.request.params.has('kind')).toBe(false);
+      all.flush(page([]));
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="status-chip"]')).toBeNull();
+    });
+
+    it('A pagar busca os pendentes a vencer (due=UPCOMING)', () => {
+      const { request, flushReference } = open({ month: '2027-01', kind: 'EXPENSE', status: 'UPCOMING' });
+      expect(request.request.params.get('due')).toBe('UPCOMING');
+      request.flush(page([]));
+      flushReference();
+    });
+
+    it('Pago e A receber usam o status do lançamento', () => {
+      const paidPage = open({ month: '2027-01', kind: 'EXPENSE', status: 'PAID' });
+      expect(paidPage.request.request.params.get('status')).toBe('PAID');
+      paidPage.request.flush(page([]));
+      paidPage.flushReference();
+    });
+  });
+
   it('o filtro de status diz A receber e Recebidas só quando o tipo é Receita', async () => {
     const { http, fixture } = await setup();
     const statusLabels = () => optionLabels(fixture, 'Status');
-    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes', 'Pagos']);
+    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes (todos)', 'A pagar (a vencer)', 'Atrasados', 'Pagos']);
 
     pickOption(fixture, 'Natureza', 'Receitas');
     fixture.detectChanges();
@@ -371,13 +419,13 @@ describe('TransactionsPage', () => {
     fixture.detectChanges();
     listRequest(http).flush(page([]));
     fixture.detectChanges();
-    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes', 'Pagos']);
+    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes (todos)', 'A pagar (a vencer)', 'Atrasados', 'Pagos']);
 
     pickOption(fixture, 'Natureza', 'Receitas e despesas');
     fixture.detectChanges();
     listRequest(http).flush(page([]));
     fixture.detectChanges();
-    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes', 'Pagos']);
+    expect(statusLabels()).toEqual(['Todos os status', 'Pendentes (todos)', 'A pagar (a vencer)', 'Atrasados', 'Pagos']);
   });
 
   it('excluir mostra o impacto e só então confirma a exclusão do grupo', async () => {
@@ -671,7 +719,7 @@ describe('TransactionsPage', () => {
       clickButton(el, 'Filtros');
       fixture.detectChanges();
       expect(el.querySelector('[role="dialog"][aria-label="Filtros"]')).not.toBeNull();
-      pickOption(fixture, 'Status', 'Pendentes');
+      pickOption(fixture, 'Status', 'Pendentes (todos)');
       fixture.detectChanges();
 
       const request = listRequest(http);
