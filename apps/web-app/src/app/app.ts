@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { ToastHost } from '@gefinc/ui-shared';
 import { startTableLabels } from './core/table-labels';
+import { watchStaleBuild } from './core/stale-build';
 
 @Component({
   imports: [RouterOutlet, ToastHost],
@@ -11,7 +12,11 @@ import { startTableLabels } from './core/table-labels';
 })
 export class App {
   constructor() {
-    if (isPlatformBrowser(inject(PLATFORM_ID)) && typeof MutationObserver !== 'undefined') {
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    if (browser) {
+      watchStaleBuild();
+    }
+    if (browser && typeof MutationObserver !== 'undefined') {
       startTableLabels();
     }
   }
