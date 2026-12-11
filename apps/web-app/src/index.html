@@ -42,8 +42,48 @@
         } catch (e) {}
       })();
     </script>
+    <style>
+      /* Tela de carregamento: aparece até o Angular abrir (o primeiro acesso pode esperar a API acordar). */
+      .lf-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; padding: 24px; }
+      [data-theme='light'] .lf-boot { background: #f3f6fb; color: #0f172a; }
+      .lf-boot svg { animation: lf-pulse 1.6s ease-in-out infinite; }
+      .lf-boot-name { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+      .lf-boot-msg { font-size: 15px; opacity: 0.75; }
+      .lf-boot-slow { font-size: 13px; opacity: 0; max-width: 300px; animation: lf-show 0.6s ease 4s forwards; }
+      .lf-boot-bar { width: 140px; height: 4px; border-radius: 4px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+      .lf-boot-bar::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #00e599, #00b4d8); animation: lf-slide 1.2s ease-in-out infinite; }
+      @keyframes lf-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+      @keyframes lf-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+      @keyframes lf-show { to { opacity: 0.6; } }
+      @media (prefers-reduced-motion: reduce) { .lf-boot svg, .lf-boot-bar::after { animation: none; } .lf-boot-slow { animation: none; opacity: 0.6; } }
+    </style>
   </head>
   <body>
-    <gef-root></gef-root>
+    <gef-root>
+      <div class="lf-boot" role="status" aria-live="polite">
+        <svg viewBox="0 0 128 128" width="72" height="72" aria-hidden="true">
+          <defs>
+            <linearGradient id="lf-boot-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#00E599" />
+              <stop offset="1" stop-color="#00B4D8" />
+            </linearGradient>
+          </defs>
+          <mask id="lf-boot-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+            <rect width="128" height="128" fill="#fff" />
+            <path d="M21 45 H94 Q104 45 104 55 V60" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" />
+            <rect x="78" y="62" width="46" height="40" rx="12" fill="#000" />
+          </mask>
+          <path d="M24 40 L74 10 L86 30 L44 46 Z" fill="none" stroke="url(#lf-boot-grad)" stroke-width="6" stroke-linejoin="round" />
+          <path d="M48 44 L94 24 L100 44 Z" fill="url(#lf-boot-grad)" stroke="url(#lf-boot-grad)" stroke-width="6" stroke-linejoin="round" />
+          <rect x="8" y="34" width="104" height="86" rx="17" fill="url(#lf-boot-grad)" mask="url(#lf-boot-cut)" />
+          <rect x="84" y="68" width="34" height="28" rx="8" fill="none" stroke="url(#lf-boot-grad)" stroke-width="6" />
+          <circle cx="98" cy="82" r="8" fill="url(#lf-boot-grad)" />
+        </svg>
+        <div class="lf-boot-name">Luna Fin</div>
+        <div class="lf-boot-bar"></div>
+        <div class="lf-boot-msg">Carregando...</div>
+        <div class="lf-boot-slow">O servidor está acordando. Isso pode levar alguns segundos.</div>
+      </div>
+    </gef-root>
   </body>
 </html>
