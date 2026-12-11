@@ -76,11 +76,21 @@ export function newRawToken(): string {
   return randomBytes(32).toString('base64url');
 }
 
-export function userRef(userId: number): string {
+/** Referência pseudônima (HMAC-SHA256 "DOMÍNIO:valor", 32 hexadecimais), igual à versão Java. */
+export function pseudoRef(domain: 'USER' | 'EMAIL' | 'NAME' | 'IP' | 'DEDUPE' | 'CODE', value: string, hexLength = 32): string {
   return createHmac('sha256', secret('PSEUDONYM_SECRET'))
-    .update(`USER:${userId}`, 'utf8')
+    .update(`${domain}:${value}`, 'utf8')
     .digest('hex')
-    .slice(0, 32);
+    .slice(0, hexLength);
+}
+
+export function userRef(userId: number): string {
+  return pseudoRef('USER', String(userId));
+}
+
+/** Rótulo de uma conta que já não existe: "anônimo-" e 8 hexadecimais. */
+export function anonymousLabel(userId: number): string {
+  return 'anônimo-' + userRef(userId).slice(0, 8);
 }
 
 // ---- senhas ------------------------------------------------------------------------------
@@ -343,5 +353,17 @@ export function recordLoginFailure(email: string, ip: string | null): void {
 }
 
 export function recordLoginSuccess(email: string): void {
+  attempts.delete(emailKey(email));
+}
+
+/** Até quando o e-mail está bloqueado por tentativas de login (null se não estiver). */
+export function loginLockedUntil(email: string): Date | null {
+  const now = Date.now();
+  const list = recent(emailKey(email), now);
+  if (list.length < 5) return null;
+  return new Date(list[list.length - 5] + WINDOW_MS);
+}
+
+export function clearLoginLock(email: string): void {
   attempts.delete(emailKey(email));
 }

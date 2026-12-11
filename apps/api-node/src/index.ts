@@ -5,6 +5,7 @@ import { ApiError } from './errors.js';
 import { accounts } from './routes/accounts.js';
 import { auth } from './routes/auth.js';
 import { categories } from './routes/categories.js';
+import { admin } from './routes/admin.js';
 import { dashboard } from './routes/dashboard.js';
 import { invoices } from './routes/invoices.js';
 import { groups, transactions } from './routes/transactions.js';
@@ -42,12 +43,7 @@ app.route('/transfers', transfers);
 app.route('/', invoices);
 app.route('/', dashboard);
 
-// O painel administrativo ainda não foi migrado para esta versão.
-app.all('/admin/*', (c) => {
-  if (c.get('userId') === null) throw new ApiError('UNAUTHORIZED', 'Autenticação necessária ou expirada.');
-  if (c.get('role') === 'USER') throw new ApiError('FORBIDDEN', 'Acesso negado.');
-  throw new ApiError('NOT_FOUND', 'O painel administrativo ainda não está disponível nesta versão.');
-});
+app.route('/admin', admin);
 
 app.notFound((c) => {
   const error = new ApiError('NOT_FOUND', 'Recurso não encontrado.');

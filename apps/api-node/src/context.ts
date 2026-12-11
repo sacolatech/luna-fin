@@ -41,6 +41,10 @@ export async function systemParams(): Promise<SystemParams> {
   return value;
 }
 
+export function clearParamsCache(): void {
+  cached = null;
+}
+
 export function maintenanceError(message: string): ApiError {
   return new ApiError(
     'MAINTENANCE',

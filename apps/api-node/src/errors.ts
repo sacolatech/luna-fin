@@ -26,6 +26,15 @@ const CODES = {
   ROOT_PROTECTED: [403, 'Administrador raiz protegido'],
   LAST_ADMIN: [409, 'Último administrador ativo'],
   INVITATION_EXPIRED: [410, 'Convite inválido ou expirado'],
+  SELF_ACTION_FORBIDDEN: [409, 'Ação não permitida na própria conta'],
+  REAUTH_FAILED: [403, 'Senha de confirmação incorreta'],
+  INVALID_CONFIRMATION: [422, 'Confirmação inválida'],
+  MAIL_DELIVERY_FAILED: [502, 'Falha no envio do e-mail'],
+  DELETION_ALREADY_EXECUTED: [409, 'Exclusão já executada'],
+  ACCOUNT_NOT_USABLE: [409, 'Conta indisponível para a operação'],
+  EMAIL_CHANGE_CODE_INVALID: [422, 'Código de confirmação inválido'],
+  REASON_NAME_TAKEN: [409, 'Já existe um motivo com este nome'],
+  LAST_ACTIVE_REASON: [409, 'Último motivo ativo'],
   INTERNAL_ERROR: [500, 'Erro interno'],
 } as const;
 
