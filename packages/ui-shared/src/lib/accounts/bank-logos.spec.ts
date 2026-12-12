@@ -16,6 +16,11 @@ describe('logos dos bancos', () => {
     ['PagSeguro', 'pagbank'],
     ['Santander Free', 'santander'],
     ['Sicredi', 'sicredi'],
+    ['Agibank', 'agibank'],
+    ['Cartão Will', 'willbank'],
+    ['Dígio', 'digio'],
+    ['Nomad', 'nomad'],
+    ['Wise', 'wise'],
   ])('reconhece "%s"', (name, key) => {
     expect(findBankLogo(name)?.key).toBe(key);
   });

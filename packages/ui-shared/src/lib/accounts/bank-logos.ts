@@ -1,7 +1,8 @@
 /**
  * Logos dos bancos brasileiros, guardados no próprio site (pasta `banks/`), reconhecidos pelo nome
  * que a pessoa dá à conta ou ao cartão ("Nubank", "Cartão Inter", "itau personnalité"…).
- * Origem dos desenhos: coleção pública Bancos-em-SVG (github.com/Tgentil/Bancos-em-SVG);
+ * Origem dos desenhos: coleção pública Bancos-em-SVG (github.com/Tgentil/Bancos-em-SVG) e, para
+ * Agibank, Will Bank, Digio, Nomad e Wise, os arquivos do Wikimedia Commons;
  * as marcas pertencem aos respectivos bancos e aparecem só para identificar a conta da pessoa.
  */
 export interface BankLogo {
@@ -42,6 +43,11 @@ export const BANK_LOGOS: readonly BankLogo[] = [
   { key: 'bnb', name: 'Banco do Nordeste', aliases: ['bnb', 'banco do nordeste'] },
   { key: 'basa', name: 'Banco da Amazônia', aliases: ['basa', 'banco da amazonia'] },
   { key: 'mercantil', name: 'Banco Mercantil', aliases: ['mercantil', 'banco mercantil'] },
+  { key: 'agibank', name: 'Agibank', aliases: ['agibank', 'agi bank', 'agi'] },
+  { key: 'willbank', name: 'Will Bank', aliases: ['will bank', 'willbank', 'will'] },
+  { key: 'digio', name: 'Digio', aliases: ['digio'] },
+  { key: 'nomad', name: 'Nomad', aliases: ['nomad'] },
+  { key: 'wise', name: 'Wise', aliases: ['wise'] },
   { key: 'stone', name: 'Stone', aliases: ['stone'] },
   { key: 'infinitepay', name: 'InfinitePay', aliases: ['infinitepay', 'infinite pay'] },
   { key: 'cora', name: 'Cora', aliases: ['cora'] },
