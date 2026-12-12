@@ -85,7 +85,7 @@ describe('SessionService - aviso de sessão encerrada', () => {
   describe('contas e categorias do usuário', () => {
     const seed = () => {
       const reference = TestBed.inject(ReferenceData);
-      reference.accounts.set([{ id: 1, name: 'Itaú' } as never]);
+      reference.accounts.set([{ id: 1, name: 'Alfa' } as never]);
       reference.accountsLoaded.set(true);
       return reference;
     };

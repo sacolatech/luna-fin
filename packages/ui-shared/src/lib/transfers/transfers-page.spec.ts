@@ -8,9 +8,9 @@ import { NoticeService } from '../api';
 import { Viewport } from '../viewport/viewport';
 import { TransfersPage } from './transfers-page';
 
-const itau = { id: 1, name: 'Itaú', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
+const itau = { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
 const carteira = { id: 2, name: 'Carteira', type: 'CASH', icon: 'cash', active: true, version: 0 } as Account;
-const nubank = { id: 3, name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 1, active: true, version: 0 } as Account;
+const nubank = { id: 3, name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 1, active: true, version: 0 } as Account;
 const velha = { id: 4, name: 'Velha', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: false, version: 0 } as Account;
 
 const sent: Transfer = { id: 11, fromAccountId: 1, toAccountId: 2, amount: '250.00', transferDate: '2026-11-08', description: 'Saque do mês', scheduled: false, version: 0 };
@@ -19,7 +19,7 @@ const balances = {
   asOf: '2026-11-10',
   total: '1050.00',
   accounts: [
-    { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, balance: '1000.00', openingBalance: '0.00' },
+    { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, balance: '1000.00', openingBalance: '0.00' },
     { accountId: 2, name: 'Carteira', type: 'CASH', active: true, balance: '50.00', openingBalance: '0.00' },
   ],
   unlinkedCardPayments: '0.00',
@@ -67,7 +67,7 @@ describe('TransfersPage', () => {
 
   it('lista origem para destino, valor, data, descrição e o selo Agendada', async () => {
     const { el } = await setup();
-    expect(texts(el, '[data-testid="transfer-row"] [data-testid="transfer-label"]')).toEqual(['Itaú para Carteira', 'Carteira para Itaú']);
+    expect(texts(el, '[data-testid="transfer-row"] [data-testid="transfer-label"]')).toEqual(['Alfa para Carteira', 'Carteira para Alfa']);
     expect(texts(el, '[data-testid="transfer-amount"]').map((t) => t?.replace(/\s/g, ' '))).toEqual(['R$ 250,00', 'R$ 30,50']);
     expect(el.textContent).toContain('08/11/2026');
     expect(el.textContent).toContain('Saque do mês');
@@ -81,15 +81,15 @@ describe('TransfersPage', () => {
     const { el, fixture } = await setup([sent, scheduled], { compact: true });
     const cards = el.querySelectorAll('[data-testid="transfer-card"]');
     expect(cards).toHaveLength(2);
-    expect(cards[0].textContent).toContain('Itaú para Carteira');
+    expect(cards[0].textContent).toContain('Alfa para Carteira');
     expect(cards[0].querySelector('[data-testid="scheduled-badge"]')).toBeNull();
     expect(cards[1].querySelector('[data-testid="scheduled-badge"]')).not.toBeNull();
-    expect(actionMenuLabels(fixture, el, 'Itaú para Carteira')).toEqual(['Editar', 'Excluir']);
+    expect(actionMenuLabels(fixture, el, 'Alfa para Carteira')).toEqual(['Editar', 'Excluir']);
   });
 
   it('o filtro por conta pede só as transferências da conta e rotula pela perspectiva dela', async () => {
     const { http, fixture, el } = await setup();
-    pickOption(fixture, 'Filtrar por conta', 'Itaú');
+    pickOption(fixture, 'Filtrar por conta', 'Alfa');
     const filtered = list(http);
     expect(filtered.request.params.get('accountId')).toBe('1');
     filtered.flush(page([sent, scheduled]));
@@ -109,7 +109,7 @@ describe('TransfersPage', () => {
     (trigger.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     const options = Array.from(trigger.querySelectorAll('[role="option"]')).map((o) => o.textContent?.trim());
-    expect(options).toEqual(['Todas as contas', 'Itaú', 'Carteira', 'Velha']);
+    expect(options).toEqual(['Todas as contas', 'Alfa', 'Carteira', 'Velha']);
   });
 
   it('trocar o mês recarrega a lista do novo mês', async () => {
@@ -214,7 +214,7 @@ describe('TransfersPage', () => {
     it('abre o formulário com a transferência e salva com PUT, avisando e recarregando', async () => {
       const { http, fixture, el } = await setup();
       const notices = TestBed.inject(NoticeService);
-      chooseAction(fixture, el, 'Itaú para Carteira', 'Editar');
+      chooseAction(fixture, el, 'Alfa para Carteira', 'Editar');
       http.expectOne({ method: 'GET', url: `${API}/balances` }).flush(balances);
       fixture.detectChanges();
 
@@ -235,7 +235,7 @@ describe('TransfersPage', () => {
   describe('excluir', () => {
     async function openDelete() {
       const ctx = await setup();
-      chooseAction(ctx.fixture, ctx.el, 'Itaú para Carteira', 'Excluir');
+      chooseAction(ctx.fixture, ctx.el, 'Alfa para Carteira', 'Excluir');
       return ctx;
     }
     const dialog = () => document.querySelector('[role="alertdialog"]') as HTMLElement | null;
@@ -244,7 +244,7 @@ describe('TransfersPage', () => {
     it('pede confirmação explicando o estorno e não exclui antes de confirmar', async () => {
       const { http } = await openDelete();
       http.expectNone({ method: 'DELETE', url: `${API}/transfers/11` });
-      expect(dialog()?.textContent).toContain('Itaú para Carteira');
+      expect(dialog()?.textContent).toContain('Alfa para Carteira');
       expect(dialog()?.textContent).toContain('R$ 250,00');
       expect(dialog()?.textContent).toContain('O saldo das duas contas volta ao que era');
     });

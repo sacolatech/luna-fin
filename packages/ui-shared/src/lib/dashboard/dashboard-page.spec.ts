@@ -28,14 +28,14 @@ const full = {
     { categoryId: 10, name: 'Alimentação', colorHex: '#F97316', amount: '240.50' },
     { categoryId: 11, name: 'Lazer', colorHex: '#EC4899', amount: '40.00' },
   ],
-  byCard: [{ accountId: 2, name: 'Nubank', amount: '100.00' }],
+  byCard: [{ accountId: 2, name: 'Beta', amount: '100.00' }],
 };
 
 const balances = {
   asOf: '2026-11-10',
   total: '1300.00',
   accounts: [
-    { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
+    { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
     { accountId: 3, name: 'Carteira', type: 'CASH', active: true, includeInBalance: true, balance: '-200.00', openingBalance: '0.00' },
   ],
   unlinkedCardPayments: '0.00',
@@ -112,7 +112,7 @@ describe('DashboardPage', () => {
   it('a legenda por cartão mostra o ícone do cartão', async () => {
     const { el } = await setup(full);
     const legend = el.querySelector('ul[aria-label="Legenda do gráfico por cartão"]') as HTMLElement;
-    expect(legend.textContent).toContain('Nubank');
+    expect(legend.textContent).toContain('Beta');
     expect(legend.querySelector('svg')).not.toBeNull();
   });
 
@@ -120,7 +120,7 @@ describe('DashboardPage', () => {
     const { el } = await setup(full);
     expect(el.textContent).toContain('Gastos por categoria');
     expect(el.querySelector('[aria-label="Legenda do gráfico por categoria"]')?.textContent).toContain('Alimentação');
-    expect(el.querySelector('[aria-label="Legenda do gráfico por cartão"]')?.textContent).toContain('Nubank');
+    expect(el.querySelector('[aria-label="Legenda do gráfico por cartão"]')?.textContent).toContain('Beta');
   });
 
   it('os gráficos só carregam quando chegam à tela: antes mostram um esqueleto', async () => {
@@ -391,7 +391,7 @@ describe('DashboardPage', () => {
       fixture.detectChanges();
       return fixture.nativeElement as HTMLElement;
     }
-    const nubank = { id: 2, name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, icon: 'card', bankAccountId: 1, active: true, version: 0 };
+    const nubank = { id: 2, name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, icon: 'card', bankAccountId: 1, active: true, version: 0 };
 
     it('tile e barra do cartão usam a cor personalizada da conta, com o ícone na cor de contraste', async () => {
       const el = await withAccounts([{ ...nubank, colorHex: '#7C3AED' }]);

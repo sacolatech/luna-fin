@@ -4,6 +4,7 @@ import { defaultIconFor } from '@gefinc/utils';
 import { markColor } from '../color-swatch/mark-color';
 import { Icon } from '../icons/icon';
 import { accountColor } from './account-colors';
+import { accountImage } from './bank-logos';
 
 /** Dados mínimos de uma conta para exibi-la; cópias locais antigas podem não ter os campos novos. */
 export type AccountLike = Pick<Account, 'name' | 'type'> &
@@ -18,7 +19,7 @@ export type AccountLike = Pick<Account, 'name' | 'type'> &
   imports: [Icon],
   template: `
     <span class="flex min-w-0 items-center gap-2">
-      @if (account().imageData; as photo) {
+      @if (photo(); as photo) {
         <span class="gef-account-tile gef-account-tile-photo" [style.background-color]="color()" data-photo>
           <img [src]="photo" alt="" />
         </span>
@@ -56,6 +57,9 @@ export class AccountBadge {
   readonly account = input.required<AccountLike>();
   readonly showHolder = input(true);
   readonly showBank = input(false);
+
+  /** Foto escolhida pela pessoa ou, sem ela, o logo do banco reconhecido pelo nome. */
+  protected readonly photo = computed(() => accountImage(this.account()));
 
   protected readonly iconName = computed(() => {
     const a = this.account();

@@ -5,10 +5,10 @@ import { todayIso } from '@gefinc/utils';
 import { API, configureHttpTesting, fillDate, type } from '../../testing/testbed';
 import { TransferForm } from './transfer-form';
 
-const itau = { id: 1, name: 'Itaú', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
+const itau = { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
 const carteira = { id: 2, name: 'Carteira', type: 'CASH', icon: 'cash', active: true, version: 0 } as Account;
 const inter = { id: 3, name: 'Inter', type: 'CHECKING', holderType: 'PJ', icon: 'building', active: true, version: 0 } as Account;
-const nubank = { id: 4, name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 1, active: true, version: 0 } as Account;
+const nubank = { id: 4, name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 1, active: true, version: 0 } as Account;
 const velha = { id: 5, name: 'Conta velha', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: false, version: 0 } as Account;
 const accounts = [itau, carteira, inter, nubank, velha];
 
@@ -16,7 +16,7 @@ const balances = {
   asOf: '2026-11-10',
   total: '1100.00',
   accounts: [
-    { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, balance: '1000.00', openingBalance: '0.00' },
+    { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, balance: '1000.00', openingBalance: '0.00' },
     { accountId: 2, name: 'Carteira', type: 'CASH', active: true, balance: '50.00', openingBalance: '0.00' },
     { accountId: 3, name: 'Inter', type: 'CHECKING', active: true, balance: '50.00', openingBalance: '0.00' },
   ],
@@ -115,7 +115,7 @@ describe('TransferForm', () => {
     const preview = el.querySelector('[data-testid="transfer-preview"]') as HTMLElement;
     const from = preview.querySelector('[data-row="from"]') as HTMLElement;
     const to = preview.querySelector('[data-row="to"]') as HTMLElement;
-    expect(from.textContent).toContain('Itaú');
+    expect(from.textContent).toContain('Alfa');
     expect(from.textContent).toContain('R$ 1.000,00');
     expect(from.textContent).toContain('R$ 750,00');
     expect(to.textContent).toContain('Carteira');
@@ -236,7 +236,7 @@ describe('TransferForm', () => {
     expect(el.querySelector('[data-testid="transfer-error"]')?.textContent).toContain('A conta de origem está inativa.');
     expect(field(el, 'fromAccountId').textContent).toContain('A conta de origem está inativa.');
     expect(field(el, 'amount').textContent).toContain('Valor fora do limite permitido.');
-    expect(field(el, 'fromAccountId').textContent).toContain('Itaú');
+    expect(field(el, 'fromAccountId').textContent).toContain('Alfa');
     expect(saved).not.toHaveBeenCalled();
     expect((el.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(false);
   });
@@ -284,9 +284,9 @@ describe('TransferForm', () => {
     const existing: Transfer = { id: 9, fromAccountId: 1, toAccountId: 2, amount: '100.00', transferDate: todayIso(), description: 'Reserva', scheduled: false, version: 3 };
 
     it('traz os valores atuais, desconta a própria transferência dos saldos da prévia e envia PUT completo com a version', () => {
-      // Saldos já refletem a transferência (Itaú 1000 = 1100 - 100; Carteira 50 = -50 + 100).
+      // Saldos já refletem a transferência (Alfa 1000 = 1100 - 100; Carteira 50 = -50 + 100).
       const { http, fixture, el, saved } = setup({ transfer: existing });
-      expect(field(el, 'fromAccountId').textContent).toContain('Itaú');
+      expect(field(el, 'fromAccountId').textContent).toContain('Alfa');
       expect(field(el, 'toAccountId').textContent).toContain('Carteira');
       expect((el.querySelector('gef-money-input input') as HTMLInputElement).value).toBe('100,00');
       expect((el.querySelector('#transferDescription') as HTMLInputElement).value).toBe('Reserva');

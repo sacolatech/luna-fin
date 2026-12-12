@@ -7,10 +7,10 @@ import { API_BASE_URL, CLIENT_KIND, MemoryTokenStore, TokenStore, authIntercepto
 export const API = '/api/v1';
 
 export const ACCOUNTS = [
-  { id: 1, name: 'Itaú', type: 'CHECKING', holderType: 'PF', icon: 'bank', openingBalance: '0.00', includeInBalance: true, active: true, version: 0 },
+  { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', openingBalance: '0.00', includeInBalance: true, active: true, version: 0 },
   {
-    id: 2, name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, holderType: 'PF', icon: 'card',
-    bankAccountId: 1, bankAccountName: 'Itaú', openingBalance: '0.00', includeInBalance: true, active: true, version: 0,
+    id: 2, name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, holderType: 'PF', icon: 'card',
+    bankAccountId: 1, bankAccountName: 'Alfa', openingBalance: '0.00', includeInBalance: true, active: true, version: 0,
   },
 ];
 export const CATEGORIES = [

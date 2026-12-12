@@ -132,10 +132,10 @@ describe('distribuição por cartão (barras em HTML)', () => {
   }
 
   it('com um só cartão mostra 100% e nenhuma linha de total', () => {
-    const el = render([{ label: 'Nubank', value: '320.50', color: '#7c3aed', icon: 'card-gold' }]);
+    const el = render([{ label: 'Beta', value: '320.50', color: '#7c3aed', icon: 'card-gold' }]);
     const rows = el.querySelectorAll('[data-testid="card-share-row"]');
     expect(rows).toHaveLength(1);
-    expect(rows[0].textContent).toContain('Nubank');
+    expect(rows[0].textContent).toContain('Beta');
     expect(rows[0].textContent).toContain('R$ 320,50');
     expect(rows[0].textContent).toContain('100%');
     expect(el.textContent).not.toContain('Total nos cartões');
@@ -143,7 +143,7 @@ describe('distribuição por cartão (barras em HTML)', () => {
 
   it('com vários cartões mostra a participação de cada um e o total', () => {
     const el = render([
-      { label: 'Nubank', value: '300.00', color: '#7c3aed' },
+      { label: 'Beta', value: '300.00', color: '#7c3aed' },
       { label: 'Inter', value: '100.00', color: '#00b4d8' },
     ]);
     const text = Array.from(el.querySelectorAll('[data-testid="card-share-row"]')).map((r) => r.textContent);
@@ -157,7 +157,7 @@ describe('distribuição por cartão (barras em HTML)', () => {
 
   it('com a cor da conta, o tile é preenchido com ela (ícone na cor de contraste) e a barra a usa no lugar da cor da série', () => {
     const el = render([
-      { label: 'Nubank', value: '300.00', color: '#00b4d8', colorHex: '#7c3aed' },
+      { label: 'Beta', value: '300.00', color: '#00b4d8', colorHex: '#7c3aed' },
       { label: 'Inter', value: '100.00', color: '#7c3aed', colorHex: '#EA580C' },
       { label: 'Sem cor', value: '50.00', color: '#00e599', colorHex: null },
     ]);
@@ -177,15 +177,15 @@ describe('distribuição por cartão (barras em HTML)', () => {
   });
 
   it('colorHex malformado é ignorado (visual padrão)', () => {
-    const el = render([{ label: 'Nubank', value: '10.00', color: '#7c3aed', colorHex: 'roxo' }]);
+    const el = render([{ label: 'Beta', value: '10.00', color: '#7c3aed', colorHex: 'roxo' }]);
     const tile = el.querySelector('.gef-account-tile') as HTMLElement;
     expect(tile.classList.contains('text-gefinc-accent')).toBe(true);
     expect(tile.style.backgroundColor).toBe('');
   });
 
   it('cada barra tem descrição para leitores de tela', () => {
-    const el = render([{ label: 'Nubank', value: '10.00', color: '#7c3aed' }]);
-    expect(el.querySelector('li [role="img"]')?.getAttribute('aria-label')).toBe('Nubank: 100% do total em cartões');
+    const el = render([{ label: 'Beta', value: '10.00', color: '#7c3aed' }]);
+    expect(el.querySelector('li [role="img"]')?.getAttribute('aria-label')).toBe('Beta: 100% do total em cartões');
   });
 
   it('permite customizar textos, ícone padrão, tom do tile e testId (ex.: crediário)', () => {

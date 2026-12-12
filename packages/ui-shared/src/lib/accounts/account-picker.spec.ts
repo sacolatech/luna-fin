@@ -4,11 +4,11 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { Account } from '@gefinc/core-models';
 import { AccountPicker } from './account-picker';
 
-const itau = { id: 1, name: 'Itaú', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
-const inter = { id: 2, name: 'Inter empresa', type: 'CHECKING', holderType: 'PJ', icon: 'briefcase', active: true, version: 0 } as Account;
+const itau = { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
+const inter = { id: 2, name: 'Gama empresa', type: 'CHECKING', holderType: 'PJ', icon: 'briefcase', active: true, version: 0 } as Account;
 const nubank = {
-  id: 3, name: 'Nubank Roxinho', type: 'CREDIT_CARD', holderType: 'PJ', icon: 'card-gold', bankAccountId: 2,
-  bankAccountName: 'Inter empresa', closingDay: 10, dueDay: 17, active: true, version: 0,
+  id: 3, name: 'Beta Lilás', type: 'CREDIT_CARD', holderType: 'PJ', icon: 'card-gold', bankAccountId: 2,
+  bankAccountName: 'Gama empresa', closingDay: 10, dueDay: 17, active: true, version: 0,
 } as Account;
 const velha = { id: 4, name: 'Conta velha', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: false, version: 0 } as Account;
 
@@ -50,8 +50,8 @@ describe('gef-account-picker', () => {
     open();
     const labels = options().map((o) => o.textContent ?? '');
     expect(options().length).toBe(3);
-    expect(labels[2]).toContain('Nubank Roxinho');
-    expect(labels[2]).toContain('Inter empresa');
+    expect(labels[2]).toContain('Beta Lilás');
+    expect(labels[2]).toContain('Gama empresa');
     expect(labels[2]).toContain('PJ');
     expect(options()[0].querySelectorAll('svg').length).toBe(1);
     expect(document.querySelector('[role="listbox"]')).not.toBeNull();
@@ -77,7 +77,7 @@ describe('gef-account-picker', () => {
     fixture.detectChanges();
     expect(host.control.value).toBe(3);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
-    expect(trigger().textContent).toContain('Nubank Roxinho');
+    expect(trigger().textContent).toContain('Beta Lilás');
   });
 
   it('a opção marcada tem aria-selected', () => {

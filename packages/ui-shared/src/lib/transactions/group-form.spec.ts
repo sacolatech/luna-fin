@@ -279,7 +279,7 @@ describe('GroupForm parcelado', () => {
 
   it('mostra a quantidade de parcelas e a prévia com vencimentos pela fatura do cartão', async () => {
     const { el, fixture } = await setupInstallment();
-    chooseAccount(fixture, el, '2'); // Nubank: fecha dia 10, vence dia 17
+    chooseAccount(fixture, el, '2'); // Beta: fecha dia 10, vence dia 17
     fillDate(el, '#purchaseDate', '2026-11-12'); // depois do fechamento
     type(el, 'gef-money-input input', '10000'); // R$ 100,00
     type(el, '#totalInstallments', '3');
@@ -340,7 +340,7 @@ describe('GroupForm parcelado - valor da parcela ou total', () => {
     Array.from(el.querySelectorAll('[aria-label="Forma de informar"] button')).find((b) => b.textContent?.trim() === label) as HTMLButtonElement;
   const fillCard = (el: HTMLElement, fixture: { detectChanges(): void }) => {
     type(el, '#description', 'Geladeira');
-    chooseAccount(fixture, el, '2'); // Nubank: fecha dia 10, vence dia 17
+    chooseAccount(fixture, el, '2'); // Beta: fecha dia 10, vence dia 17
     pickOption(fixture, 'Categoria', 'Alimentação');
     fillDate(el, '#purchaseDate', '2026-11-12'); // depois do fechamento
     fixture.detectChanges();
@@ -679,7 +679,7 @@ describe('GroupForm - preenchimento inicial (corrigir uma operação recusada)',
     const el = fixture.nativeElement as HTMLElement;
 
     expect((el.querySelector('#description') as HTMLInputElement).value).toBe('Mercado');
-    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Itaú');
+    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Alfa');
     expect(selectTrigger(el, 'Categoria').textContent).toContain('Alimentação');
     expect((el.querySelector('gef-money-input input') as HTMLInputElement).value).toBe('150,00');
     expect((el.querySelector('#firstDueDate') as HTMLInputElement).value).toBe(isoToBR('2026-11-12'));
@@ -730,9 +730,9 @@ describe('GroupForm - receita entra na conta', () => {
 
     income(el, fixture);
 
-    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Itaú');
+    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Alfa');
     const notice = el.querySelector('[data-testid="account-notice"]') as HTMLElement;
-    expect(notice.textContent).toContain('Cartão não recebe receita; conta trocada para Itaú');
+    expect(notice.textContent).toContain('Cartão não recebe receita; conta trocada para Alfa');
     expect(notice.getAttribute('aria-live')).toBe('polite');
   });
 
@@ -856,8 +856,8 @@ describe('GroupForm - receita entra na conta', () => {
       purchaseDate: '2026-11-01', firstDueDate: '2026-11-05',
     });
 
-    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Itaú');
-    expect(el.querySelector('[data-testid="account-notice"]')?.textContent).toContain('conta trocada para Itaú');
+    expect(el.querySelector('gef-account-picker button[aria-haspopup]')?.textContent).toContain('Alfa');
+    expect(el.querySelector('[data-testid="account-notice"]')?.textContent).toContain('conta trocada para Alfa');
     expect((el.querySelector('#purchaseDate') as HTMLInputElement).value).toBe(isoToBR('2026-11-05'));
   });
 });

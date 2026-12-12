@@ -21,7 +21,7 @@ const invoice = (over: object = {}) => ({
 });
 const projection = {
   months: [month],
-  cards: [{ accountId: 2, name: 'Nubank', totalCommitted: '1000.00', invoices: [{ month, total: '1000.00', remaining: '1000.00' }] }],
+  cards: [{ accountId: 2, name: 'Beta', totalCommitted: '1000.00', invoices: [{ month, total: '1000.00', remaining: '1000.00' }] }],
 };
 
 describe('InvoicesPage', () => {
@@ -63,7 +63,7 @@ describe('InvoicesPage', () => {
     const ctx = configureHttpTesting();
     const fixture = TestBed.createComponent(InvoicesPage);
     fixture.detectChanges();
-    ctx.http.expectOne((r) => r.url === `${API}/accounts`).flush([{ id: 1, name: 'Itaú', type: 'CHECKING', active: true, version: 0 }]);
+    ctx.http.expectOne((r) => r.url === `${API}/accounts`).flush([{ id: 1, name: 'Alfa', type: 'CHECKING', active: true, version: 0 }]);
     ctx.http.expectOne((r) => r.url === `${API}/categories`).flush(CATEGORIES);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nenhum cartão cadastrado');
@@ -72,9 +72,9 @@ describe('InvoicesPage', () => {
   it('escolhe o cartão pelo seletor com ícone e nome, e a projeção mostra o selo do cartão', async () => {
     const { el } = await setup();
     const trigger = el.querySelector('gef-account-picker button[aria-haspopup]') as HTMLButtonElement;
-    expect(trigger.textContent).toContain('Nubank');
+    expect(trigger.textContent).toContain('Beta');
     expect(trigger.querySelector('svg')).not.toBeNull();
-    expect(el.querySelector('table[aria-label="Projeção de faturas"] gef-account-badge')?.textContent).toContain('Nubank');
+    expect(el.querySelector('table[aria-label="Projeção de faturas"] gef-account-badge')?.textContent).toContain('Beta');
   });
 
   it('mostra total, pago, restante, vencimento, itens e projeção', async () => {
@@ -82,7 +82,7 @@ describe('InvoicesPage', () => {
     expect(el.textContent).toContain('R$ 1.000,00');
     expect(el.textContent).toContain('Notebook');
     expect(el.textContent).toContain('Tênis');
-    expect(el.querySelector('[aria-label="Projeção de faturas"]')?.textContent).toContain('Nubank');
+    expect(el.querySelector('[aria-label="Projeção de faturas"]')?.textContent).toContain('Beta');
   });
 
   it('pagar parte envia o valor e a data e recarrega a fatura', async () => {
@@ -244,7 +244,7 @@ describe('InvoicesPage', () => {
       expect(items[0].textContent).toContain('Notebook');
       expect(items[0].textContent).toContain('R$ 600,00');
       const projectionCard = el.querySelector('[data-testid="projection-card"]') as HTMLElement;
-      expect(projectionCard.textContent).toContain('Nubank');
+      expect(projectionCard.textContent).toContain('Beta');
       expect(projectionCard.textContent).toContain('Comprometido');
       expect(projectionCard.textContent).toContain('R$ 1.000,00');
     });
@@ -273,7 +273,7 @@ describe('InvoicesPage', () => {
         true,
       );
 
-      expect(el.querySelector(`button[aria-label="Abrir fatura de Nubank em ${monthLabelBR(month)}"]`)).not.toBeNull();
+      expect(el.querySelector(`button[aria-label="Abrir fatura de Beta em ${monthLabelBR(month)}"]`)).not.toBeNull();
       const undo = el.querySelector('button[aria-label^="Desfazer pagamento"]') as HTMLButtonElement;
       expect(undo).not.toBeNull();
       expect(undo.className).toContain('gef-btn-sm');

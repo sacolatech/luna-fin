@@ -2,14 +2,14 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AccountBadge } from './account-badge';
 
-const pf = { name: 'Itaú pessoal', type: 'CHECKING', holderType: 'PF', icon: 'landmark' } as const;
-const pj = { name: 'Inter empresa', type: 'CHECKING', holderType: 'PJ', icon: 'briefcase' } as const;
+const pf = { name: 'Alfa pessoal', type: 'CHECKING', holderType: 'PF', icon: 'landmark' } as const;
+const pj = { name: 'Gama empresa', type: 'CHECKING', holderType: 'PJ', icon: 'briefcase' } as const;
 const card = {
-  name: 'Nubank Roxinho',
+  name: 'Beta Lilás',
   type: 'CREDIT_CARD',
   holderType: 'PJ',
   icon: 'card-gold',
-  bankAccountName: 'Inter empresa',
+  bankAccountName: 'Gama empresa',
 } as const;
 
 @Component({
@@ -34,7 +34,7 @@ describe('gef-account-badge', () => {
 
   it('mostra o ícone e o nome da conta', () => {
     const el = render();
-    expect(el.textContent).toContain('Itaú pessoal');
+    expect(el.textContent).toContain('Alfa pessoal');
     expect(el.querySelectorAll('svg').length).toBe(1);
   });
 
@@ -51,9 +51,9 @@ describe('gef-account-badge', () => {
   });
 
   it('conta sem ícone (cópia local antiga) usa o ícone padrão do tipo', () => {
-    const el = render((h) => (h.account = { name: 'Itaú', type: 'CHECKING' }));
+    const el = render((h) => (h.account = { name: 'Alfa', type: 'CHECKING' }));
     expect(el.querySelector('svg path')?.getAttribute('d')).toContain('M3 9.5');
-    expect(el.textContent).toContain('Itaú');
+    expect(el.textContent).toContain('Alfa');
   });
 
   it('cartão mostra a conta bancária vinculada e o selo herdado', () => {
@@ -61,8 +61,8 @@ describe('gef-account-badge', () => {
       h.account = card;
       h.showBank = true;
     });
-    expect(el.textContent).toContain('Nubank Roxinho');
-    expect(el.textContent).toContain('Inter empresa');
+    expect(el.textContent).toContain('Beta Lilás');
+    expect(el.textContent).toContain('Gama empresa');
     expect(el.querySelector('[data-holder]')?.textContent?.trim()).toBe('PJ');
   });
 
@@ -99,7 +99,7 @@ describe('gef-account-badge', () => {
       const t = tile(el);
       expect(t.className).not.toMatch(/text-gefinc-/);
       expect(t.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-      expect(el.textContent).toContain('Nubank Roxinho');
+      expect(el.textContent).toContain('Beta Lilás');
     });
 
     it('aceita minúsculas e normaliza para a mesma cor', () => {
@@ -125,5 +125,16 @@ describe('gef-account-badge', () => {
         expect(t.style.backgroundColor).toBe('');
       }
     });
+  });
+
+  it('conta com nome de banco conhecido e sem foto mostra o logo do banco no lugar do ícone', () => {
+    const el = render((h) => (h.account = { name: 'Nubank', type: 'CREDIT_CARD' }));
+    expect(el.querySelector('img')?.getAttribute('src')).toBe('/banks/nubank.webp');
+    expect(el.querySelector('svg')).toBeNull();
+  });
+
+  it('dinheiro não usa logo de banco', () => {
+    const el = render((h) => (h.account = { name: 'Caixa', type: 'CASH' }));
+    expect(el.querySelector('img')).toBeNull();
   });
 });

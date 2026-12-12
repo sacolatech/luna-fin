@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ACCOUNT_TYPES, type Account, type AccountIcon, type AccountType, type HolderType } from '@gefinc/core-models';
 import { fromCents, isValidMoney, toCents } from '@gefinc/utils';
@@ -12,6 +12,9 @@ import { ACCOUNT_COLORS, accountColor } from './account-colors';
 import { holdsBalance } from './account-rules';
 import { IconPicker } from './icon-picker';
 import { PhotoPicker } from './photo-picker';
+import { findBankLogo } from './bank-logos';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { startWith } from 'rxjs';
 import { AccountPicker } from './account-picker';
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
@@ -197,6 +200,12 @@ function openingToField(opening: string | undefined): { amount: string | null; s
         <div class="sm:col-span-2" data-field="imageData">
           <span class="gef-label">Foto (opcional)</span>
           <gef-photo-picker formControlName="imageData" [background]="form.controls.colorHex.value" />
+          @if (!form.controls.imageData.value && bankLogo(); as bank) {
+            <p class="mt-2 flex items-center gap-2 text-caption text-gefinc-muted" data-testid="bank-logo-hint" aria-live="polite">
+              <img [src]="'/banks/' + bank.key + '.webp'" alt="" class="h-8 w-8 rounded-lg" />
+              <span>Sem foto, a conta usa o logo do <strong class="text-gefinc-text">{{ bank.name }}</strong> automaticamente.</span>
+            </p>
+          }
           @if (serverErrors()['imageData']; as message) {
             <p class="gef-field-error">{{ message }}</p>
           }
@@ -206,6 +215,8 @@ function openingToField(opening: string | undefined): { amount: string | null; s
           <span class="gef-label" id="icon-label">Ícone</span>
           @if (form.controls.imageData.value) {
             <p class="mb-2 text-caption text-gefinc-muted">Com foto escolhida, o ícone só aparece se você remover a foto.</p>
+          } @else if (bankLogo()) {
+            <p class="mb-2 text-caption text-gefinc-muted">Com o logo do banco, o ícone não aparece.</p>
           }
           <gef-icon-picker label="Ícone" formControlName="icon" />
         </div>
@@ -275,6 +286,12 @@ export class AccountForm {
   protected readonly error = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string>>({});
   protected readonly busy = signal(false);
+  private readonly nameValue = toSignal(this.form.controls.name.valueChanges.pipe(startWith(this.form.controls.name.value)), { initialValue: '' });
+  private readonly typeValue = toSignal(this.form.controls.type.valueChanges.pipe(startWith(this.form.controls.type.value)), {
+    initialValue: 'CHECKING' as AccountType,
+  });
+  /** Banco reconhecido pelo nome digitado (o logo entra sozinho quando não há foto). */
+  protected readonly bankLogo = computed(() => (this.typeValue() === 'CASH' ? null : findBankLogo(this.nameValue())));
   /**
    * As regras por tipo (titular, conta do cartão, dias) só mostram erro depois de uma tentativa de salvar:
    * avisar assim que qualquer campo perde o foco faz o painel (centralizado) crescer no meio do clique e

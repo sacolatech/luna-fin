@@ -9,8 +9,8 @@ import { ACCOUNT_COLORS } from './account-colors';
 import { AccountForm } from './account-form';
 
 const API = '/api/v1';
-const itau = { id: 1, name: 'Itaú', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
-const inter = { id: 2, name: 'Inter empresa', type: 'CHECKING', holderType: 'PJ', icon: 'building', active: true, version: 1 } as Account;
+const itau = { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
+const inter = { id: 2, name: 'Gama empresa', type: 'CHECKING', holderType: 'PJ', icon: 'building', active: true, version: 1 } as Account;
 const legacyCard = { id: 5, name: 'Antigo', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, icon: 'card', active: true, version: 2 } as Account;
 
 @Component({
@@ -88,32 +88,32 @@ describe('AccountForm', () => {
 
   it('conta bancária sem titular não é enviada, avisa e mantém o digitado', () => {
     const { http, el, type, submit } = setup();
-    type('#name', 'Itaú pessoal');
+    type('#name', 'Alfa pessoal');
     submit();
     http.expectNone({ method: 'POST', url: `${API}/accounts` });
     expect(el.textContent).toContain('Escolha pessoa física ou jurídica.');
-    expect((el.querySelector('#name') as HTMLInputElement).value).toBe('Itaú pessoal');
+    expect((el.querySelector('#name') as HTMLInputElement).value).toBe('Alfa pessoal');
   });
 
   it('cria conta bancária pessoa física com o ícone escolhido', () => {
     const { http, host, type, submit, holder, pickIcon } = setup();
-    type('#name', 'Itaú pessoal');
+    type('#name', 'Alfa pessoal');
     holder('PF');
     pickIcon('landmark');
     submit();
     const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
-    expect(post.request.body).toEqual({ name: 'Itaú pessoal', type: 'CHECKING', holderType: 'PF', icon: 'landmark' });
+    expect(post.request.body).toEqual({ name: 'Alfa pessoal', type: 'CHECKING', holderType: 'PF', icon: 'landmark' });
     post.flush({ ...itau }, { status: 201, statusText: 'Created' });
     expect(host.saved).toHaveBeenCalled();
   });
 
   it('sem ícone escolhido não envia o campo (o servidor usa o padrão do tipo)', () => {
     const { http, type, submit, holder } = setup();
-    type('#name', 'Inter empresa');
+    type('#name', 'Gama empresa');
     holder('PJ');
     submit();
     const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
-    expect(post.request.body).toEqual({ name: 'Inter empresa', type: 'CHECKING', holderType: 'PJ' });
+    expect(post.request.body).toEqual({ name: 'Gama empresa', type: 'CHECKING', holderType: 'PJ' });
     post.flush({ ...inter }, { status: 201, statusText: 'Created' });
   });
 
@@ -129,12 +129,12 @@ describe('AccountForm', () => {
 
     it('envia a cor escolhida ao criar', () => {
       const { http, type, submit, holder, pickColor } = setup();
-      type('#name', 'Itaú pessoal');
+      type('#name', 'Alfa pessoal');
       holder('PF');
       pickColor('#2563EB');
       submit();
       const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
-      expect(post.request.body).toEqual({ name: 'Itaú pessoal', type: 'CHECKING', holderType: 'PF', colorHex: '#2563EB' });
+      expect(post.request.body).toEqual({ name: 'Alfa pessoal', type: 'CHECKING', holderType: 'PF', colorHex: '#2563EB' });
       post.flush({ ...itau, colorHex: '#2563EB' }, { status: 201, statusText: 'Created' });
     });
 
@@ -142,7 +142,7 @@ describe('AccountForm', () => {
       const { http, el, type, selectType, submit, pickBank, pickColor } = setup();
       selectType('CREDIT_CARD');
       expect(el.querySelector('input[type="number"]')).toBeNull();
-      pickBank('Itaú');
+      pickBank('Alfa');
       type('#closingDay', '10');
       type('#dueDay', '17');
       pickColor('#7C3AED');
@@ -219,7 +219,7 @@ describe('AccountForm', () => {
 
     it('mostra o erro do servidor no campo da cor', () => {
       const { fixture, http, el, type, submit, holder } = setup();
-      type('#name', 'Itaú');
+      type('#name', 'Alfa');
       holder('PF');
       submit();
       http
@@ -248,7 +248,7 @@ describe('AccountForm', () => {
   it('cartão sem conta bancária não é enviado e avisa', () => {
     const { http, el, type, selectType, submit } = setup();
     selectType('CREDIT_CARD');
-    type('#name', 'Nubank');
+    type('#name', 'Beta');
     type('#closingDay', '10');
     type('#dueDay', '17');
     submit();
@@ -259,7 +259,7 @@ describe('AccountForm', () => {
   it('cartão não avisa dos campos ainda vazios só porque o nome perdeu o foco (o painel não pode crescer sob o clique)', () => {
     const { fixture, el, type, selectType, submit } = setup();
     selectType('CREDIT_CARD');
-    type('#name', 'Nubank');
+    type('#name', 'Beta');
     (el.querySelector('#name') as HTMLInputElement).dispatchEvent(new Event('blur'));
     fixture.detectChanges();
     expect(el.textContent).not.toContain('Escolha a conta bancária do cartão.');
@@ -272,16 +272,16 @@ describe('AccountForm', () => {
   it('cartão vinculado envia a conta, os dias e o ícone, e sugere o nome a partir do banco', () => {
     const { http, el, selectType, type, submit, pickBank, pickIcon } = setup();
     selectType('CREDIT_CARD');
-    pickBank('Inter empresa');
-    expect((el.querySelector('#name') as HTMLInputElement).value).toBe('Cartão Inter empresa');
-    type('#name', 'Nubank Roxinho');
+    pickBank('Gama empresa');
+    expect((el.querySelector('#name') as HTMLInputElement).value).toBe('Cartão Gama empresa');
+    type('#name', 'Beta Lilás');
     pickIcon('card-gold');
     type('#closingDay', '10');
     type('#dueDay', '17');
     submit();
     const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
     expect(post.request.body).toEqual({
-      name: 'Nubank Roxinho', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 2, icon: 'card-gold',
+      name: 'Beta Lilás', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 2, icon: 'card-gold',
     });
     post.flush({ id: 7 }, { status: 201, statusText: 'Created' });
   });
@@ -290,7 +290,7 @@ describe('AccountForm', () => {
     const { el, selectType, type, pickBank } = setup();
     selectType('CREDIT_CARD');
     type('#name', 'Meu cartão');
-    pickBank('Itaú');
+    pickBank('Alfa');
     expect((el.querySelector('#name') as HTMLInputElement).value).toBe('Meu cartão');
   });
 
@@ -309,7 +309,7 @@ describe('AccountForm', () => {
     submit();
     http.expectNone({ method: 'PUT', url: `${API}/accounts/5` });
     expect(el.textContent).toContain('Escolha a conta bancária do cartão.');
-    pickBank('Itaú');
+    pickBank('Alfa');
     submit();
     const put = http.expectOne({ method: 'PUT', url: `${API}/accounts/5` });
     expect(put.request.body).toMatchObject({ name: 'Antigo', type: 'CREDIT_CARD', bankAccountId: 1, active: true, version: 2 });
@@ -322,7 +322,7 @@ describe('AccountForm', () => {
     submit();
     const put = http.expectOne({ method: 'PUT', url: `${API}/accounts/1` });
     expect(put.request.body).toEqual({
-      name: 'Itaú', type: 'CHECKING', holderType: 'PJ', icon: 'bank', active: true, version: 0,
+      name: 'Alfa', type: 'CHECKING', holderType: 'PJ', icon: 'bank', active: true, version: 0,
     });
     put.flush({ ...itau, holderType: 'PJ' });
   });
@@ -338,20 +338,20 @@ describe('AccountForm', () => {
 
   it('envia o saldo inicial informado ao criar a conta', () => {
     const { http, el, type, submit, holder } = setup();
-    type('#name', 'Itaú pessoal');
+    type('#name', 'Alfa pessoal');
     holder('PF');
     type('[data-field="openingBalance"] input', '150050');
     expect((el.querySelector('[data-field="openingBalance"] input') as HTMLInputElement).value).toBe('1.500,50');
     submit();
     const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
-    expect(post.request.body).toEqual({ name: 'Itaú pessoal', type: 'CHECKING', holderType: 'PF', openingBalance: '1500.50' });
+    expect(post.request.body).toEqual({ name: 'Alfa pessoal', type: 'CHECKING', holderType: 'PF', openingBalance: '1500.50' });
     post.flush({ ...itau }, { status: 201, statusText: 'Created' });
   });
 
   it('sem saldo inicial informado não envia o campo; cartão nunca o envia', () => {
     const { http, type, selectType, submit, pickBank } = setup();
     selectType('CREDIT_CARD');
-    pickBank('Itaú');
+    pickBank('Alfa');
     type('#closingDay', '10');
     type('#dueDay', '17');
     submit();
@@ -479,7 +479,7 @@ describe('AccountForm', () => {
 
   it('mostra o erro do servidor no campo de saldo inicial', () => {
     const { http, el, type, submit, holder, fixture } = setup();
-    type('#name', 'Itaú');
+    type('#name', 'Alfa');
     holder('PF');
     type('[data-field="openingBalance"] input', '100');
     submit();
@@ -548,7 +548,7 @@ describe('AccountForm', () => {
 
     it('mostra o erro do servidor no campo includeInBalance', () => {
       const { http, el, fixture, type, submit, holder } = setup();
-      type('#name', 'Itaú');
+      type('#name', 'Alfa');
       holder('PF');
       toggleInclude(el, fixture);
       submit();

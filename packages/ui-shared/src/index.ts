@@ -22,6 +22,7 @@ export * from './lib/nav';
 export * from './lib/accounts/account-badge';
 export * from './lib/accounts/icon-picker';
 export * from './lib/accounts/photo-picker';
+export * from './lib/accounts/bank-logos';
 export * from './lib/accounts/account-colors';
 export * from './lib/accounts/account-picker';
 export * from './lib/select/select';

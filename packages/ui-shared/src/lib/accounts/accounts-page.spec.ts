@@ -8,11 +8,11 @@ import { actionMenuLabels, chooseAction, pickOption, selectTrigger } from '../..
 import { AccountsPage } from './accounts-page';
 
 const API = '/api/v1';
-const itau = { id: 7, name: 'Itaú pessoal', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 1 };
-const inter = { id: 8, name: 'Inter empresa', type: 'CHECKING', holderType: 'PJ', icon: 'building', active: true, version: 1 };
+const itau = { id: 7, name: 'Alfa pessoal', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 1 };
+const inter = { id: 8, name: 'Gama empresa', type: 'CHECKING', holderType: 'PJ', icon: 'building', active: true, version: 1 };
 const nubank = {
-  id: 1, name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, holderType: 'PF', icon: 'card',
-  bankAccountId: 7, bankAccountName: 'Itaú pessoal', active: true, version: 0,
+  id: 1, name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, holderType: 'PF', icon: 'card',
+  bankAccountId: 7, bankAccountName: 'Alfa pessoal', active: true, version: 0,
 };
 const carteira = { id: 2, name: 'Carteira', type: 'CASH', icon: 'cash', active: true, version: 3 };
 const antigo = { id: 3, name: 'Cartão antigo', type: 'CREDIT_CARD', closingDay: 1, dueDay: 8, icon: 'card', active: true, version: 0 };
@@ -22,7 +22,7 @@ const withBalances = {
   asOf: '2026-11-10',
   total: '1300.00',
   accounts: [
-    { accountId: 7, name: 'Itaú pessoal', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
+    { accountId: 7, name: 'Alfa pessoal', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
     { accountId: 2, name: 'Carteira', type: 'CASH', active: true, balance: '-200.00', openingBalance: '0.00' },
   ],
   unlinkedCardPayments: '0.00',
@@ -74,7 +74,7 @@ describe('AccountsPage', () => {
     expectList(false).flush([nubank, carteira]);
     fixture.detectChanges();
 
-    expect(el.textContent).toContain('Nubank');
+    expect(el.textContent).toContain('Beta');
     expect(el.textContent).toContain('Cartão de crédito');
     expect(el.textContent).toContain('dia 10');
     expect(el.textContent).toContain('dia 17');
@@ -104,7 +104,7 @@ describe('AccountsPage', () => {
 
     click(el, 'Nova conta');
     fixture.detectChanges();
-    type(el, '#name', 'Nubank');
+    type(el, '#name', 'Beta');
     pickOption(fixture, 'Tipo', 'Cartão de crédito');
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     fixture.detectChanges();
@@ -119,7 +119,7 @@ describe('AccountsPage', () => {
     type(el, '#dueDay', '17');
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     const post = http.expectOne({ method: 'POST', url: `${API}/accounts` });
-    expect(post.request.body).toEqual({ name: 'Nubank', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 7 });
+    expect(post.request.body).toEqual({ name: 'Beta', type: 'CREDIT_CARD', closingDay: 10, dueDay: 17, bankAccountId: 7 });
     post.flush({ ...nubank }, { status: 201, statusText: 'Created' });
     expectList(false).flush([itau, nubank]);
   });
@@ -179,7 +179,7 @@ describe('AccountsPage', () => {
 
   describe('excluir conta (confirmação e guarda de integridade)', () => {
     const free = { canDelete: true, transactionCount: 0, invoicePaymentCount: 0, linkedCards: [], openingBalance: '0.00' };
-    const used = { canDelete: false, transactionCount: 12, invoicePaymentCount: 2, linkedCards: [{ id: 1, name: 'Nubank' }], openingBalance: '0.00' };
+    const used = { canDelete: false, transactionCount: 12, invoicePaymentCount: 2, linkedCards: [{ id: 1, name: 'Beta' }], openingBalance: '0.00' };
     const dialog = (el: HTMLElement) => el.querySelector('[role="alertdialog"]') as HTMLElement | null;
     const confirmButton = (el: HTMLElement) => el.querySelector('[data-testid="confirm-confirm"]') as HTMLButtonElement;
 
@@ -187,7 +187,7 @@ describe('AccountsPage', () => {
       const ctx = setup();
       ctx.expectList(false).flush([nubank]);
       ctx.fixture.detectChanges();
-      chooseAction(ctx.fixture, ctx.el, 'Nubank', 'Excluir');
+      chooseAction(ctx.fixture, ctx.el, 'Beta', 'Excluir');
       ctx.http.expectOne({ method: 'GET', url: `${API}/accounts/1/usage` }).flush(prepared);
       ctx.fixture.detectChanges();
       return ctx;
@@ -197,8 +197,8 @@ describe('AccountsPage', () => {
       const { http, el, fixture } = await open(free);
       http.expectNone({ method: 'DELETE', url: `${API}/accounts/1` });
       const box = dialog(el) as HTMLElement;
-      expect(box.textContent).toContain('A conta "Nubank" será excluída definitivamente. Esta ação não pode ser desfeita.');
-      expect(confirmButton(el).textContent?.trim()).toBe('Excluir conta "Nubank"');
+      expect(box.textContent).toContain('A conta "Beta" será excluída definitivamente. Esta ação não pode ser desfeita.');
+      expect(confirmButton(el).textContent?.trim()).toBe('Excluir conta "Beta"');
       expect(document.activeElement).toBe(el.querySelector('[data-testid="confirm-cancel"]'));
 
       (el.querySelector('[data-testid="confirm-cancel"]') as HTMLButtonElement).click();
@@ -235,7 +235,7 @@ describe('AccountsPage', () => {
       const { http, el, fixture, expectList } = await open(used);
       const text = dialog(el)?.textContent ?? '';
       expect(text).toContain(
-        'A conta "Nubank" não pode ser excluída: possui 12 lançamentos, 2 pagamentos de fatura e cartão vinculado (Nubank). Inative a conta para preservar o histórico.',
+        'A conta "Beta" não pode ser excluída: possui 12 lançamentos, 2 pagamentos de fatura e cartão vinculado (Beta). Inative a conta para preservar o histórico.',
       );
       expect(confirmButton(el)).toBeNull();
       expect(el.querySelector('[data-testid="confirm-cancel"]')?.textContent?.trim()).toBe('Fechar');
@@ -253,7 +253,7 @@ describe('AccountsPage', () => {
       const ctx = setup();
       ctx.expectList(false).flush([{ ...nubank, active: false }]);
       ctx.fixture.detectChanges();
-      chooseAction(ctx.fixture, ctx.el, 'Nubank', 'Excluir');
+      chooseAction(ctx.fixture, ctx.el, 'Beta', 'Excluir');
       ctx.http.expectOne({ method: 'GET', url: `${API}/accounts/1/usage` }).flush(used);
       ctx.fixture.detectChanges();
       expect(ctx.el.querySelector('[data-testid="confirm-blocked"]')).not.toBeNull();
@@ -313,7 +313,7 @@ describe('AccountsPage', () => {
       const { http, el, fixture, expectList } = setup();
       expectList(false).flush([nubank]);
       fixture.detectChanges();
-      chooseAction(fixture, el, 'Nubank', 'Excluir');
+      chooseAction(fixture, el, 'Beta', 'Excluir');
       http.expectOne({ method: 'GET', url: `${API}/accounts/1/usage` }).flush({}, { status: 500, statusText: 'Server Error' });
       fixture.detectChanges();
       expect(dialog(el)).toBeNull();
@@ -370,8 +370,8 @@ describe('AccountsPage', () => {
     const holders = Array.from(el.querySelectorAll('[data-holder]')).map((h) => h.textContent?.trim());
     expect(holders).toEqual(expect.arrayContaining(['PF', 'PJ']));
     expect(el.querySelectorAll('tbody gef-account-badge svg').length).toBe(4);
-    const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Nubank')) as HTMLElement;
-    expect(row.textContent).toContain('Itaú pessoal');
+    const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Beta')) as HTMLElement;
+    expect(row.textContent).toContain('Alfa pessoal');
   });
 
   it('filtra por pessoa física, pessoa jurídica ou todas', async () => {
@@ -390,9 +390,9 @@ describe('AccountsPage', () => {
     const names = () => Array.from(el.querySelectorAll('tbody [data-name]')).map((n) => n.textContent?.trim());
 
     choose('Pessoa jurídica');
-    expect(names()).toEqual(['Inter empresa']);
+    expect(names()).toEqual(['Gama empresa']);
     choose('Pessoa física');
-    expect(names()).toEqual(['Itaú pessoal', 'Nubank']);
+    expect(names()).toEqual(['Alfa pessoal', 'Beta']);
     choose('Todas');
     expect(names()).toHaveLength(3);
   });
@@ -416,9 +416,9 @@ describe('AccountsPage', () => {
     expectList(false).flush([itau, nubank]);
     fixture.detectChanges();
 
-    chooseAction(fixture, el, 'Itaú pessoal', 'Inativar');
+    chooseAction(fixture, el, 'Alfa pessoal', 'Inativar');
     http.expectNone({ method: 'PUT', url: `${API}/accounts/7` });
-    expect(document.body.textContent).toContain('Nubank');
+    expect(document.body.textContent).toContain('Beta');
     expect(document.body.textContent).toContain('cartão vinculado');
 
     (Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Inativar mesmo assim') as HTMLButtonElement).click();
@@ -450,13 +450,13 @@ describe('AccountsPage', () => {
       expect(el.querySelector('table')).toBeNull();
       const cards = el.querySelectorAll('[data-testid="account-card"]');
       expect(cards).toHaveLength(2);
-      expect(cards[0].textContent).toContain('Nubank');
+      expect(cards[0].textContent).toContain('Beta');
       expect(cards[0].textContent).toContain('Cartão de crédito');
       expect(cards[0].textContent).toContain('Fecha dia 10');
       expect(cards[0].querySelector('svg')).not.toBeNull();
       expect(cards[0].textContent).toContain('vence dia 17');
       expect(cards[1].textContent).toContain('Dinheiro');
-      expect(actionMenuLabels(fixture, el, 'Nubank')).toEqual(['Editar', 'Inativar', 'Excluir']);
+      expect(actionMenuLabels(fixture, el, 'Beta')).toEqual(['Editar', 'Inativar', 'Excluir']);
       expect(actionMenuLabels(fixture, el, 'Carteira')).toEqual(['Editar', 'Inativar', 'Excluir']);
     });
 
@@ -510,7 +510,7 @@ describe('AccountsPage', () => {
     expectList(false).flush([nubank]);
     fixture.detectChanges();
 
-    chooseAction(fixture, el, 'Nubank', 'Editar');
+    chooseAction(fixture, el, 'Beta', 'Editar');
 
     expect(el.querySelector('[data-testid="card-days-notice"]')?.textContent).toContain('lançamentos fixos pendentes');
     expect(el.querySelector('[data-testid="card-days-notice"]')?.textContent).toContain('vencimento futuro');
@@ -552,7 +552,7 @@ describe('AccountsPage', () => {
       const { el, fixture, expectList, expectBalances } = setup();
       expectList(false).flush([itau]);
       fixture.detectChanges();
-      expect(el.textContent).toContain('Itaú pessoal');
+      expect(el.textContent).toContain('Alfa pessoal');
       expect(el.querySelector('[data-testid="balance-pending"]')?.textContent).toContain('Carregando');
 
       expectBalances().flush(withBalances);
@@ -566,7 +566,7 @@ describe('AccountsPage', () => {
       expectBalances().flush({}, { status: 500, statusText: 'Server Error' });
       fixture.detectChanges();
 
-      expect(el.textContent).toContain('Itaú pessoal');
+      expect(el.textContent).toContain('Alfa pessoal');
       expect(el.querySelector('[data-testid="balances-error"]')?.textContent).toContain('Não foi possível carregar os saldos');
       expect(balanceCells(el)[0].textContent?.trim()).toBe('—');
 
@@ -626,7 +626,7 @@ describe('AccountsPage', () => {
       asOf: '2026-11-10',
       total: '1300.00',
       accounts: [
-        { accountId: 7, name: 'Itaú pessoal', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
+        { accountId: 7, name: 'Alfa pessoal', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
         { accountId: 2, name: 'Carteira', type: 'CASH', active: true, balance: '-200.00', openingBalance: '0.00' },
       ],
       unlinkedCardPayments: '0.00',
@@ -710,10 +710,10 @@ describe('AccountsPage', () => {
       expectList(false).flush([itau, carteira, nubank, { ...inter, active: false }]);
       fixture.detectChanges();
 
-      expect(actionMenuLabels(fixture, el, 'Itaú pessoal')).toContain('Transferir');
+      expect(actionMenuLabels(fixture, el, 'Alfa pessoal')).toContain('Transferir');
       expect(actionMenuLabels(fixture, el, 'Carteira')).toContain('Transferir');
-      expect(actionMenuLabels(fixture, el, 'Nubank')).not.toContain('Transferir');
-      expect(actionMenuLabels(fixture, el, 'Inter empresa')).not.toContain('Transferir');
+      expect(actionMenuLabels(fixture, el, 'Beta')).not.toContain('Transferir');
+      expect(actionMenuLabels(fixture, el, 'Gama empresa')).not.toContain('Transferir');
     });
 
     it('no celular a ação também aparece nos cartões das contas elegíveis', () => {
@@ -721,9 +721,9 @@ describe('AccountsPage', () => {
       expectList(false).flush([itau, carteira, nubank]);
       fixture.detectChanges();
 
-      expect(actionMenuLabels(fixture, el, 'Itaú pessoal')).toContain('Transferir');
+      expect(actionMenuLabels(fixture, el, 'Alfa pessoal')).toContain('Transferir');
       expect(actionMenuLabels(fixture, el, 'Carteira')).toContain('Transferir');
-      expect(actionMenuLabels(fixture, el, 'Nubank')).not.toContain('Transferir');
+      expect(actionMenuLabels(fixture, el, 'Beta')).not.toContain('Transferir');
     });
 
     it('crediário exibe rótulo Crediário, não mostra saldo nem ação Transferir', () => {
@@ -753,11 +753,11 @@ describe('AccountsPage', () => {
       fixture.detectChanges();
 
       const row = (name: string) => Array.from(el.querySelectorAll('tbody tr')).find((tr) => tr.textContent?.includes(name)) as HTMLElement;
-      expect(row('Itaú pessoal').querySelector('[data-testid="excluded-from-balance"]')?.textContent).toContain('Fora do Saldo Geral');
-      expect(row('Itaú pessoal').querySelector('[data-testid="account-balance"]')?.textContent).toContain('R$ 1.500,00');
+      expect(row('Alfa pessoal').querySelector('[data-testid="excluded-from-balance"]')?.textContent).toContain('Fora do Saldo Geral');
+      expect(row('Alfa pessoal').querySelector('[data-testid="account-balance"]')?.textContent).toContain('R$ 1.500,00');
       expect(row('Carteira').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
-      expect(row('Inter empresa').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
-      expect(row('Nubank').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
+      expect(row('Gama empresa').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
+      expect(row('Beta').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
     });
 
     it('no celular exibe o selo no cartão da conta excluída do Saldo Geral e mantém o saldo real', () => {

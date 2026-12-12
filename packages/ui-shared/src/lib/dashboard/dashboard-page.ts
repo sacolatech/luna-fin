@@ -9,6 +9,7 @@ import { Icon } from '../icons/icon';
 import { CategoryDonut } from '../charts/category-donut';
 import { ChartSlice } from '../charts/chart-slice';
 import { APP_PATHS } from '../layout/app-paths';
+import { accountImage } from '../accounts/bank-logos';
 import { MonthPicker } from '../month-picker/month-picker';
 import { EmptyView, ErrorView, LoadingView } from '../state-views/state-views';
 import { currentMonth, formatBRL, fromCents, toCents } from '@gefinc/utils';
@@ -176,7 +177,7 @@ export class DashboardPage {
         color: CARD_COLORS[i % CARD_COLORS.length],
         icon: account?.icon ?? 'card',
         colorHex: account?.colorHex ?? null,
-        imageData: account?.imageData ?? null,
+        imageData: account ? accountImage(account) : null,
       };
     }),
   );
@@ -189,7 +190,7 @@ export class DashboardPage {
         color: CARD_COLORS[i % CARD_COLORS.length],
         icon: account?.icon ?? 'shopping-bag',
         colorHex: account?.colorHex ?? null,
-        imageData: account?.imageData ?? null,
+        imageData: account ? accountImage(account) : null,
       };
     }),
   );

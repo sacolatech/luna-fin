@@ -95,8 +95,8 @@ describe('TransactionsPage', () => {
     const { el, http } = await setup([pending, { ...pending, id: 9, groupId: 109, description: 'Fone', accountId: 2 }]);
     const badges = Array.from(el.querySelectorAll('tbody gef-account-badge'));
     expect(badges).toHaveLength(2);
-    expect(badges[0].textContent).toContain('Itaú');
-    expect(badges[1].textContent).toContain('Nubank');
+    expect(badges[0].textContent).toContain('Alfa');
+    expect(badges[1].textContent).toContain('Beta');
     expect(badges.every((b) => b.querySelector('svg') !== null)).toBe(true);
     http.verify();
   });
@@ -128,7 +128,7 @@ describe('TransactionsPage', () => {
     expect(el.textContent).toContain('R$ 90,50');
     expect(el.textContent).toContain('15/11/2026');
     expect(el.textContent).toContain('Alimentação');
-    expect(el.textContent).toContain('Itaú');
+    expect(el.textContent).toContain('Alfa');
     expect(el.textContent).toContain('Pend');
     expect(el.textContent).toContain('Vencido');
     expect(el.textContent).toContain('Pago');
@@ -711,7 +711,7 @@ describe('TransactionsPage', () => {
       const cards = el.querySelectorAll('[data-testid="transaction-card"]');
       expect(cards).toHaveLength(4);
       const mercado = cards[0].textContent ?? '';
-      for (const text of ['Mercado', 'R$ 150,00', '15/11/2026', 'Alimentação', 'Itaú', 'Pend']) {
+      for (const text of ['Mercado', 'R$ 150,00', '15/11/2026', 'Alimentação', 'Alfa', 'Pend']) {
         expect(mercado).toContain(text);
       }
       expect(cards[1].textContent).toContain('Vencido');

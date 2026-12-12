@@ -9,7 +9,7 @@ const balances: Balances = {
   asOf: '2026-11-10',
   total: '1300.00',
   accounts: [
-    { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
+    { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
     { accountId: 3, name: 'Carteira', type: 'CASH', active: true, includeInBalance: true, balance: '-200.00', openingBalance: '0.00' },
     { accountId: 9, name: 'Conta antiga', type: 'CHECKING', active: false, includeInBalance: true, balance: '0.00', openingBalance: '0.00' },
   ],
@@ -63,7 +63,7 @@ describe('BalancePanel', () => {
   it('mostra uma linha por conta com o saldo à direita, em vermelho quando negativo', () => {
     const { el } = setup();
     const rows = Array.from(el.querySelectorAll('[data-testid="account-balance"]'));
-    expect(rows.map((r) => r.querySelector('[data-name]')?.textContent?.trim())).toEqual(['Itaú', 'Carteira']);
+    expect(rows.map((r) => r.querySelector('[data-name]')?.textContent?.trim())).toEqual(['Alfa', 'Carteira']);
     expect(rows[0].querySelector('[data-balance]')?.textContent).toContain('R$ 1.500,00');
     expect(rows[1].querySelector('[data-balance]')?.textContent).toContain('-R$ 200,00');
     expect(rows[1].querySelector('[data-balance]')?.className).toContain('text-gefinc-danger');
@@ -102,7 +102,7 @@ describe('BalancePanel', () => {
       ...balances,
       total: '0.00',
       accounts: [
-        { accountId: 1, name: 'Itaú', type: 'CHECKING', active: false, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
+        { accountId: 1, name: 'Alfa', type: 'CHECKING', active: false, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
         { accountId: 3, name: 'Carteira', type: 'CASH', active: false, includeInBalance: true, balance: '0.00', openingBalance: '0.00' },
       ],
     });
@@ -111,7 +111,7 @@ describe('BalancePanel', () => {
     expect(empty.textContent).not.toContain('Nenhuma conta cadastrada');
     expect(empty.querySelector('a')?.getAttribute('href')).toBe('/accounts');
     expect(el.querySelector('[data-testid="account-balance"]')).toBeNull();
-    expect(el.textContent).not.toContain('Itaú');
+    expect(el.textContent).not.toContain('Alfa');
     expect(el.querySelector('[data-indicator="balance-total"] .financial-value')?.textContent).toContain('R$ 0,00');
   });
 
@@ -162,12 +162,12 @@ describe('BalancePanel', () => {
       ...balances,
       total: '1500.00',
       accounts: [
-        { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
+        { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, includeInBalance: true, balance: '1500.00', openingBalance: '0.00' },
         { accountId: 3, name: 'Reserva', type: 'CHECKING', active: true, includeInBalance: false, balance: '5000.00', openingBalance: '0.00' },
       ],
     });
     const rows = Array.from(el.querySelectorAll('[data-testid="account-balance"]'));
-    expect(rows.map((r) => r.querySelector('[data-name]')?.textContent?.trim())).toEqual(['Itaú']);
+    expect(rows.map((r) => r.querySelector('[data-name]')?.textContent?.trim())).toEqual(['Alfa']);
     expect(el.textContent).not.toContain('Reserva');
     expect(el.querySelector('[data-indicator="balance-total"] .financial-value')?.textContent).toContain('R$ 1.500,00');
   });
@@ -176,12 +176,12 @@ describe('BalancePanel', () => {
     const legacy = {
       ...balances,
       accounts: [
-        { accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
+        { accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' },
       ],
     } as unknown as Balances;
     const { el } = setup(legacy);
     expect(el.querySelectorAll('[data-testid="account-balance"]')).toHaveLength(1);
-    expect(el.textContent).toContain('Itaú');
+    expect(el.textContent).toContain('Alfa');
   });
 
   it('quando há contas ativas mas nenhuma incluída no Saldo Geral mostra "Nenhuma conta no Saldo Geral"', () => {

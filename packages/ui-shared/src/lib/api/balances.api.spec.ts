@@ -14,7 +14,7 @@ describe('BalancesApi', () => {
     const body: Balances = {
       asOf: '2026-11-10',
       total: '1500.00',
-      accounts: [{ accountId: 1, name: 'Itaú', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' }],
+      accounts: [{ accountId: 1, name: 'Alfa', type: 'CHECKING', active: true, balance: '1500.00', openingBalance: '0.00' }],
       unlinkedCardPayments: '0.00',
     };
     let result: Balances | undefined;

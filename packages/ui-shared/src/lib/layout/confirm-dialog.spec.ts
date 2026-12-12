@@ -8,7 +8,7 @@ import { ConfirmDialog } from './confirm-dialog';
     <button id="opener" type="button">abrir</button>
     <gef-confirm-dialog
       heading="Excluir conta"
-      confirmLabel='Excluir conta "Nubank"'
+      confirmLabel='Excluir conta "Beta"'
       [open]="open()"
       [busy]="busy()"
       [error]="error()"
@@ -60,7 +60,7 @@ describe('ConfirmDialog', () => {
     expect(el.querySelector('#' + describedBy)?.textContent).toContain('será excluída definitivamente');
     expect(document.activeElement).toBe(cancel(el));
     expect(cancel(el).textContent?.trim()).toBe('Cancelar');
-    expect(confirm(el)?.textContent?.trim()).toBe('Excluir conta "Nubank"');
+    expect(confirm(el)?.textContent?.trim()).toBe('Excluir conta "Beta"');
     expect(confirm(el)?.classList.contains('gef-btn-danger')).toBe(true);
   });
 
@@ -117,7 +117,7 @@ describe('ConfirmDialog', () => {
     const { el } = await setup((h) => h.icon.set('alert'));
 
     expect(confirm(el)?.querySelector('gef-icon')).not.toBeNull();
-    expect(confirm(el)?.textContent?.trim()).toBe('Excluir conta "Nubank"');
+    expect(confirm(el)?.textContent?.trim()).toBe('Excluir conta "Beta"');
   });
 
   it('sem ícone informado o botão continua só com o texto', async () => {

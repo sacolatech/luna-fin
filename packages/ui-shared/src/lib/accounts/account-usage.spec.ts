@@ -5,11 +5,11 @@ const empty: AccountUsage = { canDelete: false, transactionCount: 0, invoicePaym
 
 describe('blockedAccountMessage', () => {
   it('lista só as partes com dados, com plural e o conselho de inativar', () => {
-    expect(blockedAccountMessage('Itaú', { ...empty, transactionCount: 12, invoicePaymentCount: 2, linkedCards: [{ id: 1, name: 'Nubank' }, { id: 2, name: 'Inter' }] })).toBe(
-      'A conta "Itaú" não pode ser excluída: possui 12 lançamentos, 2 pagamentos de fatura e cartões vinculados (Nubank, Inter). Inative a conta para preservar o histórico.',
+    expect(blockedAccountMessage('Alfa', { ...empty, transactionCount: 12, invoicePaymentCount: 2, linkedCards: [{ id: 1, name: 'Beta' }, { id: 2, name: 'Inter' }] })).toBe(
+      'A conta "Alfa" não pode ser excluída: possui 12 lançamentos, 2 pagamentos de fatura e cartões vinculados (Beta, Inter). Inative a conta para preservar o histórico.',
     );
-    expect(blockedAccountMessage('Itaú', { ...empty, transactionCount: 1 })).toBe('A conta "Itaú" não pode ser excluída: possui 1 lançamento. Inative a conta para preservar o histórico.');
-    expect(blockedAccountMessage('Itaú', { ...empty, linkedCards: [{ id: 1, name: 'Nubank' }] })).toContain('possui cartão vinculado (Nubank)');
+    expect(blockedAccountMessage('Alfa', { ...empty, transactionCount: 1 })).toBe('A conta "Alfa" não pode ser excluída: possui 1 lançamento. Inative a conta para preservar o histórico.');
+    expect(blockedAccountMessage('Alfa', { ...empty, linkedCards: [{ id: 1, name: 'Beta' }] })).toContain('possui cartão vinculado (Beta)');
   });
 
   it('só com saldo inicial orienta zerá-lo', () => {
@@ -25,19 +25,19 @@ describe('blockedAccountMessage', () => {
   });
 
   it('transferências entram na lista, no singular e no plural, e orientam inativar', () => {
-    expect(blockedAccountMessage('Itaú', { ...empty, transferCount: 1 })).toBe(
-      'A conta "Itaú" não pode ser excluída: possui 1 transferência. Inative a conta para preservar o histórico.',
+    expect(blockedAccountMessage('Alfa', { ...empty, transferCount: 1 })).toBe(
+      'A conta "Alfa" não pode ser excluída: possui 1 transferência. Inative a conta para preservar o histórico.',
     );
-    expect(blockedAccountMessage('Itaú', { ...empty, transactionCount: 2, transferCount: 3, openingBalance: '10.00' })).toBe(
-      'A conta "Itaú" não pode ser excluída: possui 2 lançamentos, 3 transferências e saldo inicial de R$ 10,00. Inative a conta para preservar o histórico.',
+    expect(blockedAccountMessage('Alfa', { ...empty, transactionCount: 2, transferCount: 3, openingBalance: '10.00' })).toBe(
+      'A conta "Alfa" não pode ser excluída: possui 2 lançamentos, 3 transferências e saldo inicial de R$ 10,00. Inative a conta para preservar o histórico.',
     );
   });
 
   it('cópia antiga da prévia, sem transferCount, continua válida (vale 0)', () => {
     const old: Partial<AccountUsage> = { ...empty, transactionCount: 1 };
     delete old.transferCount;
-    expect(blockedAccountMessage('Itaú', old as AccountUsage)).toBe(
-      'A conta "Itaú" não pode ser excluída: possui 1 lançamento. Inative a conta para preservar o histórico.',
+    expect(blockedAccountMessage('Alfa', old as AccountUsage)).toBe(
+      'A conta "Alfa" não pode ser excluída: possui 1 lançamento. Inative a conta para preservar o histórico.',
     );
   });
 });
