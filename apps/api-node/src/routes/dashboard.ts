@@ -15,6 +15,7 @@ import { ApiError } from '../errors.js';
 import { cents, money } from '../money.js';
 import { qDate, qInt, qMonth } from '../validate.js';
 import { topUpFixed } from './transactions.js';
+import { boxBalances } from './savings-boxes.js';
 
 export const dashboard = new Hono<Env>();
 
@@ -85,19 +86,45 @@ dashboard.get('/balances', async (c) => {
     unlinked = debitCard(balance, byId.get(row.account_id)!, cents(row.total), unlinked);
   }
 
-  const list = all.filter(holdsBalance).map((a) => ({
-    accountId: a.id,
-    name: a.name,
-    type: a.type,
-    active: a.active,
-    includeInBalance: a.include_in_balance,
-    balance: money(balance.get(a.id)!),
-    openingBalance: money(a.opening_balance),
-  }));
-  const total = list
-    .filter((a) => a.active && a.includeInBalance)
-    .reduce((sum, a) => sum + cents(a.balance), 0n);
-  return c.json({ asOf: now, total: money(total), accounts: list, unlinkedCardPayments: money(unlinked) });
+  // Caixinhas: o saldo acima é o total da conta; o que está guardado sai do saldo livre.
+  const boxTotals = await boxBalances(db, userId, now);
+  const saved = new Map<number, bigint>();
+  for (const box of await rows<{ id: number; account_id: number }>(
+    db,
+    'SELECT id, account_id FROM savings_boxes WHERE user_id = $1',
+    [userId],
+  )) {
+    saved.set(box.account_id, (saved.get(box.account_id) ?? 0n) + (boxTotals.get(box.id) ?? 0n));
+  }
+
+  const list = all.filter(holdsBalance).map((a) => {
+    const total = balance.get(a.id)!;
+    const inBoxes = saved.get(a.id) ?? 0n;
+    return {
+      accountId: a.id,
+      name: a.name,
+      type: a.type,
+      active: a.active,
+      includeInBalance: a.include_in_balance,
+      /** Saldo livre na conta (fora das caixinhas). */
+      balance: money(total - inBoxes),
+      /** Guardado nas caixinhas desta conta. */
+      savedBalance: money(inBoxes),
+      /** Livre + caixinhas. */
+      totalBalance: money(total),
+      openingBalance: money(a.opening_balance),
+    };
+  });
+  const counted = list.filter((a) => a.active && a.includeInBalance);
+  const total = counted.reduce((sum, a) => sum + cents(a.totalBalance), 0n);
+  const savedTotal = counted.reduce((sum, a) => sum + cents(a.savedBalance), 0n);
+  return c.json({
+    asOf: now,
+    total: money(total),
+    savedTotal: money(savedTotal),
+    accounts: list,
+    unlinkedCardPayments: money(unlinked),
+  });
 });
 
 async function latestDue(client: Db, userId: number, accountId: number, month: string) {

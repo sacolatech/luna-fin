@@ -26,6 +26,10 @@ export function blockedAccountMessage(name: string, usage: AccountUsage): string
     const names = usage.linkedCards.map((card) => card.name).join(', ');
     parts.push(`${usage.linkedCards.length === 1 ? 'cartão vinculado' : 'cartões vinculados'} (${names})`);
   }
+  const boxCount = usage.boxCount ?? 0;
+  if (boxCount > 0) {
+    parts.push(plural(boxCount, 'caixinha', 'caixinhas'));
+  }
   const hasHistory = parts.length > 0;
   const hasOpeningBalance = Number(usage.openingBalance) !== 0;
   if (hasOpeningBalance) {

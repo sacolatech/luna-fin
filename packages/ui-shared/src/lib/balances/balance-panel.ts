@@ -45,6 +45,11 @@ function toneOf(value: string): Tone {
           <span>{{ money(data().total) }}</span>
         </p>
         <p class="mt-1 text-caption text-gefinc-muted">até hoje, {{ asOfLabel() }}</p>
+        @if (savedTotal(); as saved) {
+          <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-caption font-semibold" data-testid="saved-total">
+            <gef-icon name="piggy" [size]="14" />{{ money(saved) }} guardado em caixinhas
+          </p>
+        }
       </div>
 
       @if (rows().length === 0) {
@@ -75,13 +80,20 @@ function toneOf(value: string): Tone {
               [attr.data-account-id]="row.accountId"
             >
               <gef-account-badge class="min-w-0 flex-1" [account]="row.account" [showHolder]="true" />
-              <span
-                class="financial-value shrink-0 whitespace-nowrap font-semibold"
-                [class.text-gefinc-danger]="row.tone === 'negative'"
-                [class.text-gefinc-primary]="row.tone === 'positive'"
-                data-balance
-                >{{ money(row.balance) }}</span
-              >
+              <span class="flex shrink-0 flex-col items-end">
+                <span
+                  class="financial-value whitespace-nowrap font-semibold"
+                  [class.text-gefinc-danger]="row.tone === 'negative'"
+                  [class.text-gefinc-primary]="row.tone === 'positive'"
+                  data-balance
+                  >{{ money(row.balance) }}</span
+                >
+                @if (row.saved) {
+                  <span class="flex items-center gap-1 whitespace-nowrap text-caption text-gefinc-muted" data-testid="account-saved">
+                    <gef-icon name="piggy" [size]="12" />+ {{ money(row.saved) }} guardado
+                  </span>
+                }
+              </span>
             </li>
           }
         </ul>
@@ -106,6 +118,11 @@ export class BalancePanel {
   protected readonly totalTone = computed(() => toneOf(this.data().total));
   protected readonly asOfLabel = computed(() => isoToBR(this.data().asOf).slice(0, 5));
   protected readonly hasUnlinked = computed(() => toCents(this.data().unlinkedCardPayments) > 0n);
+  /** Quanto do Saldo Geral está em caixinhas (`null` quando nada, ou cópia antiga sem o campo). */
+  protected readonly savedTotal = computed(() => {
+    const saved = this.data().savedTotal;
+    return saved && toCents(saved) !== 0n ? saved : null;
+  });
 
   /** Existem contas, mas todas estão inativas. */
   protected readonly allInactive = computed(
@@ -125,7 +142,8 @@ export class BalancePanel {
       .map((a) => {
         const full = known.get(a.accountId);
         const account: AccountLike = full ?? { name: a.name, type: a.type };
-        return { accountId: a.accountId, account, balance: a.balance, tone: toneOf(a.balance) };
+        const saved = a.savedBalance && toCents(a.savedBalance) !== 0n ? a.savedBalance : null;
+        return { accountId: a.accountId, account, balance: a.balance, saved, tone: toneOf(a.balance) };
       });
   });
 

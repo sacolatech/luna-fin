@@ -35,6 +35,9 @@ const CODES = {
   EMAIL_CHANGE_CODE_INVALID: [422, 'Código de confirmação inválido'],
   REASON_NAME_TAKEN: [409, 'Já existe um motivo com este nome'],
   LAST_ACTIVE_REASON: [409, 'Último motivo ativo'],
+  BOX_NAME_TAKEN: [409, 'Já existe uma caixinha com este nome'],
+  BOX_NOT_EMPTY: [409, 'Caixinha com dinheiro'],
+  BOX_INSUFFICIENT: [422, 'Saldo insuficiente na caixinha'],
   INTERNAL_ERROR: [500, 'Erro interno'],
 } as const;
 

@@ -49,7 +49,12 @@ describe('TransfersPage', () => {
   const list = (http: HttpTestingController) => http.expectOne((r) => r.method === 'GET' && r.url === `${API}/transfers`);
   const texts = (el: HTMLElement, selector: string) => Array.from(el.querySelectorAll(selector)).map((n) => n.textContent?.trim());
 
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController);
+    // Nomes das caixinhas têm carga própria; sem caixinha a lista fica como antes.
+    http.match((r) => r.method === 'GET' && r.url === `${API}/savings-boxes`).forEach((r) => r.flush([]));
+    http.verify();
+  });
 
   it('pede o mês atual com paginação e mostra carregamento até a resposta', async () => {
     const ctx = configureHttpTesting();

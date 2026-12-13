@@ -1,13 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
-import { ERROR_CODES, type Account, type AccountUsage, type HolderType } from '@gefinc/core-models';
+import { ERROR_CODES, type Account, type AccountUsage, type HolderType, type SavingsBox } from '@gefinc/core-models';
+import { formatBRL, toCents } from '@gefinc/utils';
 import { ActionMenu, type ActionMenuItem } from '../action-menu/action-menu';
-import { AccountsApi, BalancesApi, DATA_FRESHNESS, NoticeService, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
+import { AccountsApi, BalancesApi, SavingsBoxesApi, DATA_FRESHNESS, NoticeService, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
 import { BalanceValue } from '../balances/balance-value';
 import { ConfirmDialog } from '../layout/confirm-dialog';
 import { Sheet } from '../layout/sheet';
 import { EmptyView, ErrorView, LoadingView } from '../state-views/state-views';
-import { TransferForm } from '../transfers/transfer-form';
+import { SavingsBoxForm } from '../savings/savings-box-form';
+import { SavingsBoxList, type SavingsBoxAction } from '../savings/savings-box-list';
+import { TransferForm, type TransferMode } from '../transfers/transfer-form';
 import { Viewport } from '../viewport/viewport';
 import { AccountBadge } from './account-badge';
 import { ACCOUNT_TYPE_LABELS, AccountForm, HOLDER_LABELS } from './account-form';
@@ -17,7 +20,7 @@ import { blockedAccountMessage } from './account-usage';
 /** Cadastro de contas bancárias, dinheiro e cartões de crédito (FR-011 a FR-013). */
 @Component({
   selector: 'gef-accounts-page',
-  imports: [AccountBadge, AccountForm, ActionMenu, BalanceValue, ConfirmDialog, EmptyView, ErrorView, LoadingView, NgTemplateOutlet, Sheet, TransferForm],
+  imports: [AccountBadge, AccountForm, ActionMenu, BalanceValue, ConfirmDialog, EmptyView, ErrorView, LoadingView, NgTemplateOutlet, SavingsBoxForm, SavingsBoxList, Sheet, TransferForm],
   template: `
     <section class="space-y-4">
       <header class="space-y-3">
@@ -108,15 +111,23 @@ import { blockedAccountMessage } from './account-usage';
               </div>
               @if (hasBalance(account)) {
                 <p class="mt-2 flex items-center justify-between gap-3 border-t border-gefinc-border pt-2" data-testid="account-balance">
-                  <span class="text-caption text-gefinc-muted">Saldo atual</span>
+                  <span class="text-caption text-gefinc-muted">{{ boxesOf(account).length > 0 ? 'Saldo livre' : 'Saldo atual' }}</span>
                   @if (balanceOf(account); as value) {
                     <gef-balance-value [value]="value" />
                   } @else {
                     <span class="text-gefinc-muted" data-testid="balance-pending">{{ balancesLoading() ? 'Carregando…' : '—' }}</span>
                   }
                 </p>
+                @if (boxesOf(account).length > 0) {
+                  <ng-container *ngTemplateOutlet="boxesTpl; context: { $implicit: account }" />
+                }
               }
-              <div class="mt-2 flex justify-end border-t border-gefinc-border pt-2">
+              <div class="mt-2 flex items-center justify-end gap-2 border-t border-gefinc-border pt-2">
+                @if (canCreateBox(account) && boxesOf(account).length === 0) {
+                  <button type="button" class="gef-hit-area mr-auto inline-flex items-center gap-1 text-caption font-semibold text-gefinc-primary" data-testid="create-box" (click)="startCreateBox(account)">
+                    <span aria-hidden="true">+</span> Nova caixinha
+                  </button>
+                }
                 <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: account }" />
               </div>
             </li>
@@ -168,11 +179,37 @@ import { blockedAccountMessage } from './account-usage';
                     <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: account }" />
                   </div></td>
                 </tr>
+                @if (hasBalance(account) && boxesOf(account).length > 0) {
+                  <tr class="bg-gefinc-primary/[0.02]" data-testid="boxes-row">
+                    <td colspan="7" class="px-4 pb-4 pt-1">
+                      <ng-container *ngTemplateOutlet="boxesTpl; context: { $implicit: account }" />
+                    </td>
+                  </tr>
+                }
               }
             </tbody>
           </table>
         </div>
       }
+      <ng-template #boxesTpl let-account>
+        <div class="mt-2 border-t border-gefinc-border pt-2">
+          <gef-savings-box-list
+            [wide]="!cardList()"
+            [boxes]="boxesOf(account)"
+            [accountName]="account.name"
+            [canCreate]="canCreateBox(account)"
+            [canMove]="account.active"
+            (create)="startCreateBox(account)"
+            (action)="onBoxAction($event.box, $event.action)"
+          />
+          @if (savedOf(account); as total) {
+            <p class="mt-2 flex items-center justify-between gap-3 text-caption" data-testid="account-total">
+              <span class="text-gefinc-muted">Total no banco (livre + caixinhas)</span>
+              <span class="financial-value font-semibold">{{ money(total) }}</span>
+            </p>
+          }
+        </div>
+      </ng-template>
       <ng-template #actionsTpl let-account>
         <gef-action-menu
           [label]="'Ações para ' + account.name"
@@ -194,11 +231,51 @@ import { blockedAccountMessage } from './account-usage';
         />
       }
     </gef-sheet>
-    <gef-sheet heading="Nova transferência" [open]="transferOpen()" (closed)="closeTransfer()">
+    <gef-sheet [heading]="transferTitle()" [open]="transferOpen()" (closed)="closeTransfer()">
       @if (transferOpen()) {
-        <gef-transfer-form [accounts]="accounts()" [initialFromId]="transferFrom()" [resetToken]="transferKey()" (saved)="onTransferred()" (cancelled)="closeTransfer()" />
+        <gef-transfer-form
+          [accounts]="accounts()"
+          [boxes]="boxes()"
+          [mode]="transferMode()"
+          [initialFromId]="transferFrom()"
+          [initialToId]="transferTo()"
+          [initialFromBoxId]="transferFromBox()"
+          [initialToBoxId]="transferToBox()"
+          [resetToken]="transferKey()"
+          (saved)="onTransferred()"
+          (cancelled)="closeTransfer()"
+        />
       }
     </gef-sheet>
+    <gef-sheet [heading]="editingBox() ? 'Editar caixinha' : 'Nova caixinha'" [open]="boxFormOpen()" (closed)="closeBoxForm()">
+      @if (boxFormOpen()) {
+        <gef-savings-box-form
+          [box]="editingBox()"
+          [accountId]="boxAccount()?.id ?? null"
+          [accountName]="boxAccount()?.name ?? ''"
+          [resetToken]="boxFormKey()"
+          (saved)="onBoxSaved()"
+          (cancelled)="closeBoxForm()"
+        />
+      }
+    </gef-sheet>
+    <gef-confirm-dialog
+      [open]="!!deletingBox()"
+      [heading]="boxDeleteBlocked() ? 'Caixinha com dinheiro' : 'Excluir caixinha'"
+      [confirmLabel]="'Excluir caixinha'"
+      [busy]="boxDeleteBusy()"
+      [error]="boxDeleteError()"
+      [blocked]="boxDeleteBlocked()"
+      (confirmed)="confirmDeleteBox()"
+      (cancelled)="closeDeleteBox()"
+    >
+      @if (deletingBox(); as box) {
+        <p>A caixinha "{{ box.name }}" será excluída. O histórico de guardar e resgatar continua nas transferências.</p>
+      }
+      @if (boxDeleteBlocked() && deletingBox(); as box) {
+        <button type="button" gefConfirmExtra class="gef-btn-secondary min-h-11 whitespace-normal text-center" (click)="withdrawAllInstead(box)">Resgatar o dinheiro</button>
+      }
+    </gef-confirm-dialog>
     <gef-confirm-dialog
       [open]="!!deleting()"
       [heading]="deleteBlocked() ? 'Conta não pode ser excluída' : 'Excluir conta'"
@@ -255,6 +332,36 @@ export class AccountsPage implements OnInit {
   protected readonly message = signal<string | null>(null);
   /** Saldo atual por conta (id -> valor): carga e erro próprios, para não bloquear a lista de contas. */
   protected readonly balances = signal<Map<number, string> | null>(null);
+  /** Total da conta (livre + caixinhas), só para as contas que têm algo guardado. */
+  protected readonly totals = signal<Map<number, string>>(new Map());
+  /** Caixinhas ativas de todas as contas. */
+  protected readonly boxes = signal<SavingsBox[]>([]);
+  private readonly boxesApi = inject(SavingsBoxesApi);
+  protected readonly boxFormOpen = signal(false);
+  protected readonly boxFormKey = signal(0);
+  protected readonly editingBox = signal<SavingsBox | null>(null);
+  protected readonly boxAccount = signal<Account | null>(null);
+  protected readonly deletingBox = signal<SavingsBox | null>(null);
+  protected readonly boxDeleteBusy = signal(false);
+  protected readonly boxDeleteError = signal<string | null>(null);
+  /** A caixinha tem dinheiro: o servidor recusaria; o diálogo explica e oferece resgatar. */
+  protected readonly boxDeleteBlocked = computed(() => {
+    const box = this.deletingBox();
+    return box && toCents(box.balance) !== 0n
+      ? `A caixinha "${box.name}" ainda tem ${formatBRL(box.balance)}. Resgate o dinheiro antes de excluir.`
+      : null;
+  });
+  protected readonly transferTo = signal<number | null>(null);
+  protected readonly transferFromBox = signal<number | null>(null);
+  protected readonly transferToBox = signal<number | null>(null);
+  protected readonly transferMode = signal<TransferMode>('transfer');
+  protected readonly transferTitle = computed(() => {
+    const mode = this.transferMode();
+    const box = this.boxes().find((b) => b.id === (mode === 'deposit' ? this.transferToBox() : this.transferFromBox()));
+    if (mode === 'deposit') return box ? `Guardar em ${box.name}` : 'Guardar na caixinha';
+    if (mode === 'withdraw') return box ? `Resgatar de ${box.name}` : 'Resgatar da caixinha';
+    return 'Nova transferência';
+  });
   protected readonly balancesLoading = signal(true);
   protected readonly balancesError = signal<string | null>(null);
   protected readonly showInactive = signal(false);
@@ -338,6 +445,13 @@ export class AccountsPage implements OnInit {
     this.balancesApi.get().subscribe({
       next: (data) => {
         this.balances.set(new Map(data.accounts.map((a) => [a.accountId, a.balance])));
+        this.totals.set(
+          new Map(
+            data.accounts
+              .filter((a) => a.savedBalance && toCents(a.savedBalance) !== 0n)
+              .map((a) => [a.accountId, a.totalBalance ?? a.balance]),
+          ),
+        );
         this.balancesLoading.set(false);
       },
       error: () => {
@@ -347,8 +461,110 @@ export class AccountsPage implements OnInit {
     });
   }
 
+  protected loadBoxes(): void {
+    this.boxesApi.list().subscribe({ next: (list) => this.boxes.set(list), error: () => undefined });
+  }
+
+  protected boxesOf(account: Account): SavingsBox[] {
+    return this.boxes().filter((b) => b.accountId === account.id);
+  }
+
+  /** Caixinha só em conta bancária ou de dinheiro ativa. */
+  protected canCreateBox(account: Account): boolean {
+    return holdsBalance(account) && account.active;
+  }
+
+  /** Total da conta (livre + caixinhas) quando há dinheiro guardado; `null` sem caixinha com saldo. */
+  protected savedOf(account: Account): string | null {
+    return this.totals().get(account.id) ?? null;
+  }
+
+  protected money(value: string): string {
+    return formatBRL(value);
+  }
+
+  protected startCreateBox(account: Account): void {
+    this.editingBox.set(null);
+    this.boxAccount.set(account);
+    this.boxFormKey.update((k) => k + 1);
+    this.boxFormOpen.set(true);
+  }
+
+  protected closeBoxForm(): void {
+    this.boxFormOpen.set(false);
+    this.editingBox.set(null);
+  }
+
+  protected onBoxSaved(): void {
+    const created = !this.editingBox();
+    this.closeBoxForm();
+    this.loadBoxes();
+    this.notices.toast(created ? 'Caixinha criada.' : 'Caixinha atualizada.');
+  }
+
+  protected onBoxAction(box: SavingsBox, action: SavingsBoxAction): void {
+    switch (action) {
+      case 'deposit':
+        this.openTransfer('deposit', { from: box.accountId, to: box.accountId, toBox: box.id });
+        break;
+      case 'withdraw':
+        this.openTransfer('withdraw', { from: box.accountId, to: box.accountId, fromBox: box.id });
+        break;
+      case 'edit':
+        this.editingBox.set(box);
+        this.boxAccount.set(this.accounts().find((a) => a.id === box.accountId) ?? null);
+        this.boxFormKey.update((k) => k + 1);
+        this.boxFormOpen.set(true);
+        break;
+      case 'delete':
+        this.boxDeleteError.set(null);
+        this.deletingBox.set(box);
+        break;
+    }
+  }
+
+  protected closeDeleteBox(): void {
+    if (!this.boxDeleteBusy()) {
+      this.deletingBox.set(null);
+      this.boxDeleteError.set(null);
+    }
+  }
+
+  protected withdrawAllInstead(box: SavingsBox): void {
+    this.closeDeleteBox();
+    this.onBoxAction(box, 'withdraw');
+  }
+
+  protected confirmDeleteBox(): void {
+    const box = this.deletingBox();
+    if (!box || this.boxDeleteBusy() || this.boxDeleteBlocked()) {
+      return;
+    }
+    this.boxDeleteBusy.set(true);
+    this.boxDeleteError.set(null);
+    this.boxesApi.remove(box.id).subscribe({
+      next: () => {
+        this.boxDeleteBusy.set(false);
+        this.deletingBox.set(null);
+        this.loadBoxes();
+        this.notices.toast('Caixinha excluída.');
+      },
+      error: (e: unknown) => {
+        this.boxDeleteBusy.set(false);
+        const problem = toProblem(e);
+        if (problem.status === 404) {
+          this.deletingBox.set(null);
+          this.loadBoxes();
+        } else {
+          this.boxDeleteError.set(messageFor(problem));
+        }
+      },
+    });
+  }
+
   protected load(): void {
     this.loadBalances();
+    this.loadBoxes();
     this.loading.set(true);
     this.loadError.set(null);
     this.api.list(this.showInactive()).subscribe({
@@ -413,6 +629,9 @@ export class AccountsPage implements OnInit {
     if (this.canTransferFrom(account)) {
       items.push({ id: 'transfer', label: 'Transferir', icon: 'transfer' });
     }
+    if (this.canCreateBox(account)) {
+      items.push({ id: 'box', label: 'Nova caixinha', icon: 'piggy' });
+    }
     items.push({
       id: 'toggle',
       label: account.active ? 'Inativar' : 'Reativar',
@@ -430,6 +649,9 @@ export class AccountsPage implements OnInit {
       case 'transfer':
         this.startTransfer(account);
         break;
+      case 'box':
+        this.startCreateBox(account);
+        break;
       case 'toggle':
         this.toggleActive(account);
         break;
@@ -440,7 +662,18 @@ export class AccountsPage implements OnInit {
   }
 
   protected startTransfer(from?: Account): void {
-    this.transferFrom.set(from?.id ?? null);
+    this.openTransfer('transfer', { from: from?.id ?? null });
+  }
+
+  private openTransfer(
+    mode: TransferMode,
+    places: { from?: number | null; to?: number | null; fromBox?: number | null; toBox?: number | null },
+  ): void {
+    this.transferMode.set(mode);
+    this.transferFrom.set(places.from ?? null);
+    this.transferTo.set(places.to ?? null);
+    this.transferFromBox.set(places.fromBox ?? null);
+    this.transferToBox.set(places.toBox ?? null);
     this.transferKey.update((k) => k + 1);
     this.transferOpen.set(true);
   }
@@ -452,9 +685,10 @@ export class AccountsPage implements OnInit {
 
   /** Recarrega as contas e os saldos (a transferência muda o saldo das duas contas). */
   protected onTransferred(): void {
+    const mode = this.transferMode();
     this.closeTransfer();
     this.load();
-    this.notices.toast('Transferência registrada.');
+    this.notices.toast(mode === 'deposit' ? 'Dinheiro guardado.' : mode === 'withdraw' ? 'Dinheiro resgatado.' : 'Transferência registrada.');
   }
 
   protected cardsOf(bank: Account): Account[] {

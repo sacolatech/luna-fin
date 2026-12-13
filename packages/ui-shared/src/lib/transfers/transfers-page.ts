@@ -1,11 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { Transfer } from '@gefinc/core-models';
+import type { SavingsBox, Transfer } from '@gefinc/core-models';
 import { currentMonth, formatBRL, isoToBR } from '@gefinc/utils';
 import { holdsBalance, transferableAccounts } from '../accounts/account-rules';
 import { ActionMenu, type ActionMenuItem } from '../action-menu/action-menu';
-import { DATA_FRESHNESS, NoticeService, ReferenceData, TRANSFERS_PAGE_SIZE, TransfersApi, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
+import { DATA_FRESHNESS, NoticeService, ReferenceData, SavingsBoxesApi, TRANSFERS_PAGE_SIZE, TransfersApi, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
 import { Icon } from '../icons/icon';
 import { ConfirmDialog } from '../layout/confirm-dialog';
 import { Sheet } from '../layout/sheet';
@@ -136,7 +136,7 @@ import { transferLabel } from './transfer-label';
     </section>
     <gef-sheet [heading]="editing() ? 'Editar transferência' : 'Nova transferência'" [open]="formOpen()" (closed)="closeForm()">
       @if (formOpen()) {
-        <gef-transfer-form [transfer]="editing()" [accounts]="reference.accounts()" [resetToken]="formKey()" (saved)="onSaved()" (cancelled)="closeForm()" />
+        <gef-transfer-form [transfer]="editing()" [accounts]="reference.accounts()" [boxes]="boxes()" [resetToken]="formKey()" (saved)="onSaved()" (cancelled)="closeForm()" />
       }
     </gef-sheet>
     <gef-confirm-dialog
@@ -158,6 +158,9 @@ import { transferLabel } from './transfer-label';
 })
 export class TransfersPage implements OnInit {
   private readonly api = inject(TransfersApi);
+  private readonly boxesApi = inject(SavingsBoxesApi);
+  /** Caixinhas (inclusive as excluídas, para nomear transferências antigas). */
+  protected readonly boxes = signal<SavingsBox[]>([]);
   private readonly notices = inject(NoticeService);
   private readonly freshness = inject(DATA_FRESHNESS);
   protected readonly reference = inject(ReferenceData);
@@ -229,6 +232,7 @@ export class TransfersPage implements OnInit {
 
   ngOnInit(): void {
     this.reference.refresh();
+    this.loadBoxes();
   }
 
   protected load(): void {
@@ -255,8 +259,17 @@ export class TransfersPage implements OnInit {
     this.load();
   }
 
+  private loadBoxes(): void {
+    this.boxesApi.list(true).subscribe({ next: (list) => this.boxes.set(list), error: () => undefined });
+  }
+
   protected label(transfer: Transfer): string {
-    return transferLabel(transfer, this.accountId(), (id) => this.reference.accountName(id));
+    return transferLabel(
+      transfer,
+      this.accountId(),
+      (id) => this.reference.accountName(id),
+      (id) => this.boxes().find((b) => b.id === id)?.name ?? '',
+    );
   }
 
   protected onMenuAction(transfer: Transfer, actionId: string): void {
@@ -296,6 +309,7 @@ export class TransfersPage implements OnInit {
     const created = !this.editing();
     this.closeForm();
     this.load();
+    this.loadBoxes();
     this.notices.toast(created ? 'Transferência registrada.' : 'Transferência atualizada.');
   }
 
@@ -327,6 +341,7 @@ export class TransfersPage implements OnInit {
         this.deleting.set(null);
         this.deleteKey = null;
         this.load();
+        this.loadBoxes();
         this.notices.toast('Transferência excluída.');
       },
       error: (e: unknown) => {

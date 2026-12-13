@@ -10,6 +10,7 @@ import { dashboard } from './routes/dashboard.js';
 import { invoices } from './routes/invoices.js';
 import { groups, transactions } from './routes/transactions.js';
 import { transfers } from './routes/transfers.js';
+import { savingsBoxes } from './routes/savings-boxes.js';
 
 const app = new Hono<Env>({ strict: false }).basePath('/api/v1');
 
@@ -40,6 +41,7 @@ app.route('/categories', categories);
 app.route('/transaction-groups', groups);
 app.route('/transactions', transactions);
 app.route('/transfers', transfers);
+app.route('/savings-boxes', savingsBoxes);
 app.route('/', invoices);
 app.route('/', dashboard);
 

@@ -64,6 +64,8 @@ describe('AccountsPage', () => {
     const http = TestBed.inject(HttpTestingController);
     // Os saldos têm carga própria: o que um teste não tratou é respondido aqui, antes de conferir pendências.
     http.match((r) => r.method === 'GET' && r.url === `${API}/balances`).forEach((r) => r.flush(noBalances));
+    // Caixinhas também têm carga própria; sem caixinha a tela fica como antes.
+    http.match((r) => r.method === 'GET' && r.url === `${API}/savings-boxes`).forEach((r) => r.flush([]));
     http.verify();
   });
 
@@ -457,7 +459,7 @@ describe('AccountsPage', () => {
       expect(cards[0].textContent).toContain('vence dia 17');
       expect(cards[1].textContent).toContain('Dinheiro');
       expect(actionMenuLabels(fixture, el, 'Beta')).toEqual(['Editar', 'Inativar', 'Excluir']);
-      expect(actionMenuLabels(fixture, el, 'Carteira')).toEqual(['Editar', 'Inativar', 'Excluir']);
+      expect(actionMenuLabels(fixture, el, 'Carteira')).toEqual(['Editar', 'Nova caixinha', 'Inativar', 'Excluir']);
     });
 
     it('as ações do cartão funcionam como na tabela (inativar envia a versão)', async () => {

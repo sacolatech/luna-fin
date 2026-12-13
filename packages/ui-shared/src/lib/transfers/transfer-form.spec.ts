@@ -1,8 +1,8 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { Account, Transfer } from '@gefinc/core-models';
+import type { Account, SavingsBox, Transfer } from '@gefinc/core-models';
 import { todayIso } from '@gefinc/utils';
-import { API, configureHttpTesting, fillDate, type } from '../../testing/testbed';
+import { API, configureHttpTesting, fillDate, pickOption, type } from '../../testing/testbed';
 import { TransferForm } from './transfer-form';
 
 const itau = { id: 1, name: 'Alfa', type: 'CHECKING', holderType: 'PF', icon: 'bank', active: true, version: 0 } as Account;
@@ -328,5 +328,79 @@ describe('TransferForm', () => {
     const { el, cancelled } = setup();
     (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Cancelar') as HTMLButtonElement).click();
     expect(cancelled).toHaveBeenCalled();
+  });
+
+  describe('caixinhas', () => {
+    const viagem: SavingsBox = {
+      id: 7, accountId: 1, accountName: 'Alfa', name: 'Viagem', goalAmount: null, goalDate: null,
+      balance: '300.00', projectedBalance: '300.00', active: true, version: 0,
+    };
+
+    function boxSetup(inputs: { from?: number; to?: number; fromBox?: number; toBox?: number; mode?: 'deposit' | 'withdraw' } = {}) {
+      const { http } = configureHttpTesting();
+      const fixture = TestBed.createComponent(TransferForm);
+      fixture.componentRef.setInput('accounts', accounts);
+      fixture.componentRef.setInput('boxes', [viagem]);
+      if (inputs.from !== undefined) fixture.componentRef.setInput('initialFromId', inputs.from);
+      if (inputs.to !== undefined) fixture.componentRef.setInput('initialToId', inputs.to);
+      if (inputs.fromBox !== undefined) fixture.componentRef.setInput('initialFromBoxId', inputs.fromBox);
+      if (inputs.toBox !== undefined) fixture.componentRef.setInput('initialToBoxId', inputs.toBox);
+      if (inputs.mode) fixture.componentRef.setInput('mode', inputs.mode);
+      const saved = jest.fn();
+      fixture.componentInstance.saved.subscribe(saved);
+      fixture.detectChanges();
+      http.expectOne({ method: 'GET', url: `${API}/balances` }).flush(balances);
+      fixture.detectChanges();
+      return { http, fixture, el: fixture.nativeElement as HTMLElement, saved };
+    }
+
+    it('conta com caixinha pode ser origem e destino ao mesmo tempo', () => {
+      const { fixture, el } = boxSetup();
+      choose(fixture, el, 'fromAccountId', 1);
+      expect(optionIds(fixture, el, 'toAccountId')).toEqual([1, 2, 3]);
+      choose(fixture, el, 'fromAccountId', 2);
+      expect(optionIds(fixture, el, 'toAccountId')).toEqual([1, 3]);
+    });
+
+    it('Guardar já vem com a conta e a caixinha; a prévia mostra a caixinha e o envio leva toBoxId', () => {
+      const { fixture, el, http, saved } = boxSetup({ from: 1, to: 1, toBox: 7, mode: 'deposit' });
+      expect(el.querySelector('button[type=submit]')?.textContent?.trim()).toBe('Guardar');
+      type(el, 'gef-money-input input', '10000');
+      fixture.detectChanges();
+      const preview = el.querySelector('[data-testid=transfer-preview]')!.textContent!;
+      expect(preview).toContain('Caixinha Viagem (Alfa)');
+      expect(preview).toContain('R$ 300,00');
+      expect(preview).toContain('R$ 400,00');
+      submit(fixture, el);
+      const request = http.expectOne({ method: 'POST', url: `${API}/transfers` });
+      expect(request.request.body).toEqual(expect.objectContaining({ fromAccountId: 1, toAccountId: 1, toBoxId: 7, amount: '100.00' }));
+      expect(request.request.body.fromBoxId).toBeUndefined();
+      request.flush({ ...created, toAccountId: 1, toBoxId: 7 });
+      expect(saved).toHaveBeenCalled();
+    });
+
+    it('resgatar mais do que a caixinha tem avisa e não envia', () => {
+      const { fixture, el } = boxSetup({ from: 1, to: 1, fromBox: 7, mode: 'withdraw' });
+      expect(el.querySelector('button[type=submit]')?.textContent?.trim()).toBe('Resgatar');
+      type(el, 'gef-money-input input', '50000');
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid=box-insufficient]')?.textContent).toContain('não tem esse valor guardado');
+      submit(fixture, el);
+      expect(el.querySelector('[data-testid=transfer-error]')?.textContent).toContain('não tem esse valor guardado');
+    });
+
+    it('mesma conta e mesmo lugar nas duas pontas não é enviado', () => {
+      const { fixture, el } = boxSetup({ from: 1, to: 1 });
+      type(el, 'gef-money-input input', '1000');
+      fixture.detectChanges();
+      submit(fixture, el);
+      expect(el.querySelector('[data-testid=same-place]')).not.toBeNull();
+    });
+
+    it('escolher a caixinha no seletor "Vai para" troca o botão para Guardar', () => {
+      const { fixture, el } = boxSetup({ from: 2, to: 1 });
+      pickOption(fixture, 'Vai para', 'Caixinha Viagem · R$ 300,00');
+      expect(el.querySelector('button[type=submit]')?.textContent?.trim()).toBe('Guardar');
+    });
   });
 });

@@ -216,11 +216,12 @@ interface Usage {
   transferCount: number;
   linkedCards: { id: number; name: string }[];
   openingBalance: string;
+  boxCount: number;
 }
 
 async function usageOf(client: Db, userId: number, account: Account): Promise<Usage> {
   const id = account.id;
-  const counts = await one<{ groups: number; txs: number; payments: number; transfers: number }>(
+  const counts = await one<{ groups: number; txs: number; payments: number; transfers: number; boxes: number }>(
     client,
     `SELECT
        (SELECT count(*) FROM transaction_groups WHERE user_id = $1 AND account_id = $2) AS groups,
@@ -228,7 +229,8 @@ async function usageOf(client: Db, userId: number, account: Account): Promise<Us
           AND (account_id = $2 OR paid_from_account_id = $2)) AS txs,
        (SELECT count(*) FROM invoice_payments WHERE user_id = $1 AND account_id = $2) AS payments,
        (SELECT count(*) FROM account_transfers WHERE user_id = $1
-          AND (from_account_id = $2 OR to_account_id = $2)) AS transfers`,
+          AND (from_account_id = $2 OR to_account_id = $2)) AS transfers,
+       (SELECT count(*) FROM savings_boxes WHERE user_id = $1 AND account_id = $2) AS boxes`,
     [userId, id],
   );
   const cards = await rows<{ id: number; name: string }>(
@@ -244,12 +246,14 @@ async function usageOf(client: Db, userId: number, account: Account): Promise<Us
       counts!.payments === 0 &&
       counts!.transfers === 0 &&
       cards.length === 0 &&
+      counts!.boxes === 0 &&
       opening === 0n,
     transactionCount,
     invoicePaymentCount: counts!.payments,
     transferCount: counts!.transfers,
     linkedCards: cards,
     openingBalance: money(opening),
+    boxCount: counts!.boxes,
   };
 }
 
@@ -269,6 +273,7 @@ function blocked(usage: Usage): ApiError {
         ')',
     );
   }
+  if (usage.boxCount > 0) parts.push(plural(usage.boxCount, 'caixinha', 'caixinhas'));
   const opening = cents(usage.openingBalance);
   const hasOpeningBalance = opening !== 0n;
   const hasHistory = parts.length > 0;

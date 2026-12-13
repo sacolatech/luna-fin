@@ -26,7 +26,8 @@ export type UserProfile = Schemas['UserProfile'];
 export type Account = Schemas['Account'];
 export type AccountInput = Schemas['AccountInput'];
 export type AccountUpdate = Schemas['AccountUpdate'];
-export type AccountUsage = Schemas['AccountUsage'];
+/** `boxCount`: caixinhas da conta (aditivo; conta com caixinha não é excluída). */
+export type AccountUsage = Schemas['AccountUsage'] & { boxCount?: number };
 export type Category = Schemas['Category'];
 export type CategoryUsage = Schemas['CategoryUsage'];
 export type CategoryInput = Schemas['CategoryInput'];
@@ -39,9 +40,17 @@ export type Transaction = Schemas['Transaction'];
 export type TransactionPatch = Schemas['TransactionPatch'];
 export type TransactionPage = Schemas['TransactionPage'];
 
-export type Transfer = Schemas['Transfer'];
-export type TransferInput = Schemas['TransferInput'];
-export type TransferUpdate = Schemas['TransferUpdate'];
+/**
+ * Caixinhas nas pontas da transferência (aditivo): `toBoxId` guarda o dinheiro numa caixinha da conta de
+ * destino; `fromBoxId` tira de uma caixinha da conta de origem. Ausente ou `null`: saldo livre da conta.
+ */
+interface TransferBoxes {
+  fromBoxId?: number | null;
+  toBoxId?: number | null;
+}
+export type Transfer = Schemas['Transfer'] & TransferBoxes;
+export type TransferInput = Schemas['TransferInput'] & TransferBoxes;
+export type TransferUpdate = Schemas['TransferUpdate'] & TransferBoxes;
 export type TransferPage = Schemas['TransferPage'];
 
 export type Invoice = Schemas['Invoice'];
@@ -49,8 +58,42 @@ export type InvoicePayment = Schemas['InvoicePayment'];
 export type InvoicePaymentInput = Schemas['InvoicePaymentInput'];
 export type InvoiceProjection = Schemas['InvoiceProjection'];
 export type Dashboard = Schemas['Dashboard'];
-export type AccountBalance = Schemas['AccountBalance'];
-export type Balances = Schemas['Balances'];
+/**
+ * Saldo por conta. Com caixinhas, `balance` é o saldo livre; `savedBalance` o guardado nas caixinhas da
+ * conta e `totalBalance` a soma (campos aditivos: cópias antigas não os trazem, trate como zero/`balance`).
+ */
+export type AccountBalance = Schemas['AccountBalance'] & { savedBalance?: Money; totalBalance?: Money };
+/** `savedTotal`: quanto do Saldo Geral está guardado em caixinhas (aditivo). */
+export type Balances = Omit<Schemas['Balances'], 'accounts'> & { accounts: AccountBalance[]; savedTotal?: Money };
+
+/** Caixinha: dinheiro guardado dentro de uma conta bancária ou de dinheiro, com meta opcional. */
+export interface SavingsBox {
+  id: number;
+  accountId: number;
+  accountName: string;
+  name: string;
+  goalAmount: Money | null;
+  /** AAAA-MM-DD */
+  goalDate: string | null;
+  /** Saldo de hoje. */
+  balance: Money;
+  /** Saldo contando guardar/resgatar agendados. */
+  projectedBalance: Money;
+  active: boolean;
+  version: number;
+}
+export interface SavingsBoxInput {
+  accountId: number;
+  name: string;
+  goalAmount?: Money | null;
+  goalDate?: string | null;
+}
+export interface SavingsBoxUpdate {
+  name: string;
+  goalAmount?: Money | null;
+  goalDate?: string | null;
+  version: number;
+}
 export type CashflowMonth = Schemas['CashflowMonth'];
 export type DueSummary = Schemas['DueSummary'];
 
@@ -141,6 +184,9 @@ export const ERROR_CODES = {
   accountDeletionPending: 'ACCOUNT_DELETION_PENDING',
   accountInactive: 'ACCOUNT_INACTIVE',
   accountInUse: 'ACCOUNT_IN_USE',
+  boxInsufficient: 'BOX_INSUFFICIENT',
+  boxNameTaken: 'BOX_NAME_TAKEN',
+  boxNotEmpty: 'BOX_NOT_EMPTY',
   categoryInUse: 'CATEGORY_IN_USE',
   invoiceBalanceViolation: 'INVOICE_BALANCE_VIOLATION',
   invalidResetToken: 'INVALID_RESET_TOKEN',
