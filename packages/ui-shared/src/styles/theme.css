@@ -548,7 +548,7 @@ table td {
   }
   /* 16 px no celular: abaixo disso o iOS dá zoom ao focar o campo e a tela "pula". */
   .gef-input {
-    @apply min-h-11 w-full rounded-xl border border-gefinc-border px-3 py-2 text-base text-gefinc-text outline-none placeholder:text-gefinc-muted focus:border-gefinc-focus md:text-body-base;
+    @apply min-h-11 w-full rounded-xl border border-gefinc-border px-3 py-2 text-base text-gefinc-text outline-none placeholder:text-gefinc-muted focus:border-gefinc-focus md:pointer-fine:text-body-base;
     background-color: var(--glass-bg);
   }
   .gef-input[aria-invalid='true'] {

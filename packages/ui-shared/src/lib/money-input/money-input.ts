@@ -59,7 +59,7 @@ export class MoneyInput implements ControlValueAccessor {
     const color = { neutral: 'text-gefinc-text', income: 'text-gefinc-primary', expense: 'text-gefinc-danger' }[this.tone()];
     return this.hero()
       ? `px-2 text-center text-display-1 font-extrabold ${color}`
-      : `px-2 text-right text-body-base ${color}`;
+      : `px-2 text-right text-base md:pointer-fine:text-body-base ${color}`;
   });
 
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
