@@ -110,17 +110,6 @@ test.describe('alternância de tema (app)', () => {
     await expect.poll(() => theme(page)).toBe('dark');
   });
 
-  test('o alternador das telas públicas muda e guarda o tema', async ({ page }) => {
-    await page.goto('/login');
-    const toggle = page.getByTestId('theme-toggle');
-    await expect(toggle).toHaveAttribute('aria-label', 'Tema: sistema. Alternar para claro');
-    await toggle.click();
-    await expect.poll(() => theme(page)).toBe('light');
-    await expect(toggle).toHaveAttribute('aria-label', 'Tema: claro. Alternar para escuro');
-    await page.reload();
-    expect(await theme(page)).toBe('light');
-  });
-
   test('uma preferência gravada inválida é ignorada', async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, '"><script>'), THEME_KEY);
     await page.goto('/login');
@@ -497,7 +486,7 @@ test.describe('ilha de navegação e contraste (app)', () => {
     await expect(more.getByTestId('glass-forced-notice')).toBeVisible();
   });
 
-  test('/login cabe sem rolagem vertical em 360x640 e o botão de tema fica fora do cartão sem sobreposição', async ({ page }) => {
+  test('/login cabe sem rolagem vertical em 360x640 e não tem botão de tema', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
@@ -505,8 +494,6 @@ test.describe('ilha de navegação e contraste (app)', () => {
     const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(scrollHeight).toBeLessThanOrEqual(640);
 
-    const toggle = await requireBox(page.getByTestId('theme-toggle'));
-    const card = await requireBox(page.locator('gef-auth-card section'));
-    expect(toggle.y + toggle.height).toBeLessThanOrEqual(card.y);
+    await expect(page.getByTestId('theme-toggle')).toHaveCount(0);
   });
 });

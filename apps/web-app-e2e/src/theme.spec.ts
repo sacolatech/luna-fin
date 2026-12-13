@@ -15,31 +15,27 @@ async function violations(page: Page) {
 }
 
 test.describe('tema claro e escuro (web)', () => {
-  test('o alternador da barra do topo percorre Claro, Escuro e Sistema e a escolha persiste', async ({ page }) => {
+  test('a barra do topo não tem botão de tema; Minha conta troca Claro/Escuro e a escolha persiste', async ({ page }) => {
     await register(page, uniqueEmail());
-    const toggle = page.getByRole('banner').getByTestId('theme-toggle');
+    await expect(page.getByRole('banner').getByTestId('theme-toggle')).toHaveCount(0);
     expect(await theme(page)).toBe('dark');
-    await expect(toggle).toHaveAttribute('aria-label', 'Tema: sistema. Alternar para claro');
-
-    await toggle.click();
+    await page.goto('/settings');
+    const group = page.getByRole('radiogroup', { name: 'Aparência' });
+    await group.getByRole('radio', { name: 'Claro' }).check();
     await expect.poll(() => theme(page)).toBe('light');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(rgb(243, 246, 251));
-    await toggle.click();
-    await expect.poll(() => theme(page)).toBe('dark');
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-label', 'Tema: sistema. Alternar para claro');
-
-    await toggle.click();
     await page.reload();
     expect(await theme(page)).toBe('light');
     expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('light');
+    await page.getByRole('radiogroup', { name: 'Aparência' }).getByRole('radio', { name: 'Escuro' }).check();
+    await expect.poll(() => theme(page)).toBe('dark');
   });
 
-  test('Minha conta tem a seção Aparência com as três opções', async ({ page }) => {
+  test('Minha conta tem a seção Aparência com Claro e Escuro', async ({ page }) => {
     await register(page, uniqueEmail());
     await page.goto('/settings');
     const group = page.getByRole('radiogroup', { name: 'Aparência' });
-    await expect(group.getByRole('radio')).toHaveCount(3);
+    await expect(group.getByRole('radio')).toHaveCount(2);
     await group.getByRole('radio', { name: 'Claro' }).check();
     await expect.poll(() => theme(page)).toBe('light');
   });
@@ -171,7 +167,7 @@ test.describe('tema claro e escuro (web)', () => {
     expect(await form.locator('gef-money-input gef-amount-mode-switch').count()).toBe(0);
   });
 
-  test('/login cabe sem rolagem vertical em 360x640 e o botão de tema fica fora do cartão sem sobreposição', async ({ page }) => {
+  test('/login cabe sem rolagem vertical em 360x640 e não tem botão de tema', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
@@ -179,9 +175,6 @@ test.describe('tema claro e escuro (web)', () => {
     const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(scrollHeight).toBeLessThanOrEqual(640);
 
-    const toggle = await page.getByTestId('theme-toggle').boundingBox();
-    const card = await page.locator('gef-auth-card section').boundingBox();
-    if (!toggle || !card) throw new Error('Bounding box ausente');
-    expect(toggle.y + toggle.height).toBeLessThanOrEqual(card.y);
+    await expect(page.getByTestId('theme-toggle')).toHaveCount(0);
   });
 });

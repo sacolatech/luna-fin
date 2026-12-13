@@ -86,9 +86,9 @@ describe('PrivacyNoticePage', () => {
     expect(Array.from(el.querySelectorAll('a[href="/login"]')).filter((a) => /Voltar para o login/.test(a.textContent ?? ''))).toHaveLength(1);
   });
 
-  it('reserva espaço acima do cartão para o botão de tema em telas estreitas', async () => {
+  it('respeita a área segura do topo em telas estreitas', async () => {
     const { el } = await setup();
 
-    expect(el.querySelector('gef-auth-card > div')?.className).toContain('pt-[calc(env(safe-area-inset-top)+3.5rem)]');
+    expect(el.querySelector('gef-auth-card > div')?.className).toContain('pt-[calc(env(safe-area-inset-top)+1rem)]');
   });
 });

@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, output, signal, untracked }
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import type { Account, SavingsBox, Transfer, TransferInput } from '@gefinc/core-models';
-import { addMoney, formatBRL, isoToBR, subMoney, toCents, todayIso } from '@gefinc/utils';
+import { addMoney, formatBRL, fromCents, isoToBR, subMoney, toCents, todayIso } from '@gefinc/utils';
 import { AccountPicker } from '../accounts/account-picker';
 import { transferableAccounts } from '../accounts/account-rules';
 import { BalancesApi, TransfersApi, messageFor, toProblem } from '../api';
@@ -80,6 +80,11 @@ interface PreviewRow {
             }
           </div>
         }
+        @if (!(fromPlaces().length > 1 && mode() !== 'deposit') && placeBalance('from'); as balance) {
+          <p class="mt-1.5 text-caption text-gefinc-muted" data-testid="from-balance">
+            Disponível agora: <span class="font-semibold text-gefinc-text">{{ money(balance) }}</span>
+          </p>
+        }
       </div>
       @if (fixedBox('to'); as box) {
         <div class="flex items-center gap-3 rounded-xl bg-gefinc-primary/10 p-3" data-testid="fixed-to">
@@ -112,12 +117,32 @@ interface PreviewRow {
             }
           </div>
         }
+        @if (!(toPlaces().length > 1 && mode() !== 'withdraw') && placeBalance('to'); as balance) {
+          <p class="mt-1.5 text-caption text-gefinc-muted" data-testid="to-balance">
+            Tem agora: <span class="font-semibold text-gefinc-text">{{ money(balance) }}</span>
+          </p>
+        }
         @if (submitted() && samePlace()) {
           <p class="gef-field-error" data-testid="same-place">Escolha um lugar diferente da origem.</p>
         }
       </div>
       <div data-field="amount">
         <gef-money-input label="Valor" formControlName="amount" />
+        @if (quickAmounts().length > 0) {
+          <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Valores rápidos" data-testid="quick-amounts">
+            @for (q of quickAmounts(); track q.label) {
+              <button
+                type="button"
+                class="min-w-16"
+                [class]="values().amount === q.value ? 'gef-btn-sm gef-btn-sm-primary min-w-16' : 'gef-btn-sm min-w-16'"
+                [attr.aria-pressed]="values().amount === q.value"
+                (click)="setAmount(q.value)"
+              >
+                {{ q.label }}
+              </button>
+            }
+          </div>
+        }
         @if (submitted() && !amountValid()) {
           <p class="gef-field-error">Informe um valor maior que zero.</p>
         }
@@ -227,14 +252,52 @@ export class TransferForm {
   /** Saldo atual por conta (`null` enquanto não carregou ou se falhou: a prévia diz "indisponível", sem bloquear). */
   private readonly balances = signal<Map<number, string> | null>(null);
 
-  private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  protected readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
   protected readonly eligible = computed(() => transferableAccounts(this.accounts()));
   /** A própria origem só aparece no destino quando tem caixinha (aí o dinheiro pode mudar de lugar dentro dela). */
   protected readonly destinations = computed(() =>
     this.eligible().filter((a) => a.id !== this.values().fromAccountId || this.boxesOf(a.id).length > 0),
   );
-  protected readonly fromPlaces = computed(() => this.placesOf(this.values().fromAccountId, 'Saldo livre da conta'));
-  protected readonly toPlaces = computed(() => this.placesOf(this.values().toAccountId, 'Saldo livre da conta'));
+  protected readonly fromPlaces = computed(() => this.placesOf(this.values().fromAccountId));
+  protected readonly toPlaces = computed(() => this.placesOf(this.values().toAccountId));
+
+  /**
+   * Saldo atual do lugar escolhido numa ponta (saldo livre da conta ou caixinha), sem o efeito da transferência
+   * em edição. `null` enquanto não há conta escolhida ou o saldo não carregou.
+   */
+  protected placeBalance(side: 'from' | 'to'): string | null {
+    const v = this.values();
+    const accountId = side === 'from' ? v.fromAccountId : v.toAccountId;
+    const boxId = (side === 'from' ? v.fromBoxId : v.toBoxId) || null;
+    if (accountId == null) return null;
+    if (side === 'from' && this.fixedBox('from')) return null;
+    if (side === 'to' && this.fixedBox('to')) return null;
+    const box = boxId ? this.boxes().find((b) => b.id === boxId) : undefined;
+    const current = box ? box.balance : this.balances()?.get(accountId);
+    return current === undefined ? null : this.baseBalance(TransferForm.key(accountId, boxId), current);
+  }
+
+  /** Atalhos de valor a partir do que há na origem (como nos bancos): um quarto, metade e tudo. */
+  protected readonly quickAmounts = computed(() => {
+    const v = this.values();
+    if (v.fromAccountId == null) return [];
+    const box = v.fromBoxId ? this.boxes().find((b) => b.id === v.fromBoxId) : undefined;
+    const current = box ? box.balance : this.balances()?.get(v.fromAccountId);
+    if (current === undefined) return [];
+    const cents = toCents(this.baseBalance(TransferForm.key(v.fromAccountId, v.fromBoxId || null), current));
+    if (cents <= 0n) return [];
+    const options = [
+      { label: '25%', value: fromCents(cents / 4n) },
+      { label: 'Metade', value: fromCents(cents / 2n) },
+      { label: 'Tudo', value: fromCents(cents) },
+    ];
+    return options.filter((o) => toCents(o.value) > 0n);
+  });
+
+  protected setAmount(value: string): void {
+    this.form.controls.amount.setValue(value);
+    this.form.controls.amount.markAsDirty();
+  }
   /** Mesma conta e mesmo lugar nas duas pontas: nada mudaria de lugar. */
   protected readonly samePlace = computed(() => {
     const v = this.values();
@@ -349,11 +412,12 @@ export class TransferForm {
     return this.boxes().filter((b) => b.accountId === accountId && (b.active || kept.has(b.id)));
   }
 
-  private placesOf(accountId: number | null | undefined, freeLabel: string): SelectOption[] {
+  private placesOf(accountId: number | null | undefined): SelectOption[] {
     const boxes = this.boxesOf(accountId);
-    if (boxes.length === 0) return [];
+    if (boxes.length === 0 || accountId == null) return [];
+    const free = this.balances()?.get(accountId);
     return [
-      { value: FREE, label: freeLabel },
+      { value: FREE, label: free === undefined ? 'Saldo livre da conta' : `Saldo livre da conta · ${formatBRL(free)}` },
       ...boxes.map((b) => ({ value: b.id, label: `Caixinha ${b.name} · ${formatBRL(b.balance)}` })),
     ];
   }

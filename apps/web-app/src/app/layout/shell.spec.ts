@@ -93,13 +93,12 @@ describe('Shell (menu lateral)', () => {
     expect(load).toHaveBeenCalled();
   });
 
-  it('a barra do topo traz o alternador de tema (ícone) antes do atalho, e a barra e o menu são de vidro', async () => {
+  it('a barra do topo não tem botão de tema (fica em Minha conta) e o menu lateral existe', async () => {
     const { el } = await setup();
     const topbar = el.querySelector('header.gef-topbar') as HTMLElement;
-    const toggle = topbar.querySelector('gef-theme-toggle button[data-testid="theme-toggle"]') as HTMLButtonElement;
 
-    expect(toggle.getAttribute('aria-label')).toMatch(/^Tema: .+\. Alternar para /);
-    expect(toggle.compareDocumentPosition(topbar.querySelector('gef-account-chip') as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(topbar.querySelector('gef-theme-toggle')).toBeNull();
+    expect(topbar.querySelector('gef-account-chip')).not.toBeNull();
     expect(el.querySelector('aside.gef-sidenav')).not.toBeNull();
   });
 

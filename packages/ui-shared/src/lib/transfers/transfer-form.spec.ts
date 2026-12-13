@@ -389,6 +389,28 @@ describe('TransferForm', () => {
       expect(el.querySelector('[data-testid=transfer-error]')?.textContent).toContain('não tem esse valor guardado');
     });
 
+    it('Resgatar mostra 25%, Metade e Tudo do que a caixinha tem, e o saldo da conta de destino', () => {
+      const { fixture, el } = boxSetup({ from: 1, to: 1, fromBox: 7, mode: 'withdraw' });
+      const quick = [...el.querySelectorAll<HTMLButtonElement>('[data-testid=quick-amounts] button')];
+      expect(quick.map((b) => b.textContent?.trim())).toEqual(['25%', 'Metade', 'Tudo']);
+      expect(el.querySelector('[data-testid=to-balance]')?.textContent).toContain('Tem agora');
+      quick[1].click();
+      fixture.detectChanges();
+      expect((el.querySelector('gef-money-input input') as HTMLInputElement).value).toContain('150,00');
+      quick[2].click();
+      fixture.detectChanges();
+      expect((el.querySelector('gef-money-input input') as HTMLInputElement).value).toContain('300,00');
+      expect(quick[2].getAttribute('aria-pressed')).toBe('true');
+      expect(el.querySelector('[data-testid=box-insufficient]')).toBeNull();
+    });
+
+    it('o saldo livre aparece na escolha "Sai de" quando a conta tem caixinha', () => {
+      const { fixture, el } = boxSetup({ from: 1 });
+      fixture.detectChanges();
+      expect(el.querySelector('[data-field=fromBoxId]')?.textContent).toContain('Saldo livre da conta · R$');
+      expect(el.querySelector('[data-testid=from-balance]')).toBeNull();
+    });
+
     it('mesma conta e mesmo lugar nas duas pontas não é enviado', () => {
       const { fixture, el } = boxSetup({ from: 1, to: 1 });
       type(el, 'gef-money-input input', '1000');

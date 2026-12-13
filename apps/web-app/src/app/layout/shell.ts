@@ -11,7 +11,6 @@ import {
   NoticeService,
   SessionService,
   Sheet,
-  ThemeToggle,
   type NavItem,
 } from '@gefinc/ui-shared';
 import { ADMIN_NAV_ITEMS, ADMIN_NAV_LABEL, type AdminNavItem } from '../admin/admin-nav';
@@ -49,7 +48,7 @@ function writeCollapsed(collapsed: boolean): void {
  */
 @Component({
   selector: 'gef-shell',
-  imports: [AccountChip, Avatar, Icon, Logo, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet, Sheet, ThemeToggle],
+  imports: [AccountChip, Avatar, Icon, Logo, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet, Sheet],
   template: `
     <ng-template #links let-items>
       @for (item of items; track item.key) {
@@ -139,7 +138,6 @@ function writeCollapsed(collapsed: boolean): void {
           </button>
           <gef-logo class="shrink-0 lg:hidden" variant="full" [size]="28" />
           <div class="ml-auto flex min-w-0 items-center gap-2">
-            <gef-theme-toggle variant="icon" />
             <gef-account-chip class="min-w-0" [link]="profileLink" />
           </div>
         </header>

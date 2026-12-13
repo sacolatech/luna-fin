@@ -5,7 +5,7 @@ import { ThemeService } from './theme.service';
 
 @Component({
   imports: [ThemeToggle],
-  template: `<gef-theme-toggle /><gef-theme-toggle variant="icon" />`,
+  template: `<gef-theme-toggle />`,
 })
 class Host {}
 
@@ -22,25 +22,32 @@ describe('ThemeToggle', () => {
     return { fixture, el, service: TestBed.inject(ThemeService) };
   }
 
-  it('variante segmentada: grupo de rádios Claro, Escuro e Sistema com ícone e texto', () => {
+  it('só Claro e Escuro, cada um com o gatinho do tema e texto', () => {
     const { el } = render();
     const group = el.querySelector('[role="radiogroup"]') as HTMLElement;
     const labels = [...group.querySelectorAll('label')];
 
     expect(group.getAttribute('aria-label')).toBe('Aparência');
-    expect(labels.map((l) => l.textContent?.trim())).toEqual(['Claro', 'Escuro', 'Sistema']);
-    expect(labels.every((l) => l.querySelector('svg') !== null && l.classList.contains('gef-segment'))).toBe(true);
+    expect(labels.map((l) => l.querySelector('span')?.textContent?.trim())).toEqual(['Claro', 'Escuro']);
+    expect(labels.every((l) => l.querySelector('gef-theme-cat svg') !== null && l.classList.contains('gef-segment'))).toBe(true);
+    expect(el.querySelector('[data-theme-option="system"]')).toBeNull();
   });
 
-  it('marca a opção atual e escolher uma aplica o tema', () => {
+  it('marca o tema em uso e escolher um aplica o tema', () => {
     const { fixture, el, service } = render();
     const radios = () => [...el.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input')];
-    expect(radios().map((r) => r.checked)).toEqual([false, false, true]);
+    const expected = service.resolved() === 'dark' ? [false, true] : [true, false];
+    expect(radios().map((r) => r.checked)).toEqual(expected);
 
     radios()[0].click();
     fixture.detectChanges();
     expect(service.preference()).toBe('light');
-    expect(radios().map((r) => r.checked)).toEqual([true, false, false]);
+    expect(radios().map((r) => r.checked)).toEqual([true, false]);
+
+    radios()[1].click();
+    fixture.detectChanges();
+    expect(service.preference()).toBe('dark');
+    expect(radios().map((r) => r.checked)).toEqual([false, true]);
   });
 
   it('cada alternador tem o seu próprio grupo de rádios (não se anulam)', () => {
@@ -51,17 +58,5 @@ describe('ThemeToggle', () => {
     fixture.detectChanges();
     const names = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input')].map((i) => i.name);
     expect(new Set(names).size).toBe(2);
-  });
-
-  it('variante ícone: botão que cicla, com rótulo dinâmico e região de aviso', () => {
-    const { fixture, el, service } = render();
-    const button = el.querySelector('button[data-testid="theme-toggle"]') as HTMLButtonElement;
-    expect(button.getAttribute('aria-label')).toBe('Tema: sistema. Alternar para claro');
-
-    button.click();
-    fixture.detectChanges();
-    expect(service.preference()).toBe('light');
-    expect(button.getAttribute('aria-label')).toBe('Tema: claro. Alternar para escuro');
-    expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain('claro');
   });
 });

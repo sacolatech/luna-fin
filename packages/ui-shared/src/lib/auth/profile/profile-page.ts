@@ -33,7 +33,7 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
 
       <section class="space-y-3 gef-card p-4" aria-labelledby="appearance-title">
         <h2 id="appearance-title" class="text-title-md font-bold">Aparência</h2>
-        <p class="text-body-base text-gefinc-muted">Escolha o tema claro, o escuro ou siga o do seu aparelho.</p>
+        <p class="text-body-base text-gefinc-muted">Escolha o tema claro ou o escuro.</p>
         <gef-theme-toggle />
         <div class="border-t border-gefinc-border pt-3">
           <gef-glass-toggle />
