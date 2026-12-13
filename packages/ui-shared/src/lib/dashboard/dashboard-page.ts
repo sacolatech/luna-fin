@@ -14,7 +14,7 @@ import { MonthPicker } from '../month-picker/month-picker';
 import { EmptyView, ErrorView, LoadingView } from '../state-views/state-views';
 import { currentMonth, formatBRL, fromCents, toCents } from '@gefinc/utils';
 
-const CARD_COLORS = ['#00b4d8', '#7c3aed', '#00e599', '#f59e0b', '#f43f5e'];
+const CARD_COLORS = ['#a855f7', '#7e22ce', '#e9d5ff', '#f59e0b', '#f43f5e'];
 
 /** Painel: saldo das contas (global, até hoje) e, por data de vencimento do mês, indicadores, gastos por categoria e distribuição por cartão (FR-029, FR-030). */
 @Component({

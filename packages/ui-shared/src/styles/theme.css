@@ -3,30 +3,30 @@
  * como `bg-gefinc-surface`, `text-gefinc-muted` e `border-gefinc-border`. O produto é dark-first.
  */
 @theme {
-  --color-gefinc-bg: #090d16;
-  --color-gefinc-surface: #131b2e;
-  --color-gefinc-border: #1e293b;
-  --color-gefinc-muted: #94a3b8;
-  --color-gefinc-text: #f8fafc;
-  --color-gefinc-primary: #00e599;
-  --color-gefinc-secondary: #00b4d8;
-  --color-gefinc-accent: #7c3aed;
+  --color-gefinc-bg: #0d0816;
+  --color-gefinc-surface: #1a1028;
+  --color-gefinc-border: #2d1f42;
+  --color-gefinc-muted: #b9a8d0;
+  --color-gefinc-text: #f6efff;
+  --color-gefinc-primary: #d8b4fe;
+  --color-gefinc-secondary: #e9d5ff;
+  --color-gefinc-accent: #a855f7;
   --color-gefinc-danger: #f43f5e;
   --color-gefinc-warning: #f59e0b;
   /* Foco de campo de digitação: neutro (contraste 6:1 sobre a superfície), nunca verde nem ciano. */
   --color-gefinc-focus: #94a3b8;
   /* Texto e ícones sobre os fundos de marca (botão primário, perigo, avatar): igual nos dois temas. */
-  --color-gefinc-on-accent: #090d16;
+  --color-gefinc-on-accent: #ffffff;
   /* Preenchimento dos botões de marca: fixo nos dois temas (o texto de marca do tema claro é mais escuro). */
-  --color-gefinc-primary-fill: #00e599;
-  --color-gefinc-danger-fill: #f43f5e;
+  --color-gefinc-primary-fill: #9333ea;
+  --color-gefinc-danger-fill: #d61f4a;
   /* Variantes semânticas no lugar de hex soltos nos componentes. */
   --color-gefinc-danger-soft: #fda4af;
   /* Véu dos painéis: forte o bastante para a página atrás não competir com o painel. */
   --color-gefinc-scrim: rgb(0 0 0 / 0.72);
   /* Borda de campo e de botão secundário dentro dos painéis (contraste mínimo de 3:1, WCAG 1.4.11). */
-  --color-gefinc-field-border: #64748b;
-  --color-gefinc-chart-border: #131b2e;
+  --color-gefinc-field-border: #7a6891;
+  --color-gefinc-chart-border: #1a1028;
 
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, system-ui, sans-serif;
@@ -56,17 +56,24 @@ body {
 
 :root {
   /* Gradiente de marca Aurora FinTech (manual, seção 3). */
-  --gradient-aurora: linear-gradient(135deg, #00e599 0%, #00b4d8 100%);
+  --gradient-aurora: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+  /* Cartão de destaque (saldo geral): roxo da marca com um brilho suave no canto; texto branco (AA em todo o gradiente). */
+  --gradient-hero: radial-gradient(18rem 12rem at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
+    linear-gradient(135deg, #581c87 0%, #6b21a8 50%, #9333ea 100%);
+  --hero-text: #ffffff;
+  --hero-muted: #f3e8ff;
+  --hero-negative: #ffd1dc;
+  --hero-shadow: 0 18px 40px -20px rgb(88 28 135 / 0.7);
 
   /* Liquid Glass (tema escuro): vidro azul-ardósia com desfoque real do fundo (backdrop-filter). O desfoque só é usado
      em poucas superfícies (ilha, botão flutuante, painéis, barras e avisos); cabeçalho, cartões e listas usam só a cor. */
-  --glass-bg: rgb(19 27 46 / 0.62);
-  --glass-bg-strong: rgb(19 27 46 / 0.74);
+  --glass-bg: rgb(26 16 40 / 0.66);
+  --glass-bg-strong: rgb(26 16 40 / 0.74);
   /* Painel (folha/modal): quase opaco, sem desfoque (o painel nunca leva filtro); o desfoque fica só no véu. */
-  --glass-sheet-bg: rgb(14 20 35 / 0.97);
-  --glass-sheet-border: rgb(148 163 184 / 0.32);
-  --glass-border: rgb(148 163 184 / 0.2);
-  --glass-highlight: rgb(255 255 255 / 0.09);
+  --glass-sheet-bg: rgb(20 12 32 / 0.97);
+  --glass-sheet-border: rgb(216 180 254 / 0.28);
+  --glass-border: rgb(216 180 254 / 0.14);
+  --glass-highlight: rgb(255 255 255 / 0.06);
   --glass-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.65);
   /* Raio moderado e saturação leve: o efeito vem do desfoque do fundo, não de luzes e reflexos. */
   --glass-blur: 12px;
@@ -82,24 +89,24 @@ body {
   /* Ilha do app móvel: vidro translúcido para o desfoque aparecer; o alfa só desce até onde o rótulo mantém AA
      (testado com o fundo médio entre o fundo e o texto do tema atrás). O "-solid" é o fundo sem desfoque e é
      totalmente opaco (alfa 1): nada do conteúdo aparece "fantasma" por trás. */
-  --glass-nav-bg: rgb(19 27 46 / 0.8);
-  --glass-nav-bg-solid: rgb(19 27 46);
+  --glass-nav-bg: rgb(26 16 40 / 0.82);
+  --glass-nav-bg-solid: rgb(26 16 40);
   /* Indicador de vidro da aba ativa (marca em alfa baixo + brilho suave no topo). */
-  --glass-indicator-tint: rgb(0 229 153 / 0.14);
-  --glass-indicator-sheen: rgb(255 255 255 / 0.08);
+  --glass-indicator-tint: rgb(168 85 247 / 0.14);
+  --glass-indicator-sheen: rgb(255 255 255 / 0.04);
   /* Botão flutuante de novo lançamento: gradiente de marca translúcido sobre o desfoque. O alfa não pode descer muito:
      a ponta ciano com o texto escuro é o limite do AA sobre o fundo mais escuro. O "-solid" é o gradiente sem desfoque,
      totalmente opaco. Brilho, realce e borda são discretos de propósito: o efeito é o desfoque, não luzes e reflexos. */
-  --glass-fab-start: rgb(0 229 153 / 0.86);
-  --glass-fab-end: rgb(0 180 216 / 0.86);
-  --glass-fab-start-solid: rgb(0 229 153);
-  --glass-fab-end-solid: rgb(0 180 216);
+  --glass-fab-start: rgb(107 33 168 / 0.9);
+  --glass-fab-end: rgb(147 51 234 / 0.9);
+  --glass-fab-start-solid: rgb(107 33 168);
+  --glass-fab-end-solid: rgb(147 51 234);
   --glass-fab-sheen: rgb(255 255 255 / 0.09);
   --glass-fab-rim: rgb(255 255 255 / 0.25);
   --glass-fab-border: rgb(255 255 255 / 0.18);
-  --aurora-a: rgb(0 229 153 / 0.1);
-  --aurora-b: rgb(0 180 216 / 0.1);
-  --aurora-c: rgb(124 58 237 / 0.06);
+  --aurora-a: rgb(168 85 247 / 0.16);
+  --aurora-b: rgb(107 33 168 / 0.2);
+  --aurora-c: rgb(192 132 252 / 0.07);
   color-scheme: dark;
 }
 
@@ -110,38 +117,41 @@ html[data-theme='dark'] {
 }
 html[data-theme='light'] {
   color-scheme: light;
-  --color-gefinc-bg: #f3f6fb;
+  --color-gefinc-bg: #faf5ff;
   --color-gefinc-surface: #ffffff;
-  --color-gefinc-border: #d5dce8;
-  --color-gefinc-muted: #475569;
-  --color-gefinc-text: #0b1220;
-  --color-gefinc-primary: #04694b;
-  --color-gefinc-secondary: #0e7490;
-  --color-gefinc-accent: #6d28d9;
+  --color-gefinc-border: #ede0fb;
+  --color-gefinc-muted: #5f5470;
+  --color-gefinc-text: #1e0f2e;
+  --color-gefinc-primary: #7e22ce;
+  --color-gefinc-secondary: #581c87;
+  --color-gefinc-accent: #9333ea;
   --color-gefinc-danger: #be123c;
   --color-gefinc-warning: #92400e;
   --color-gefinc-focus: #475569;
   --color-gefinc-danger-soft: #9f1239;
-  --color-gefinc-scrim: rgb(15 23 42 / 0.55);
+  --color-gefinc-scrim: rgb(30 15 46 / 0.5);
   --color-gefinc-chart-border: #ffffff;
 
-  --glass-bg: rgb(255 255 255 / 0.7);
+  --glass-bg: rgb(255 255 255 / 0.8);
   --glass-bg-strong: rgb(255 255 255 / 0.8);
   --glass-sheet-bg: rgb(255 255 255 / 0.98);
-  --glass-sheet-border: rgb(71 85 105 / 0.35);
-  --glass-border: rgb(71 85 105 / 0.2);
+  --glass-sheet-border: rgb(126 34 206 / 0.22);
+  --glass-border: rgb(126 34 206 / 0.12);
   --glass-highlight: rgb(255 255 255 / 0.3);
-  --glass-shadow: 0 10px 28px -14px rgb(15 23 42 / 0.25);
-  --glass-nav-bg: rgb(255 255 255 / 0.82);
+  --glass-shadow: 0 14px 32px -18px rgb(88 28 135 / 0.32);
+  --glass-nav-bg: rgb(255 255 255 / 0.85);
   --glass-nav-bg-solid: rgb(255 255 255);
-  --glass-fab-start: rgb(0 229 153 / 0.84);
-  --glass-fab-end: rgb(0 180 216 / 0.84);
-  --glass-indicator-tint: rgb(4 105 75 / 0.14);
+  --glass-fab-start: rgb(107 33 168 / 0.9);
+  --glass-fab-end: rgb(126 34 206 / 0.9);
+  --glass-indicator-tint: rgb(126 34 206 / 0.14);
   --glass-indicator-sheen: rgb(255 255 255 / 0.2);
   --glass-fab-border: rgb(255 255 255 / 0.35);
-  --aurora-a: rgb(0 229 153 / 0.07);
-  --aurora-b: rgb(0 180 216 / 0.07);
-  --aurora-c: rgb(124 58 237 / 0.04);
+  --aurora-a: rgb(192 132 252 / 0.2);
+  --aurora-b: rgb(147 51 234 / 0.1);
+  --aurora-c: rgb(233 213 255 / 0.9);
+  --color-gefinc-primary-fill: #7e22ce;
+  --color-gefinc-danger-fill: #be123c;
+  --color-gefinc-field-border: #8b7aa0;
 }
 
 /* Fundo "aurora" estático e sutil, atrás de tudo (sem `background-attachment: fixed`, caro em celulares).
@@ -174,10 +184,10 @@ body::before {
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
     --glass-indicator-sheen: transparent;
-    --glass-fab-start: rgb(0 229 153);
-    --glass-fab-end: rgb(0 180 216);
-    --glass-fab-start-solid: rgb(0 229 153);
-    --glass-fab-end-solid: rgb(0 180 216);
+    --glass-fab-start: rgb(107 33 168);
+    --glass-fab-end: rgb(147 51 234);
+    --glass-fab-start-solid: rgb(107 33 168);
+    --glass-fab-end-solid: rgb(147 51 234);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;
@@ -200,10 +210,10 @@ body::before {
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
     --glass-indicator-sheen: transparent;
-    --glass-fab-start: rgb(0 229 153);
-    --glass-fab-end: rgb(0 180 216);
-    --glass-fab-start-solid: rgb(0 229 153);
-    --glass-fab-end-solid: rgb(0 180 216);
+    --glass-fab-start: rgb(107 33 168);
+    --glass-fab-end: rgb(147 51 234);
+    --glass-fab-start-solid: rgb(107 33 168);
+    --glass-fab-end-solid: rgb(147 51 234);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;
@@ -221,10 +231,10 @@ body::before {
     --glass-sheet-bg: var(--color-gefinc-surface);
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
-    --glass-fab-start: rgb(0 229 153);
-    --glass-fab-end: rgb(0 180 216);
-    --glass-fab-start-solid: rgb(0 229 153);
-    --glass-fab-end-solid: rgb(0 180 216);
+    --glass-fab-start: rgb(107 33 168);
+    --glass-fab-end: rgb(147 51 234);
+    --glass-fab-start-solid: rgb(107 33 168);
+    --glass-fab-end-solid: rgb(147 51 234);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;
@@ -339,6 +349,26 @@ textarea:focus-visible,
   }
 }
 
+/* Cartão de destaque (saldo geral), inspirado nos apps de banco: fundo roxo, texto claro. Fora de camada para vencer
+   os utilitários de cor do texto do cartão. */
+.gef-hero {
+  background: var(--gradient-hero);
+  border-color: transparent;
+  color: var(--hero-text);
+  box-shadow: var(--hero-shadow);
+}
+.gef-hero .text-gefinc-muted {
+  color: var(--hero-muted);
+}
+.gef-hero .text-gefinc-primary,
+.gef-hero [data-tone='positive'],
+.gef-hero [data-tone='zero'] {
+  color: var(--hero-text);
+}
+.gef-hero [data-tone='negative'] {
+  color: var(--hero-negative);
+}
+
 /* Algarismos tabulares: valores e tabelas não oscilam de largura (manual, seção 4.2). */
 .financial-value,
 .currency-display,
@@ -367,7 +397,7 @@ table td {
     backdrop-filter: var(--glass-filter-light);
   }
   .gef-card {
-    @apply rounded-xl;
+    @apply rounded-2xl;
     background-color: var(--glass-bg);
   }
   /* Formulário que é um cartão na página (lançamento inline no desktop) e, dentro de um painel, perde o cartão (respiro, borda,
@@ -399,8 +429,9 @@ table td {
     background-color: var(--glass-nav-bg);
   }
   .gef-wordmark {
-    @apply font-extrabold leading-none text-gefinc-text;
-    letter-spacing: 0.08em;
+    @apply font-semibold leading-none text-gefinc-text;
+    font-family: 'Fredoka Variable', 'Fredoka', var(--font-sans);
+    letter-spacing: 0.01em;
   }
   .gef-account-tile {
     @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gefinc-border;
@@ -470,7 +501,7 @@ table td {
   }
   /* Escolha entre poucas opções (PF/PJ, receita/despesa): rádios nativos com aparência de botões. */
   .gef-segment {
-    @apply relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gefinc-border px-3 py-2 text-body-base font-semibold text-gefinc-muted max-[359px]:gap-1 max-[359px]:px-1.5;
+    @apply relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-gefinc-border px-3 py-2 text-body-base font-semibold text-gefinc-muted max-[359px]:gap-1 max-[359px]:px-1.5;
     background-color: var(--glass-bg);
   }
   .gef-segment > input[type='radio'] {
@@ -485,11 +516,11 @@ table td {
   }
   /* Seletor de duas ou três opções em trilho de vidro (ex.: "Valor da parcela" / "Valor total"). */
   .gef-seg-track {
-    @apply flex gap-1 rounded-xl border border-gefinc-border p-1;
+    @apply flex gap-1 rounded-full border border-gefinc-border p-1;
     background-color: var(--glass-bg);
   }
   .gef-seg-btn {
-    @apply inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-body-base font-semibold text-gefinc-muted transition-colors hover:text-gefinc-text active:bg-gefinc-primary/10;
+    @apply inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-body-base font-semibold text-gefinc-muted transition-colors hover:text-gefinc-text active:bg-gefinc-primary/10;
   }
   .gef-seg-btn[aria-pressed='true'] {
     @apply bg-gefinc-primary/15 text-gefinc-primary;
@@ -517,7 +548,7 @@ table td {
   }
   /* 16 px no celular: abaixo disso o iOS dá zoom ao focar o campo e a tela "pula". */
   .gef-input {
-    @apply min-h-11 w-full rounded-lg border border-gefinc-border px-3 py-2 text-base text-gefinc-text outline-none placeholder:text-gefinc-muted focus:border-gefinc-focus md:text-body-base;
+    @apply min-h-11 w-full rounded-xl border border-gefinc-border px-3 py-2 text-base text-gefinc-text outline-none placeholder:text-gefinc-muted focus:border-gefinc-focus md:text-body-base;
     background-color: var(--glass-bg);
   }
   .gef-input[aria-invalid='true'] {
@@ -525,7 +556,7 @@ table td {
   }
   /* Invólucro do campo de valor (R$ + número): o contorno neutro aparece quando o campo interno tem foco. */
   .gef-money-field {
-    @apply flex min-h-11 items-stretch rounded-lg border border-gefinc-border px-3;
+    @apply flex min-h-11 items-stretch rounded-xl border border-gefinc-border px-3;
     background-color: var(--glass-bg);
   }
   .gef-money-field:focus-within {
@@ -551,13 +582,13 @@ table td {
   /* Estado pressionado: retorno imediato ao toque (o hover não existe em tela sensível ao toque). No perigo o hover só
      escurece 5%: a 10% o texto escuro sobre o rosa cairia abaixo de 4,5:1 no tema escuro. */
   .gef-btn-primary {
-    @apply min-h-11 w-full rounded-lg bg-gefinc-primary-fill px-4 py-2.5 text-body-base font-semibold text-gefinc-on-accent transition-[transform,opacity] hover:opacity-90 active:scale-[0.98] active:opacity-80 disabled:opacity-50 disabled:active:scale-100;
+    @apply min-h-11 w-full rounded-full bg-gefinc-primary-fill px-4 py-2.5 text-body-base font-semibold text-gefinc-on-accent transition-[transform,opacity] hover:opacity-90 active:scale-[0.98] active:opacity-80 disabled:opacity-50 disabled:active:scale-100;
   }
   .gef-btn-danger {
-    @apply min-h-11 w-full rounded-lg bg-gefinc-danger-fill px-4 py-2.5 text-body-base font-semibold text-gefinc-on-accent transition-[transform,opacity] hover:opacity-95 active:scale-[0.98] active:opacity-80 disabled:opacity-50 disabled:active:scale-100;
+    @apply min-h-11 w-full rounded-full bg-gefinc-danger-fill px-4 py-2.5 text-body-base font-semibold text-gefinc-on-accent transition-[transform,opacity] hover:opacity-95 active:scale-[0.98] active:opacity-80 disabled:opacity-50 disabled:active:scale-100;
   }
   .gef-btn-secondary {
-    @apply min-h-11 rounded-lg border border-gefinc-border px-4 py-2.5 text-body-base font-semibold text-gefinc-text transition-[transform,background-color] hover:border-gefinc-primary active:scale-[0.98] active:bg-gefinc-bg disabled:opacity-50 disabled:active:scale-100;
+    @apply min-h-11 rounded-full border border-gefinc-border px-4 py-2.5 text-body-base font-semibold text-gefinc-text transition-[transform,background-color] hover:border-gefinc-primary active:scale-[0.98] active:bg-gefinc-bg disabled:opacity-50 disabled:active:scale-100;
     background-color: var(--glass-bg);
   }
   /* Botão só com ícone (fechar, mês anterior/próximo): alvo de toque de 44 px. */
@@ -570,7 +601,7 @@ table td {
   }
   /* Botões compactos das ações de linha (Pagar, Editar, Excluir…) e botões em forma de link. */
   .gef-btn-sm {
-    @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-gefinc-border px-3 text-body-base font-semibold text-gefinc-text transition-[transform,background-color] hover:border-gefinc-secondary hover:text-gefinc-secondary active:scale-[0.97] active:bg-gefinc-surface disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-gefinc-border px-4 text-body-base font-semibold text-gefinc-text transition-[transform,background-color] hover:border-gefinc-secondary hover:text-gefinc-secondary active:scale-[0.97] active:bg-gefinc-surface disabled:opacity-50 disabled:active:scale-100;
     background-color: var(--glass-bg);
   }
   /* Dentro do painel o fundo é quase opaco: campos e botões secundários levam a borda de campo (3:1) no lugar da

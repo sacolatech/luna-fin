@@ -27,6 +27,7 @@
         ],
         "styles": [
           "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+          "node_modules/@fontsource-variable/fredoka/index.css",
           "apps/mobile-app/src/styles.css"
         ]
       },

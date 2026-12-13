@@ -26,7 +26,7 @@ function toneOf(value: string): Tone {
   template: `
     <section class="space-y-3" aria-label="Saldo das contas" data-testid="balance-panel">
       <div
-        class="gef-kpi gef-card p-4"
+        class="gef-kpi gef-card gef-hero p-5"
         [class.border-gefinc-danger]="totalTone() === 'negative'"
         data-indicator="balance-total"
       >

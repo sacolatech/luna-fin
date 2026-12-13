@@ -737,7 +737,7 @@ describe('theme.css - painel (.gef-sheet) opaco e véu forte, sem texto da pági
     const theme = block('@theme');
     expect(theme).toContain('--text-title-sm: 1rem');
     expect(theme).toContain('--text-title-sm--line-height: 1.5rem');
-    expect(theme).toContain('--color-gefinc-field-border: #64748b');
+    expect(theme).toContain('--color-gefinc-field-border: #7a6891');
   });
 });
 

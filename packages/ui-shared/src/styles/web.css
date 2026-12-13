@@ -113,18 +113,49 @@
   /* Só esta região rola (menu e grupo de administração); cabeçalho e rodapé ficam sempre à vista. */
   .gef-sidenav-scroll {
     @apply flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden;
+    scrollbar-width: none;
+  }
+  .gef-sidenav-scroll::-webkit-scrollbar {
+    display: none;
   }
   .gef-sidenav-nav {
     @apply flex flex-col gap-1 p-3;
   }
   .gef-sidenav-footer {
-    @apply flex shrink-0 flex-col gap-1 border-t border-gefinc-border p-3;
+    @apply flex shrink-0 flex-col gap-1 border-t border-gefinc-border/70 p-3;
   }
+  /* Item do menu: ícone num quadradinho arredondado e nome; o ativo ganha fundo de marca e o quadradinho preenchido
+     (não depende só da cor: negrito e o quadradinho cheio também marcam). */
   .gef-nav-link {
-    @apply relative flex min-h-11 w-full items-center gap-3 rounded-lg border-l-4 border-transparent px-3 text-left text-body-base font-medium text-gefinc-muted hover:bg-gefinc-bg hover:text-gefinc-text;
+    @apply relative flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 py-1 text-left text-body-base font-medium text-gefinc-muted transition-colors hover:bg-gefinc-primary/5 hover:text-gefinc-text;
+  }
+  .gef-nav-icon {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gefinc-primary/10 text-gefinc-primary transition-colors;
   }
   .gef-nav-active {
-    @apply border-gefinc-primary bg-gefinc-primary/10 font-bold text-gefinc-primary hover:bg-gefinc-primary/10 hover:text-gefinc-primary;
+    @apply bg-gefinc-primary/10 font-bold text-gefinc-primary hover:bg-gefinc-primary/10 hover:text-gefinc-primary;
+  }
+  .gef-nav-active .gef-nav-icon {
+    @apply text-gefinc-on-accent;
+    background: var(--gradient-aurora);
+    box-shadow: var(--hero-shadow);
+  }
+  .gef-nav-logout {
+    @apply text-gefinc-danger hover:bg-gefinc-danger/10 hover:text-gefinc-danger;
+  }
+  .gef-nav-logout .gef-nav-icon {
+    @apply bg-gefinc-danger/10 text-gefinc-danger;
+  }
+  /* Cartão de perfil no topo da gaveta (celular): leva a Minha conta. */
+  .gef-nav-profile {
+    @apply mx-3 mb-1 mt-2 flex min-h-16 shrink-0 items-center gap-3 rounded-2xl px-3 py-3 text-left;
+    background: var(--gradient-hero);
+    color: var(--hero-text);
+    box-shadow: var(--hero-shadow);
+  }
+  .gef-nav-profile .gef-avatar {
+    background: rgb(255 255 255 / 0.2);
+    color: var(--hero-text);
   }
   /* Título do grupo de administração (ícone + nome); recolhido, fica só o ícone, centralizado. */
   .gef-nav-group-title {

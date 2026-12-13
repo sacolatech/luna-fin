@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   AccountChip,
+  Avatar,
   CurrentUser,
   Icon,
   Logo,
@@ -48,7 +49,7 @@ function writeCollapsed(collapsed: boolean): void {
  */
 @Component({
   selector: 'gef-shell',
-  imports: [AccountChip, Icon, Logo, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet, Sheet, ThemeToggle],
+  imports: [AccountChip, Avatar, Icon, Logo, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet, Sheet, ThemeToggle],
   template: `
     <ng-template #links let-items>
       @for (item of items; track item.key) {
@@ -66,7 +67,7 @@ function writeCollapsed(collapsed: boolean): void {
           (mouseleave)="leaveTip($event)"
           (blur)="blurTip($event)"
         >
-          <gef-icon [name]="item.icon" [size]="20" />
+          <span class="gef-nav-icon" aria-hidden="true"><gef-icon [name]="item.icon" [size]="18" /></span>
           <span class="gef-nav-label">{{ item.label }}</span>
         </a>
       }
@@ -116,7 +117,7 @@ function writeCollapsed(collapsed: boolean): void {
           <ng-container *ngTemplateOutlet="links; context: { $implicit: footerItems }" />
           <button
             type="button"
-            class="gef-nav-link"
+            class="gef-nav-link gef-nav-logout"
             aria-label="Sair"
             data-label="Sair"
             (click)="logout()"
@@ -125,7 +126,7 @@ function writeCollapsed(collapsed: boolean): void {
             (mouseleave)="leaveTip($event)"
             (blur)="blurTip($event)"
           >
-            <gef-icon name="logout" [size]="20" />
+            <span class="gef-nav-icon" aria-hidden="true"><gef-icon name="logout" [size]="18" /></span>
             <span class="gef-nav-label">Sair</span>
           </button>
         </div>
@@ -161,9 +162,19 @@ function writeCollapsed(collapsed: boolean): void {
 
     <gef-sheet heading="Menu" side="left" [open]="drawerOpen()" (closed)="drawerOpen.set(false)">
       <div class="flex min-h-0 flex-1 flex-col">
-        <div class="shrink-0 px-4 pb-2 pt-3">
-          <gef-logo variant="full" [size]="28" />
-        </div>
+        <a routerLink="/" class="mx-4 mb-1 inline-flex min-h-11 shrink-0 items-center self-start" aria-label="Luna Fin, ir para o painel" (click)="drawerOpen.set(false)" data-testid="drawer-logo">
+          <gef-logo variant="full" [size]="34" />
+        </a>
+        <a class="gef-nav-profile" [routerLink]="profileLink" (click)="drawerOpen.set(false)" data-testid="drawer-profile">
+          <gef-avatar [initial]="currentUser.initial()" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-title-sm font-bold">{{ currentUser.displayName() ?? 'Minha conta' }}</span>
+            @if (currentUser.profile()?.email; as email) {
+              <span class="block truncate text-caption opacity-90">{{ email }}</span>
+            }
+          </span>
+          <gef-icon name="chevron-right" [size]="18" />
+        </a>
         <div class="gef-sidenav-scroll">
           <nav class="gef-sidenav-nav" aria-label="Menu">
             <ng-container *ngTemplateOutlet="links; context: { $implicit: mainItems }" />
@@ -174,12 +185,12 @@ function writeCollapsed(collapsed: boolean): void {
           <ng-container *ngTemplateOutlet="links; context: { $implicit: footerItems }" />
           @if (desktopViewPreferred()) {
             <button type="button" class="gef-nav-link" data-testid="mobile-version-link" (click)="switchToMobile()">
-              <gef-icon name="monitor" [size]="20" />
+              <span class="gef-nav-icon" aria-hidden="true"><gef-icon name="monitor" [size]="18" /></span>
               <span class="gef-nav-label">Versão mobile</span>
             </button>
           }
-          <button type="button" class="gef-nav-link" aria-label="Sair" (click)="logout()">
-            <gef-icon name="logout" [size]="20" />
+          <button type="button" class="gef-nav-link gef-nav-logout" aria-label="Sair" (click)="logout()">
+            <span class="gef-nav-icon" aria-hidden="true"><gef-icon name="logout" [size]="18" /></span>
             <span class="gef-nav-label">Sair</span>
           </button>
         </div>
@@ -190,6 +201,7 @@ function writeCollapsed(collapsed: boolean): void {
 export class Shell {
   protected readonly notices = inject(NoticeService);
   protected readonly session = inject(SessionService);
+  protected readonly currentUser = inject(CurrentUser);
   private readonly router = inject(Router);
 
   protected readonly collapsed = signal(readCollapsed());
