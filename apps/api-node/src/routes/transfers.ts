@@ -64,6 +64,13 @@ async function readInput(request: Request, update: boolean) {
         : 'A caixinha de destino deve ser diferente da origem.',
     );
   }
+  // Resgate: o dinheiro de uma caixinha só volta para o saldo livre da própria conta (como nos bancos).
+  if (input.fromBoxId !== null && (input.toAccountId !== input.fromAccountId || input.toBoxId !== null)) {
+    throw validation().field(
+      'toAccountId',
+      'O dinheiro de uma caixinha só pode voltar para a conta do mesmo banco.',
+    );
+  }
   if (input.transferDate! < '1900-01-01' || input.transferDate! > '2200-12-31') {
     throw validation().field('transferDate', 'A data deve estar entre os anos 1900 e 2200.');
   }

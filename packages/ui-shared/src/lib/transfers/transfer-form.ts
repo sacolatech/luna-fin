@@ -95,7 +95,21 @@ interface PreviewRow {
           </span>
         </div>
       }
-      <div data-field="toAccountId" [hidden]="!!fixedBox('to')">
+      @if (returnAccount(); as account) {
+        <div class="rounded-xl bg-gefinc-primary/10 p-3" data-testid="fixed-return">
+          <span class="block text-caption text-gefinc-muted">Volta para a conta</span>
+          <span class="block truncate font-semibold">{{ account.name }}</span>
+          @if (placeBalance('to'); as balance) {
+            <span class="block text-caption text-gefinc-muted" data-testid="to-balance">
+              Tem agora: <span class="font-semibold text-gefinc-text">{{ money(balance) }}</span>
+            </span>
+          }
+          <span class="mt-1 block text-caption text-gefinc-muted">
+            O dinheiro da caixinha volta para a conta do mesmo banco. Depois, se quiser, transfira para outro banco.
+          </span>
+        </div>
+      }
+      <div data-field="toAccountId" [hidden]="!!fixedBox('to') || !!returnAccount()">
         <gef-account-picker
           [label]="mode() === 'withdraw' ? 'Vai para a conta' : 'Conta de destino'"
           placeholder="Escolha a conta de destino"
@@ -109,7 +123,7 @@ interface PreviewRow {
         @if (serverErrors()['toAccountId']; as message) {
           <p class="gef-field-error">{{ message }}</p>
         }
-        @if (toPlaces().length > 1 && mode() !== 'withdraw') {
+        @if (toPlaces().length > 1 && mode() !== 'withdraw' && !returnAccount()) {
           <div class="mt-3" data-field="toBoxId">
             <gef-select label="Vai para" [options]="toPlaces()" formControlName="toBoxId" />
             @if (serverErrors()['toBoxId']; as message) {
@@ -117,7 +131,7 @@ interface PreviewRow {
             }
           </div>
         }
-        @if (!(toPlaces().length > 1 && mode() !== 'withdraw') && placeBalance('to'); as balance) {
+        @if (!returnAccount() && !(toPlaces().length > 1 && mode() !== 'withdraw') && placeBalance('to'); as balance) {
           <p class="mt-1.5 text-caption text-gefinc-muted" data-testid="to-balance">
             Tem agora: <span class="font-semibold text-gefinc-text">{{ money(balance) }}</span>
           </p>
@@ -298,6 +312,15 @@ export class TransferForm {
     this.form.controls.amount.setValue(value);
     this.form.controls.amount.markAsDirty();
   }
+  /**
+   * Tirando dinheiro de uma caixinha, o destino é sempre o saldo livre da própria conta (regra do servidor, como nos
+   * bancos): a tela mostra a conta fixa em vez dos seletores de destino.
+   */
+  protected readonly returnAccount = computed(() => {
+    const v = this.values();
+    if (!v.fromBoxId || v.fromAccountId == null) return null;
+    return this.eligible().find((a) => a.id === v.fromAccountId) ?? null;
+  });
   /** Mesma conta e mesmo lugar nas duas pontas: nada mudaria de lugar. */
   protected readonly samePlace = computed(() => {
     const v = this.values();
@@ -384,6 +407,11 @@ export class TransferForm {
       }
       if (from !== null && from === this.form.controls.toAccountId.value && this.boxesOf(from).length === 0) {
         this.form.controls.toAccountId.setValue(null);
+      }
+    });
+    this.form.controls.fromBoxId.valueChanges.subscribe((box) => {
+      if (box) {
+        this.form.patchValue({ toAccountId: this.form.controls.fromAccountId.value, toBoxId: FREE });
       }
     });
     this.form.controls.toAccountId.valueChanges.subscribe((to) => {

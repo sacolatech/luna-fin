@@ -404,6 +404,23 @@ describe('TransferForm', () => {
       expect(el.querySelector('[data-testid=box-insufficient]')).toBeNull();
     });
 
+    it('tirando de uma caixinha, o destino fica fixo na própria conta e o envio vai para o saldo livre dela', () => {
+      const { fixture, el, http } = boxSetup({ from: 1 });
+      choose(fixture, el, 'toAccountId', 3);
+      pickOption(fixture, 'Sai de', 'Caixinha Viagem · R$ 300,00');
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid=fixed-return]')?.textContent).toContain('Alfa');
+      expect((el.querySelector('[data-field=toAccountId]') as HTMLElement).hidden).toBe(true);
+      type(el, 'gef-money-input input', '5000');
+      fixture.detectChanges();
+      expect(el.querySelector('button[type=submit]')?.textContent?.trim()).toBe('Resgatar');
+      submit(fixture, el);
+      const request = http.expectOne({ method: 'POST', url: `${API}/transfers` });
+      expect(request.request.body).toEqual(expect.objectContaining({ fromAccountId: 1, fromBoxId: 7, toAccountId: 1 }));
+      expect(request.request.body.toBoxId).toBeUndefined();
+      request.flush({ ...created, fromAccountId: 1, toAccountId: 1, fromBoxId: 7 });
+    });
+
     it('o saldo livre aparece na escolha "Sai de" quando a conta tem caixinha', () => {
       const { fixture, el } = boxSetup({ from: 1 });
       fixture.detectChanges();
