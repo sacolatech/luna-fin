@@ -10,7 +10,6 @@ export default [
             "**/out-tsc",
             "apps/mobile-app/android/**",
             "apps/mobile-app/ios/**",
-            "apps/api-server/target/**"
         ]
     },
     {

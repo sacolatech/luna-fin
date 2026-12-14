@@ -1,14 +1,13 @@
 {
-  "name": "gefinc",
+  "name": "luna-fin",
   "version": "0.1.0",
   "private": true,
-  "description": "GEFINC - Gestão Financeira Pessoal (monorepo Nx)",
+  "description": "Luna Fin - Gestão Financeira Pessoal (monorepo Nx, fork do GEFINC)",
   "scripts": {
-    "dev": "docker compose up -d --wait && nx run-many -t serve -p api-server web-app mobile-app --parallel=3",
+    "dev": "nx serve web-app",
     "test": "nx run-many -t test",
     "build": "nx run-many -t build",
     "lint": "nx run-many -t lint",
-    "brand:generate": "node tools/brand/generate-assets.mjs",
     "brand:test": "node --test tools/brand/ico.test.mjs",
     "tools:test": "node --test tools/check-prod-bundle.test.mjs"
   },

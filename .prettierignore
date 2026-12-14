@@ -15,4 +15,3 @@ package-lock.json
 *.md
 /apps/mobile-app/android
 /apps/mobile-app/ios
-/apps/api-server/target

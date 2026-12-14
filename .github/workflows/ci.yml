@@ -23,18 +23,6 @@ jobs:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
-
-      - name: Cache Maven Wrapper
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/wrapper
-          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('apps/api-server/.mvn/wrapper/maven-wrapper.properties') }}
-
       - run: npm ci
 
       - uses: nrwl/nx-set-shas@v4
@@ -42,19 +30,4 @@ jobs:
       # Mudanças em tools/ não marcam web/mobile como afetados; o teste do verificador roda sempre.
       - run: node --test tools/check-prod-bundle.test.mjs
 
-      # Evita corrida de múltiplos ./mvnw em paralelo no nx affected quando ~/.m2/wrapper está vazio.
-      - name: Bootstrap Maven Wrapper
-        working-directory: apps/api-server
-        run: |
-          for attempt in 1 2 3; do
-            if ./mvnw -B --version; then
-              exit 0
-            fi
-            echo "Falha no bootstrap do Maven Wrapper (tentativa $attempt/3); tentando novamente..." >&2
-            rm -rf ~/.m2/wrapper
-            sleep $((attempt * 5))
-          done
-          exit 1
-
-      # O Docker já está disponível no runner; o Testcontainers sobe o PostgreSQL 16 dos testes de integração.
       - run: npx nx affected -t lint test build check-prod-bundle
