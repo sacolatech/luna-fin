@@ -129,9 +129,13 @@ import { blockedAccountMessage } from './account-usage';
                     <span class="financial-value font-semibold">{{ money(inv.open) }}</span>
                   </p>
                   @if (inv.closed) {
-                    <p class="mt-1 flex items-center justify-between gap-3 text-caption" data-testid="card-invoice-closed">
-                      <span class="text-gefinc-warning">Fatura fechada a pagar</span>
-                      <span class="font-semibold text-gefinc-warning">{{ money(inv.closed) }}</span>
+                    <p
+                      class="mt-1 flex items-center justify-between gap-3 text-caption"
+                      [class]="inv.overdue ? 'text-gefinc-danger' : 'text-gefinc-warning'"
+                      data-testid="card-invoice-closed"
+                    >
+                      <span>{{ inv.overdue ? 'Fatura vencida' : 'Fatura fechada a pagar' }}</span>
+                      <span class="font-semibold">{{ money(inv.closed) }}</span>
                     </p>
                   }
                 </div>
@@ -172,7 +176,11 @@ import { blockedAccountMessage } from './account-usage';
                         <span class="block font-semibold" data-testid="card-invoice">{{ money(inv.open) }}</span>
                         <span class="block text-caption text-gefinc-muted">fatura atual</span>
                         @if (inv.closed) {
-                          <span class="block text-caption text-gefinc-warning" data-testid="card-invoice-closed">+ {{ money(inv.closed) }} fechada a pagar</span>
+                          <span
+                            class="block text-caption"
+                            [class]="inv.overdue ? 'block text-caption text-gefinc-danger' : 'block text-caption text-gefinc-warning'"
+                            data-testid="card-invoice-closed"
+                          >+ {{ money(inv.closed) }} {{ inv.overdue ? 'vencida' : 'fechada a pagar' }}</span>
                         }
                       } @else {
                         <span class="text-gefinc-muted">—</span>
@@ -487,7 +495,7 @@ export class AccountsPage implements OnInit {
    * Fatura dos cartões de crédito ativos: a atual (onde entra uma compra feita hoje) e, se houver, a anterior já
    * fechada que ainda falta pagar. Vem da projeção de faturas (uma chamada para todos os cartões).
    */
-  protected readonly invoices = signal<Map<number, { open: string; closed: string | null; due: string }>>(new Map());
+  protected readonly invoices = signal<Map<number, { open: string; closed: string | null; overdue: boolean; due: string }>>(new Map());
   private readonly invoicesApi = inject(InvoicesApi);
 
   private static shiftMonth(month: string, delta: number): string {
@@ -510,15 +518,25 @@ export class AccountsPage implements OnInit {
     const span = 2 + (months[months.length - 1] > months[0] ? 1 : 0);
     this.invoicesApi.projection(from, span).subscribe({
       next: (projection) => {
-        const map = new Map<number, { open: string; closed: string | null; due: string }>();
+        const map = new Map<number, { open: string; closed: string | null; overdue: boolean; due: string }>();
         for (const { account, dueDate } of cards) {
           const found = projection.cards.find((c) => c.accountId === account.id);
           if (!found) continue;
           const openMonth = dueDate.slice(0, 7);
           const open = found.invoices.find((i) => i.month === openMonth)?.remaining ?? '0.00';
-          const prev = found.invoices.find((i) => i.month === AccountsPage.shiftMonth(openMonth, -1))?.remaining;
+          const prevMonth = AccountsPage.shiftMonth(openMonth, -1);
+          const prev = found.invoices.find((i) => i.month === prevMonth)?.remaining;
           const [, m, d] = dueDate.split('-');
-          map.set(account.id, { open, closed: prev && toCents(prev) > 0n ? prev : null, due: `${d}/${m}` });
+          // A fechada vence no mês anterior ao da atual; passou do dia sem pagar, está vencida.
+          const [py, pm] = prevMonth.split('-').map(Number);
+          const prevDay = Math.min(account.dueDay!, new Date(Date.UTC(py, pm, 0)).getUTCDate());
+          const prevDue = `${prevMonth}-${String(prevDay).padStart(2, '0')}`;
+          map.set(account.id, {
+            open,
+            closed: prev && toCents(prev) > 0n ? prev : null,
+            overdue: prevDue < today,
+            due: `${d}/${m}`,
+          });
         }
         this.invoices.set(map);
       },
