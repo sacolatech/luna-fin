@@ -402,7 +402,7 @@ admin.get('/users', async (c) => {
 async function readUser(client: Db, id: number) {
   const u = await one<UserRow>(client, `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);
   if (!u) throw userNotFound();
-  const locked = loginLockedUntil(u.email);
+  const locked = await loginLockedUntil(u.email);
   let deletion = null;
   if (u.deletion_requested_at) {
     const req = u.deletion_request_id
@@ -496,7 +496,7 @@ async function reauthenticate(c: Ctx, password: string | null): Promise<void> {
   if (!creds) throw new ApiError('REAUTH_FAILED', 'Senha incorreta.');
   const origin = requestOrigin(c.req.raw.headers);
   const ip = origin.ip ?? 'unknown';
-  const wait = loginWaitSeconds(creds.email, ip);
+  const wait = await loginWaitSeconds(creds.email, ip);
   if (wait > 0) {
     throw new ApiError(
       'TOO_MANY_REQUESTS',
@@ -505,7 +505,7 @@ async function reauthenticate(c: Ctx, password: string | null): Promise<void> {
   }
   const key = 'r:' + adminId;
   if (password === null || !(await passwordMatches(password, creds.password_hash))) {
-    recordLoginFailure(creds.email, ip);
+    await recordLoginFailure(creds.email, ip);
     hit(key);
     if (secondsUntilFree(key, 5, 15 * MINUTE, Date.now()) > 0) {
       const sid = c.get('sessionId');
@@ -703,7 +703,7 @@ admin.delete('/users/:userId/login-lock', async (c) => {
   await run(c, { action: 'LOGIN_LOCK_CLEARED', target: () => id }, async (client) => {
     const target = await lockUser(client, id);
     await enforce(client, 'CLEAR_LOGIN_LOCK', { id: a.id, role: a.role, active: true }, subjectOf(target));
-    clearLoginLock(target.email);
+    await clearLoginLock(target.email);
   });
   return c.body(null, 204);
 });

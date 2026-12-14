@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { one, type Db } from './db.js';
+import { db, one, rows, type Db } from './db.js';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -317,53 +317,60 @@ export function clientIp(headers: Headers): string | null {
   return ip ? ip.slice(0, 45) : null;
 }
 
-// ---- limite de tentativas de login (por instância) ----------------------------------------
+// ---- limite de tentativas de login (guardado no banco, vale para todas as instâncias) ------
 
 const WINDOW_MS = 15 * 60 * 1000;
-const attempts = new Map<string, number[]>();
+const EMAIL_LIMIT = 5;
+const IP_LIMIT = 20;
 
-function recent(key: string, now: number): number[] {
-  const list = (attempts.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (list.length === 0) attempts.delete(key);
-  else attempts.set(key, list);
-  return list;
+const emailKey = (email: string) => 'e:' + pseudoRef('EMAIL', email.trim().toLowerCase());
+const ipKey = (ip: string) => 'i:' + pseudoRef('IP', ip);
+
+/** Momentos (ms) das falhas recentes de uma chave, do mais antigo ao mais novo. */
+async function recentFailures(key: string): Promise<number[]> {
+  const list = await rows<{ at: Date }>(
+    db,
+    `SELECT at FROM login_failures WHERE key = $1 AND at > now() - ($2::int * interval '1 millisecond')
+     ORDER BY at`,
+    [key, WINDOW_MS],
+  );
+  return list.map((r) => new Date(r.at).getTime());
 }
 
-function waitSeconds(key: string, limit: number, now: number): number {
-  const list = recent(key, now);
+async function waitSeconds(key: string, limit: number, now: number): Promise<number> {
+  const list = await recentFailures(key);
   if (list.length < limit) return 0;
-  return Math.ceil((list[list.length - limit] + WINDOW_MS - now) / 1000);
+  return Math.max(1, Math.ceil((list[list.length - limit] + WINDOW_MS - now) / 1000));
 }
 
-const emailKey = (email: string) => 'e:' + sha256Hex(email.trim().toLowerCase());
-
-export function loginWaitSeconds(email: string, ip: string | null): number {
+export async function loginWaitSeconds(email: string, ip: string | null): Promise<number> {
   const now = Date.now();
-  return Math.max(waitSeconds(emailKey(email), 5, now), ip ? waitSeconds('i:' + ip, 20, now) : 0);
+  const byEmail = await waitSeconds(emailKey(email), EMAIL_LIMIT, now);
+  const byIp = ip ? await waitSeconds(ipKey(ip), IP_LIMIT, now) : 0;
+  return Math.max(byEmail, byIp);
 }
 
-export function recordLoginFailure(email: string, ip: string | null): void {
-  const now = Date.now();
-  for (const key of [emailKey(email), ip ? 'i:' + ip : null]) {
-    if (!key) continue;
-    const list = recent(key, now);
-    list.push(now);
-    attempts.set(key, list);
-  }
+export async function recordLoginFailure(email: string, ip: string | null): Promise<void> {
+  const keys = [emailKey(email), ...(ip ? [ipKey(ip)] : [])];
+  await db.query(
+    'INSERT INTO login_failures (key, at) SELECT k, now() FROM unnest($1::text[]) AS k',
+    [keys],
+  );
+  // Limpeza barata: o que passou de um dia não serve para mais nada.
+  await db.query("DELETE FROM login_failures WHERE at < now() - interval '1 day'");
 }
 
-export function recordLoginSuccess(email: string): void {
-  attempts.delete(emailKey(email));
+export async function recordLoginSuccess(email: string): Promise<void> {
+  await db.query('DELETE FROM login_failures WHERE key = $1', [emailKey(email)]);
 }
 
 /** Até quando o e-mail está bloqueado por tentativas de login (null se não estiver). */
-export function loginLockedUntil(email: string): Date | null {
-  const now = Date.now();
-  const list = recent(emailKey(email), now);
-  if (list.length < 5) return null;
-  return new Date(list[list.length - 5] + WINDOW_MS);
+export async function loginLockedUntil(email: string): Promise<Date | null> {
+  const list = await recentFailures(emailKey(email));
+  if (list.length < EMAIL_LIMIT) return null;
+  return new Date(list[list.length - EMAIL_LIMIT] + WINDOW_MS);
 }
 
-export function clearLoginLock(email: string): void {
-  attempts.delete(emailKey(email));
+export async function clearLoginLock(email: string): Promise<void> {
+  await db.query('DELETE FROM login_failures WHERE key = $1', [emailKey(email)]);
 }

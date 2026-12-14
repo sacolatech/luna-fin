@@ -182,8 +182,8 @@ async function newSession(client: Db, c: Ctx, user: { id: number; token_version:
   };
 }
 
-function loginLimit(email: string, ip: string | null): void {
-  const wait = loginWaitSeconds(email, ip);
+async function loginLimit(email: string, ip: string | null): Promise<void> {
+  const wait = await loginWaitSeconds(email, ip);
   if (wait > 0) {
     throw new ApiError(
       'TOO_MANY_REQUESTS',
@@ -259,7 +259,7 @@ auth.post('/login', async (c) => {
   r.check();
 
   const ip = clientIp(c.req.raw.headers);
-  loginLimit(email!, ip);
+  await loginLimit(email!, ip);
   await eraseExpiredDeletions();
   const user = await one<UserRow>(
     db,
@@ -268,10 +268,10 @@ auth.post('/login', async (c) => {
   );
   const matches = await passwordMatches(password!, user?.password_hash);
   if (!user || !matches) {
-    recordLoginFailure(email!, ip);
+    await recordLoginFailure(email!, ip);
     throw invalidCredentials();
   }
-  recordLoginSuccess(email!);
+  await recordLoginSuccess(email!);
   const params = await systemParams();
   if (params.maintenance && user.role === 'USER') throw maintenanceError(params.message);
   if (user.suspended_at) throw accountSuspended();
@@ -574,7 +574,7 @@ auth.post('/account-deletion/cancel', async (c) => {
   const params = await systemParams();
   if (params.maintenance) throw maintenanceError(params.message);
   const ip = clientIp(c.req.raw.headers);
-  loginLimit(email!, ip);
+  await loginLimit(email!, ip);
   await tx(async (client) => {
     const user = await one<UserRow>(
       client,
@@ -582,10 +582,10 @@ auth.post('/account-deletion/cancel', async (c) => {
       [email!.trim()],
     );
     if (!user || !(await passwordMatches(password!, user.password_hash))) {
-      recordLoginFailure(email!, ip);
+      await recordLoginFailure(email!, ip);
       throw invalidCredentials();
     }
-    recordLoginSuccess(email!);
+    await recordLoginSuccess(email!);
     if (user.suspended_at) throw accountSuspended();
     if (!user.deletion_requested_at) {
       throw new ApiError('NO_PENDING_DELETION', 'Não há exclusão pendente nesta conta.');
