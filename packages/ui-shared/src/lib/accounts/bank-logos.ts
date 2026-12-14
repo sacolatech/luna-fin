@@ -1,8 +1,9 @@
 /**
  * Logos dos bancos brasileiros, guardados no próprio site (pasta `banks/`), reconhecidos pelo nome
  * que a pessoa dá à conta ou ao cartão ("Nubank", "Cartão Inter", "itau personnalité"…).
- * Origem dos desenhos: coleção pública Bancos-em-SVG (github.com/Tgentil/Bancos-em-SVG) e, para
- * Agibank, Will Bank, Digio, Nomad e Wise, os arquivos do Wikimedia Commons;
+ * Origem dos desenhos: para os principais bancos (Nubank, Inter, Itaú, Bradesco, Caixa e mais ~50), o ícone
+ * atual do app do banco na App Store brasileira (atualizado em dezembro de 2026); para os demais, a coleção
+ * pública Bancos-em-SVG (github.com/Tgentil/Bancos-em-SVG) e, para Will Bank, os arquivos do Wikimedia Commons;
  * as marcas pertencem aos respectivos bancos e aparecem só para identificar a conta da pessoa.
  */
 export interface BankLogo {
