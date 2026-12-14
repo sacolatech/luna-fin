@@ -409,7 +409,7 @@ describe('DashboardPage', () => {
       expect(tile.classList.contains('text-gefinc-accent')).toBe(true);
       expect(tile.style.backgroundColor).toBe('');
       const bar = el.querySelector('[data-testid="card-share-row"] [role="img"] > div') as HTMLElement;
-      expect(bar.style.background).toBe('rgb(168, 85, 247)');
+      expect(bar.style.background).toBe('rgb(255, 90, 54)');
     });
   });
 

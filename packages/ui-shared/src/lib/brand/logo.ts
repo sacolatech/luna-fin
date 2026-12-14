@@ -22,8 +22,8 @@ let nextGradient = 0;
     >
       <defs>
         <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#A855F7" />
-          <stop offset="1" stop-color="#6B21A8" />
+          <stop offset="0" stop-color="#FF8A3D" />
+          <stop offset="1" stop-color="#E8361B" />
         </linearGradient>
       </defs>
       <g class="lf-cat-body">
@@ -35,8 +35,8 @@ let nextGradient = 0;
           <ellipse cx="82" cy="112" rx="10" ry="15" fill="#fff" />
           <ellipse cx="118" cy="112" rx="10" ry="15" fill="#fff" />
         </g>
-        <rect x="132" y="128" width="38" height="24" rx="12" fill="#E9D5FF" />
-        <circle cx="145" cy="140" r="5" fill="#6B21A8" />
+        <rect x="132" y="128" width="38" height="24" rx="12" fill="#FFE3D3" />
+        <circle cx="145" cy="140" r="5" fill="#E8361B" />
       </g>
     </svg>
     @if (showName()) {

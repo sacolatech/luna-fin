@@ -3,14 +3,14 @@
  * como `bg-gefinc-surface`, `text-gefinc-muted` e `border-gefinc-border`. O produto é dark-first.
  */
 @theme {
-  --color-gefinc-bg: #0d0816;
-  --color-gefinc-surface: #1a1028;
-  --color-gefinc-border: #2d1f42;
-  --color-gefinc-muted: #b9a8d0;
-  --color-gefinc-text: #f6efff;
-  --color-gefinc-primary: #d8b4fe;
-  --color-gefinc-secondary: #e9d5ff;
-  --color-gefinc-accent: #a855f7;
+  --color-gefinc-bg: #0a0a0b;
+  --color-gefinc-surface: #18181a;
+  --color-gefinc-border: #2f2f33;
+  --color-gefinc-muted: #b9b2ac;
+  --color-gefinc-text: #fbf7f4;
+  --color-gefinc-primary: #ff9a70;
+  --color-gefinc-secondary: #ffcfb8;
+  --color-gefinc-accent: #ff5a36;
   --color-gefinc-danger: #f43f5e;
   --color-gefinc-warning: #f59e0b;
   /* Foco de campo de digitação: neutro (contraste 6:1 sobre a superfície), nunca verde nem ciano. */
@@ -18,15 +18,15 @@
   /* Texto e ícones sobre os fundos de marca (botão primário, perigo, avatar): igual nos dois temas. */
   --color-gefinc-on-accent: #ffffff;
   /* Preenchimento dos botões de marca: fixo nos dois temas (o texto de marca do tema claro é mais escuro). */
-  --color-gefinc-primary-fill: #9333ea;
+  --color-gefinc-primary-fill: #b93d0b;
   --color-gefinc-danger-fill: #d61f4a;
   /* Variantes semânticas no lugar de hex soltos nos componentes. */
   --color-gefinc-danger-soft: #fda4af;
   /* Véu dos painéis: forte o bastante para a página atrás não competir com o painel. */
   --color-gefinc-scrim: rgb(0 0 0 / 0.72);
   /* Borda de campo e de botão secundário dentro dos painéis (contraste mínimo de 3:1, WCAG 1.4.11). */
-  --color-gefinc-field-border: #7a6891;
-  --color-gefinc-chart-border: #1a1028;
+  --color-gefinc-field-border: #7b716a;
+  --color-gefinc-chart-border: #18181a;
 
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, system-ui, sans-serif;
@@ -56,23 +56,23 @@ body {
 
 :root {
   /* Gradiente de marca Aurora FinTech (manual, seção 3). */
-  --gradient-aurora: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+  --gradient-aurora: linear-gradient(120deg, #ff8a3d 0%, #ff5a1f 55%, #ef3b1e 100%);
   /* Cartão de destaque (saldo geral): roxo da marca com um brilho suave no canto; texto branco (AA em todo o gradiente). */
   --gradient-hero: radial-gradient(18rem 12rem at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
-    linear-gradient(135deg, #581c87 0%, #6b21a8 50%, #9333ea 100%);
+    linear-gradient(120deg, #ff9a3c 0%, #ff5f1f 50%, #e8361b 100%);
   --hero-text: #ffffff;
-  --hero-muted: #f3e8ff;
+  --hero-muted: #fff1e8;
   --hero-negative: #ffd1dc;
-  --hero-shadow: 0 18px 40px -20px rgb(88 28 135 / 0.7);
+  --hero-shadow: 0 18px 40px -20px rgb(194 65 12 / 0.65);
 
   /* Liquid Glass (tema escuro): vidro azul-ardósia com desfoque real do fundo (backdrop-filter). O desfoque só é usado
      em poucas superfícies (ilha, botão flutuante, painéis, barras e avisos); cabeçalho, cartões e listas usam só a cor. */
-  --glass-bg: rgb(26 16 40 / 0.66);
-  --glass-bg-strong: rgb(26 16 40 / 0.74);
+  --glass-bg: rgb(24 24 26 / 0.66);
+  --glass-bg-strong: rgb(24 24 26 / 0.74);
   /* Painel (folha/modal): quase opaco, sem desfoque (o painel nunca leva filtro); o desfoque fica só no véu. */
-  --glass-sheet-bg: rgb(20 12 32 / 0.97);
-  --glass-sheet-border: rgb(216 180 254 / 0.28);
-  --glass-border: rgb(216 180 254 / 0.14);
+  --glass-sheet-bg: rgb(22 22 24 / 0.97);
+  --glass-sheet-border: rgb(255 138 92 / 0.28);
+  --glass-border: rgb(255 138 92 / 0.14);
   --glass-highlight: rgb(255 255 255 / 0.06);
   --glass-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.65);
   /* Raio moderado e saturação leve: o efeito vem do desfoque do fundo, não de luzes e reflexos. */
@@ -89,24 +89,24 @@ body {
   /* Ilha do app móvel: vidro translúcido para o desfoque aparecer; o alfa só desce até onde o rótulo mantém AA
      (testado com o fundo médio entre o fundo e o texto do tema atrás). O "-solid" é o fundo sem desfoque e é
      totalmente opaco (alfa 1): nada do conteúdo aparece "fantasma" por trás. */
-  --glass-nav-bg: rgb(26 16 40 / 0.82);
-  --glass-nav-bg-solid: rgb(26 16 40);
+  --glass-nav-bg: rgb(24 24 26 / 0.82);
+  --glass-nav-bg-solid: rgb(24 24 26);
   /* Indicador de vidro da aba ativa (marca em alfa baixo + brilho suave no topo). */
-  --glass-indicator-tint: rgb(168 85 247 / 0.14);
+  --glass-indicator-tint: rgb(255 90 54 / 0.14);
   --glass-indicator-sheen: rgb(255 255 255 / 0.04);
   /* Botão flutuante de novo lançamento: gradiente de marca translúcido sobre o desfoque. O alfa não pode descer muito:
      a ponta ciano com o texto escuro é o limite do AA sobre o fundo mais escuro. O "-solid" é o gradiente sem desfoque,
      totalmente opaco. Brilho, realce e borda são discretos de propósito: o efeito é o desfoque, não luzes e reflexos. */
-  --glass-fab-start: rgb(107 33 168 / 0.9);
-  --glass-fab-end: rgb(147 51 234 / 0.9);
-  --glass-fab-start-solid: rgb(107 33 168);
-  --glass-fab-end-solid: rgb(147 51 234);
+  --glass-fab-start: rgb(185 61 11 / 0.9);
+  --glass-fab-end: rgb(173 58 10 / 0.9);
+  --glass-fab-start-solid: rgb(185 61 11);
+  --glass-fab-end-solid: rgb(173 58 10);
   --glass-fab-sheen: rgb(255 255 255 / 0.09);
   --glass-fab-rim: rgb(255 255 255 / 0.25);
   --glass-fab-border: rgb(255 255 255 / 0.18);
-  --aurora-a: rgb(168 85 247 / 0.16);
-  --aurora-b: rgb(107 33 168 / 0.2);
-  --aurora-c: rgb(192 132 252 / 0.07);
+  --aurora-a: rgb(255 122 38 / 0.30);
+  --aurora-b: rgb(239 59 30 / 0.18);
+  --aurora-c: rgb(255 154 60 / 0.07);
   color-scheme: dark;
 }
 
@@ -117,41 +117,41 @@ html[data-theme='dark'] {
 }
 html[data-theme='light'] {
   color-scheme: light;
-  --color-gefinc-bg: #faf5ff;
+  --color-gefinc-bg: #fff6f1;
   --color-gefinc-surface: #ffffff;
-  --color-gefinc-border: #ede0fb;
-  --color-gefinc-muted: #5f5470;
-  --color-gefinc-text: #1e0f2e;
-  --color-gefinc-primary: #7e22ce;
-  --color-gefinc-secondary: #581c87;
-  --color-gefinc-accent: #9333ea;
+  --color-gefinc-border: #f3dfd3;
+  --color-gefinc-muted: #6b5d55;
+  --color-gefinc-text: #1c120d;
+  --color-gefinc-primary: #9a3412;
+  --color-gefinc-secondary: #7c2d12;
+  --color-gefinc-accent: #ea580c;
   --color-gefinc-danger: #be123c;
   --color-gefinc-warning: #92400e;
   --color-gefinc-focus: #475569;
   --color-gefinc-danger-soft: #9f1239;
-  --color-gefinc-scrim: rgb(30 15 46 / 0.5);
+  --color-gefinc-scrim: rgb(28 18 13 / 0.5);
   --color-gefinc-chart-border: #ffffff;
 
   --glass-bg: rgb(255 255 255 / 0.8);
   --glass-bg-strong: rgb(255 255 255 / 0.8);
   --glass-sheet-bg: rgb(255 255 255 / 0.98);
-  --glass-sheet-border: rgb(126 34 206 / 0.22);
-  --glass-border: rgb(126 34 206 / 0.12);
+  --glass-sheet-border: rgb(234 88 12 / 0.22);
+  --glass-border: rgb(234 88 12 / 0.12);
   --glass-highlight: rgb(255 255 255 / 0.3);
-  --glass-shadow: 0 14px 32px -18px rgb(88 28 135 / 0.32);
+  --glass-shadow: 0 14px 32px -18px rgb(154 52 18 / 0.28);
   --glass-nav-bg: rgb(255 255 255 / 0.85);
   --glass-nav-bg-solid: rgb(255 255 255);
-  --glass-fab-start: rgb(107 33 168 / 0.9);
-  --glass-fab-end: rgb(126 34 206 / 0.9);
-  --glass-indicator-tint: rgb(126 34 206 / 0.14);
+  --glass-fab-start: rgb(173 58 10 / 0.94);
+  --glass-fab-end: rgb(160 40 20 / 0.94);
+  --glass-indicator-tint: rgb(173 58 10 / 0.14);
   --glass-indicator-sheen: rgb(255 255 255 / 0.2);
   --glass-fab-border: rgb(255 255 255 / 0.35);
-  --aurora-a: rgb(192 132 252 / 0.2);
-  --aurora-b: rgb(147 51 234 / 0.1);
-  --aurora-c: rgb(233 213 255 / 0.9);
-  --color-gefinc-primary-fill: #7e22ce;
+  --aurora-a: rgb(255 138 61 / 0.22);
+  --aurora-b: rgb(239 68 68 / 0.1);
+  --aurora-c: rgb(255 228 214 / 0.9);
+  --color-gefinc-primary-fill: #ad3a0a;
   --color-gefinc-danger-fill: #be123c;
-  --color-gefinc-field-border: #8b7aa0;
+  --color-gefinc-field-border: #9c8a7f;
 }
 
 /* Fundo "aurora" estático e sutil, atrás de tudo (sem `background-attachment: fixed`, caro em celulares).
@@ -184,10 +184,10 @@ body::before {
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
     --glass-indicator-sheen: transparent;
-    --glass-fab-start: rgb(107 33 168);
-    --glass-fab-end: rgb(147 51 234);
-    --glass-fab-start-solid: rgb(107 33 168);
-    --glass-fab-end-solid: rgb(147 51 234);
+    --glass-fab-start: rgb(185 61 11);
+    --glass-fab-end: rgb(173 58 10);
+    --glass-fab-start-solid: rgb(185 61 11);
+    --glass-fab-end-solid: rgb(173 58 10);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;
@@ -210,10 +210,10 @@ body::before {
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
     --glass-indicator-sheen: transparent;
-    --glass-fab-start: rgb(107 33 168);
-    --glass-fab-end: rgb(147 51 234);
-    --glass-fab-start-solid: rgb(107 33 168);
-    --glass-fab-end-solid: rgb(147 51 234);
+    --glass-fab-start: rgb(185 61 11);
+    --glass-fab-end: rgb(173 58 10);
+    --glass-fab-start-solid: rgb(185 61 11);
+    --glass-fab-end-solid: rgb(173 58 10);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;
@@ -231,10 +231,10 @@ body::before {
     --glass-sheet-bg: var(--color-gefinc-surface);
     --glass-nav-bg: var(--color-gefinc-surface);
     --glass-nav-bg-solid: var(--color-gefinc-surface);
-    --glass-fab-start: rgb(107 33 168);
-    --glass-fab-end: rgb(147 51 234);
-    --glass-fab-start-solid: rgb(107 33 168);
-    --glass-fab-end-solid: rgb(147 51 234);
+    --glass-fab-start: rgb(185 61 11);
+    --glass-fab-end: rgb(173 58 10);
+    --glass-fab-start-solid: rgb(185 61 11);
+    --glass-fab-end-solid: rgb(173 58 10);
     --glass-fab-sheen: transparent;
     --glass-filter: none;
     --glass-filter-light: none;

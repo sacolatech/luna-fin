@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="Luna Fin" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="theme-color" content="#0d0816" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#faf5ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fff6f1" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -35,7 +35,7 @@
           document.documentElement.setAttribute('data-theme', theme);
           var metas = document.querySelectorAll('meta[name="theme-color"]');
           for (var i = 0; i < metas.length; i++) {
-            metas[i].setAttribute('content', theme === 'light' ? '#faf5ff' : '#0d0816');
+            metas[i].setAttribute('content', theme === 'light' ? '#fff6f1' : '#0a0a0b');
           }
         } catch (e) {}
         /* Desfoque do vidro: só 'blur' ou 'flat' valem; qualquer outro valor (ou sem armazenamento) vira 'blur'. */
@@ -50,8 +50,8 @@
     </script>
     <style>
       /* Tela de carregamento: aparece até o Angular abrir (o primeiro acesso pode esperar a API acordar). */
-      .lf-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0d0816; color: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; padding: 24px; }
-      [data-theme='light'] .lf-boot { background: #faf5ff; color: #0f172a; }
+      .lf-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0a0a0b; color: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; padding: 24px; }
+      [data-theme='light'] .lf-boot { background: #fff6f1; color: #0f172a; }
       .lf-boot svg { overflow: visible; }
       .lf-boot-cat { transform-box: fill-box; transform-origin: 50% 100%; animation: lf-hop 1.4s ease-in-out infinite; }
       .lf-boot-eyes { transform-box: fill-box; transform-origin: center; animation: lf-blink 2.8s ease-in-out infinite; }
@@ -59,7 +59,7 @@
       .lf-boot-msg { font-size: 15px; opacity: 0.75; }
       .lf-boot-slow { font-size: 13px; opacity: 0; max-width: 300px; animation: lf-show 0.6s ease 4s forwards; }
       .lf-boot-bar { width: 140px; height: 4px; border-radius: 4px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
-      .lf-boot-bar::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #c084fc, #7e22ce); animation: lf-slide 1.2s ease-in-out infinite; }
+      .lf-boot-bar::after { content: ''; display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ff9a3c, #e8361b); animation: lf-slide 1.2s ease-in-out infinite; }
       @keyframes lf-hop { 0%, 60%, 100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-10px) scale(1.03, 0.97); } 45% { transform: translateY(0) scale(1.04, 0.96); } }
       @keyframes lf-blink { 0%, 40%, 48%, 100% { transform: scaleY(1); } 44% { transform: scaleY(0.1); } }
       @keyframes lf-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
@@ -73,8 +73,8 @@
         <svg viewBox="36 30 140 140" width="88" height="88" aria-hidden="true">
           <defs>
             <linearGradient id="lf-boot-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#a855f7" />
-              <stop offset="1" stop-color="#6b21a8" />
+              <stop offset="0" stop-color="#ff8a3d" />
+              <stop offset="1" stop-color="#e8361b" />
             </linearGradient>
           </defs>
           <g class="lf-boot-cat">
@@ -85,8 +85,8 @@
               <ellipse cx="82" cy="112" rx="10" ry="15" fill="#fff" />
               <ellipse cx="118" cy="112" rx="10" ry="15" fill="#fff" />
             </g>
-            <rect x="132" y="128" width="38" height="24" rx="12" fill="#e9d5ff" />
-            <circle cx="145" cy="140" r="5" fill="#6b21a8" />
+            <rect x="132" y="128" width="38" height="24" rx="12" fill="#ffe3d3" />
+            <circle cx="145" cy="140" r="5" fill="#e8361b" />
           </g>
         </svg>
         <div class="lf-boot-name">Luna Fin</div>

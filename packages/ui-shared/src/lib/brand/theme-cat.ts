@@ -14,16 +14,16 @@ let nextGradient = 0;
     <svg viewBox="30 4 160 166" [attr.width]="size()" [attr.height]="size()" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#A855F7" />
-          <stop offset="1" stop-color="#6B21A8" />
+          <stop offset="0" stop-color="#FF8A3D" />
+          <stop offset="1" stop-color="#E8361B" />
         </linearGradient>
       </defs>
       <path d="M50 90 C50 60 54 46 58 40 C64 46 76 58 86 66 L100 66 L100 90 Z" [attr.fill]="fill" />
       <path d="M100 90 L100 66 L114 66 C124 58 136 46 142 40 C146 46 150 60 150 90 Z" [attr.fill]="fill" />
       <rect x="42" y="64" width="116" height="98" rx="32" [attr.fill]="fill" />
       <ellipse cx="74" cy="84" rx="22" ry="8" fill="#fff" opacity="0.22" />
-      <rect x="132" y="128" width="38" height="24" rx="12" fill="#E9D5FF" />
-      <circle cx="145" cy="140" r="5" fill="#6B21A8" />
+      <rect x="132" y="128" width="38" height="24" rx="12" fill="#FFE3D3" />
+      <circle cx="145" cy="140" r="5" fill="#E8361B" />
 
       @if (mood() === 'light') {
         <!-- solzinho -->
@@ -55,13 +55,13 @@ let nextGradient = 0;
           fill="#312E81"
         />
         <path d="M84 30 l3 3 M112 24 l0 4 M134 34 l-3 3 M100 46 l3 2 M124 50 l-2 3" stroke="#FDE68A" stroke-width="3" stroke-linecap="round" />
-        <rect x="48" y="62" width="104" height="14" rx="7" fill="#E9D5FF" />
-        <circle cx="174" cy="66" r="9" fill="#E9D5FF" />
+        <rect x="48" y="62" width="104" height="14" rx="7" fill="#FFE3D3" />
+        <circle cx="174" cy="66" r="9" fill="#FFE3D3" />
         <!-- olhos fechados -->
         <path d="M72 112 Q82 120 92 112" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
         <path d="M108 112 Q118 120 128 112" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
         <!-- Zzz -->
-        <g class="lf-zzz" fill="#C4B5FD" font-family="inherit" font-weight="800">
+        <g class="lf-zzz" fill="#FFB089" font-family="inherit" font-weight="800">
           <text x="34" y="44" font-size="18">z</text>
           <text x="20" y="24" font-size="24" opacity="0.8" transform="translate(16 2)">Z</text>
         </g>
