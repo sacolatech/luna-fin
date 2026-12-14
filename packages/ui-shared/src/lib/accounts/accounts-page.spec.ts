@@ -1,3 +1,4 @@
+import { invoiceDueDate, todayIso } from '@gefinc/utils';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -66,6 +67,8 @@ describe('AccountsPage', () => {
     http.match((r) => r.method === 'GET' && r.url === `${API}/balances`).forEach((r) => r.flush(noBalances));
     // Caixinhas também têm carga própria; sem caixinha a tela fica como antes.
     http.match((r) => r.method === 'GET' && r.url === `${API}/savings-boxes`).forEach((r) => r.flush([]));
+    // Fatura atual dos cartões: sem resposta, o cartão mostra o traço como antes.
+    http.match((r) => r.method === 'GET' && r.url === `${API}/invoices/projection`).forEach((r) => r.flush({ months: [], cards: [] }));
     http.verify();
   });
 
@@ -535,6 +538,32 @@ describe('AccountsPage', () => {
       expect(cells[2].textContent).toContain('-R$ 200,00');
       expect(cells[2].querySelector('.financial-value')?.className).toContain('text-gefinc-danger');
       expect(cells[2].querySelector('svg')).not.toBeNull();
+    });
+
+    it('o cartão de crédito mostra a fatura atual e, se houver, a fechada que falta pagar', () => {
+      const { el, fixture, http, expectList, expectBalances } = setup();
+      expectList(false).flush([itau, nubank, carteira]);
+      expectBalances().flush(withBalances);
+      const due = invoiceDueDate(todayIso(), nubank.closingDay, nubank.dueDay);
+      const open = due.slice(0, 7);
+      const [y, m] = open.split('-').map(Number);
+      const prevDate = new Date(Date.UTC(y, m - 2, 1));
+      const prev = `${prevDate.getUTCFullYear()}-${String(prevDate.getUTCMonth() + 1).padStart(2, '0')}`;
+      const request = http.expectOne((r) => r.method === 'GET' && r.url === `${API}/invoices/projection`);
+      expect(request.request.params.get('from')).toBe(prev);
+      request.flush({
+        months: [prev, open],
+        cards: [{ accountId: nubank.id, name: 'Beta', totalCommitted: '0', invoices: [
+          { month: prev, total: '150.00', remaining: '150.00' },
+          { month: open, total: '489.90', remaining: '489.90' },
+        ] }],
+      });
+      fixture.detectChanges();
+
+      const cell = balanceCells(el)[1];
+      expect(cell.querySelector('[data-testid=card-invoice]')?.textContent).toContain('R$ 489,90');
+      expect(cell.textContent).toContain('fatura atual');
+      expect(cell.querySelector('[data-testid=card-invoice-closed]')?.textContent).toContain('R$ 150,00');
     });
 
     it('no celular cada conta tem o saldo atual no cartão; o cartão de crédito não mostra saldo', () => {

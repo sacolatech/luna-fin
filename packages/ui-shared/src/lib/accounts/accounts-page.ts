@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ERROR_CODES, type Account, type AccountUsage, type HolderType, type SavingsBox } from '@gefinc/core-models';
-import { formatBRL, toCents } from '@gefinc/utils';
+import { formatBRL, invoiceDueDate, toCents, todayIso } from '@gefinc/utils';
 import { ActionMenu, type ActionMenuItem } from '../action-menu/action-menu';
-import { AccountsApi, BalancesApi, SavingsBoxesApi, DATA_FRESHNESS, NoticeService, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
+import { AccountsApi, BalancesApi, InvoicesApi, SavingsBoxesApi, DATA_FRESHNESS, NoticeService, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
 import { BalanceValue } from '../balances/balance-value';
 import { ConfirmDialog } from '../layout/confirm-dialog';
 import { Sheet } from '../layout/sheet';
@@ -122,6 +122,20 @@ import { blockedAccountMessage } from './account-usage';
                   <ng-container *ngTemplateOutlet="boxesTpl; context: { $implicit: account }" />
                 }
               }
+              @if (invoiceOf(account); as inv) {
+                <div class="mt-2 border-t border-gefinc-border pt-2" data-testid="card-invoice">
+                  <p class="flex items-center justify-between gap-3">
+                    <span class="text-caption text-gefinc-muted">Fatura atual · vence {{ inv.due }}</span>
+                    <span class="financial-value font-semibold">{{ money(inv.open) }}</span>
+                  </p>
+                  @if (inv.closed) {
+                    <p class="mt-1 flex items-center justify-between gap-3 text-caption" data-testid="card-invoice-closed">
+                      <span class="text-gefinc-warning">Fatura fechada a pagar</span>
+                      <span class="font-semibold text-gefinc-warning">{{ money(inv.closed) }}</span>
+                    </p>
+                  }
+                </div>
+              }
               <div class="mt-2 flex items-center justify-end gap-2 border-t border-gefinc-border pt-2">
                 @if (canCreateBox(account) && boxesOf(account).length === 0) {
                   <button type="button" class="gef-hit-area mr-auto inline-flex items-center gap-1 text-caption font-semibold text-gefinc-primary" data-testid="create-box" (click)="startCreateBox(account)">
@@ -154,7 +168,15 @@ import { blockedAccountMessage } from './account-usage';
                   <td class="px-4 py-3">{{ labels[account.type] }}</td>
                   <td class="px-4 py-3 text-right" data-testid="account-balance">
                     @if (!hasBalance(account)) {
-                      <span class="text-gefinc-muted">—</span>
+                      @if (invoiceOf(account); as inv) {
+                        <span class="block font-semibold" data-testid="card-invoice">{{ money(inv.open) }}</span>
+                        <span class="block text-caption text-gefinc-muted">fatura atual</span>
+                        @if (inv.closed) {
+                          <span class="block text-caption text-gefinc-warning" data-testid="card-invoice-closed">+ {{ money(inv.closed) }} fechada a pagar</span>
+                        }
+                      } @else {
+                        <span class="text-gefinc-muted">—</span>
+                      }
                     } @else if (balanceOf(account); as value) {
                       <gef-balance-value [value]="value" />
                     } @else {
@@ -461,6 +483,53 @@ export class AccountsPage implements OnInit {
     });
   }
 
+  /**
+   * Fatura dos cartões de crédito ativos: a atual (onde entra uma compra feita hoje) e, se houver, a anterior já
+   * fechada que ainda falta pagar. Vem da projeção de faturas (uma chamada para todos os cartões).
+   */
+  protected readonly invoices = signal<Map<number, { open: string; closed: string | null; due: string }>>(new Map());
+  private readonly invoicesApi = inject(InvoicesApi);
+
+  private static shiftMonth(month: string, delta: number): string {
+    const [y, m] = month.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  }
+
+  protected loadInvoices(list: Account[]): void {
+    const today = todayIso();
+    const cards = list
+      .filter((a) => a.type === 'CREDIT_CARD' && a.active && a.closingDay && a.dueDay)
+      .map((a) => ({ account: a, dueDate: invoiceDueDate(today, a.closingDay!, a.dueDay!) }));
+    if (cards.length === 0) {
+      this.invoices.set(new Map());
+      return;
+    }
+    const months = cards.map((c) => c.dueDate.slice(0, 7)).sort();
+    const from = AccountsPage.shiftMonth(months[0], -1);
+    const span = 2 + (months[months.length - 1] > months[0] ? 1 : 0);
+    this.invoicesApi.projection(from, span).subscribe({
+      next: (projection) => {
+        const map = new Map<number, { open: string; closed: string | null; due: string }>();
+        for (const { account, dueDate } of cards) {
+          const found = projection.cards.find((c) => c.accountId === account.id);
+          if (!found) continue;
+          const openMonth = dueDate.slice(0, 7);
+          const open = found.invoices.find((i) => i.month === openMonth)?.remaining ?? '0.00';
+          const prev = found.invoices.find((i) => i.month === AccountsPage.shiftMonth(openMonth, -1))?.remaining;
+          const [, m, d] = dueDate.split('-');
+          map.set(account.id, { open, closed: prev && toCents(prev) > 0n ? prev : null, due: `${d}/${m}` });
+        }
+        this.invoices.set(map);
+      },
+      error: () => this.invoices.set(new Map()),
+    });
+  }
+
+  protected invoiceOf(account: Account) {
+    return this.invoices().get(account.id) ?? null;
+  }
+
   protected loadBoxes(): void {
     this.boxesApi.list().subscribe({ next: (list) => this.boxes.set(list), error: () => undefined });
   }
@@ -570,6 +639,7 @@ export class AccountsPage implements OnInit {
     this.api.list(this.showInactive()).subscribe({
       next: (list) => {
         this.accounts.set(list);
+        this.loadInvoices(list);
         this.staleAt.set(this.freshness());
         this.loading.set(false);
       },
