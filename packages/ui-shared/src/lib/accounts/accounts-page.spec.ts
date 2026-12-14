@@ -60,6 +60,21 @@ function type(el: HTMLElement, selector: string, value: string) {
   input.dispatchEvent(new Event('input'));
 }
 
+/** Abre a página de uma conta pela lista e, se pedido, a aba de cartões. */
+function openAccount(el: HTMLElement, fixture: { detectChanges(): void }, name: string, tab?: 'cards') {
+  const button = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-testid="open-account"]')).find((b) => b.textContent?.includes(name));
+  if (!button) throw new Error(`Conta ${name} não está na lista`);
+  button.click();
+  fixture.detectChanges();
+  if (tab === 'cards') {
+    const radio = Array.from(el.querySelectorAll<HTMLInputElement>('[data-testid="account-tabs"] input')).find((i) =>
+      i.closest('label')?.textContent?.includes('Cartões'),
+    );
+    radio!.click();
+    fixture.detectChanges();
+  }
+}
+
 describe('AccountsPage', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
@@ -374,9 +389,16 @@ describe('AccountsPage', () => {
 
     const holders = Array.from(el.querySelectorAll('[data-holder]')).map((h) => h.textContent?.trim());
     expect(holders).toEqual(expect.arrayContaining(['PF', 'PJ']));
-    expect(el.querySelectorAll('tbody gef-account-badge svg').length).toBe(4);
-    const row = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Beta')) as HTMLElement;
-    expect(row.textContent).toContain('Alfa pessoal');
+    // O cartão Beta é do banco Alfa pessoal: fica dentro da página do banco, não na lista.
+    const tiles = Array.from(el.querySelectorAll('[data-testid="account-card"]'));
+    expect(tiles.map((t) => t.querySelector('[data-name]')?.textContent?.trim())).toEqual(['Alfa pessoal', 'Gama empresa', 'Carteira']);
+    expect(el.querySelectorAll('[data-testid="account-card"] gef-account-badge svg').length).toBe(3);
+    expect(tiles[0].querySelector('[data-testid="account-summary"]')?.textContent).toContain('1 cartão');
+
+    openAccount(el, fixture, 'Alfa pessoal', 'cards');
+    const card = el.querySelector('[data-testid="bank-card"]') as HTMLElement;
+    expect(card.textContent).toContain('Beta');
+    expect(card.textContent).toContain('Fecha dia 10');
   });
 
   it('filtra por pessoa física, pessoa jurídica ou todas', async () => {
@@ -392,14 +414,14 @@ describe('AccountsPage', () => {
       radio.click();
       fixture.detectChanges();
     };
-    const names = () => Array.from(el.querySelectorAll('tbody [data-name]')).map((n) => n.textContent?.trim());
+    const names = () => Array.from(el.querySelectorAll('[data-testid="account-card"] [data-name]')).map((n) => n.textContent?.trim());
 
     choose('Pessoa jurídica');
     expect(names()).toEqual(['Gama empresa']);
     choose('Pessoa física');
-    expect(names()).toEqual(['Alfa pessoal', 'Beta']);
+    expect(names()).toEqual(['Alfa pessoal']);
     choose('Todas');
-    expect(names()).toHaveLength(3);
+    expect(names()).toHaveLength(2);
   });
 
   it('esconde o filtro quando só existe um tipo de titular', async () => {
@@ -501,13 +523,68 @@ describe('AccountsPage', () => {
     });
   });
 
-  it('no desktop continua com a tabela', async () => {
+  it('no computador a lista também é de cartões (sem tabela)', async () => {
     const { el, fixture, expectList } = setup(false);
     expectList(false).flush([nubank]);
     fixture.detectChanges();
 
-    expect(el.querySelector('table')).not.toBeNull();
-    expect(el.querySelector('[data-testid="account-card"]')).toBeNull();
+    expect(el.querySelector('table')).toBeNull();
+    expect(el.querySelector('[data-testid="account-card"]')).not.toBeNull();
+  });
+
+  describe('página da conta', () => {
+    const box = { id: 31, accountId: 7, name: 'Viagem', balance: '300.00', goalAmount: null, goalDate: null, active: true, version: 0 };
+
+    it('a lista é enxuta: caixinhas e cartões ficam dentro da conta, com o resumo no cartão da lista', () => {
+      const { el, fixture, http, expectList } = setup(true);
+      expectList(false).flush([itau, nubank, carteira]);
+      http.expectOne((r) => r.method === 'GET' && r.url === `${API}/savings-boxes`).flush([box]);
+      fixture.detectChanges();
+
+      expect(el.querySelector('[data-testid="savings-box"]')).toBeNull();
+      const summary = el.querySelector('[data-testid="account-summary"]')?.textContent ?? '';
+      expect(summary).toContain('1 caixinha');
+      expect(summary).toContain('R$ 300,00');
+      expect(summary).toContain('1 cartão');
+
+      openAccount(el, fixture, 'Alfa pessoal');
+      expect(el.querySelector('[data-testid="account-detail"]')).not.toBeNull();
+      expect(el.querySelector('[data-testid="account-list"]')).toBeNull();
+      expect(el.querySelectorAll('[data-testid="savings-box"]')).toHaveLength(1);
+      expect(el.querySelector('[data-testid="account-saved"]')).toBeNull();
+
+      (el.querySelector('[data-testid="back-to-accounts"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el.querySelector('[data-testid="account-list"]')).not.toBeNull();
+    });
+
+    it('a aba Cartões lista os cartões do banco e Adicionar cartão abre o formulário já como cartão desse banco', () => {
+      const { el, fixture, expectList } = setup(true);
+      expectList(false).flush([itau, nubank, carteira]);
+      fixture.detectChanges();
+
+      openAccount(el, fixture, 'Alfa pessoal', 'cards');
+      expect(el.querySelectorAll('[data-testid="bank-card"]')).toHaveLength(1);
+      (el.querySelector('[data-testid="add-card"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const sheet = document.body.querySelector('[role="dialog"]') ?? el;
+      expect(sheet.textContent).toContain('Novo cartão de crédito');
+      expect((sheet.querySelector('#name') as HTMLInputElement).value).toBe('Cartão Alfa pessoal');
+      expect(sheet.textContent).toContain('Cartão de crédito');
+    });
+
+    it('dinheiro em espécie abre a página sem a aba de cartões; cartão de crédito não abre página', () => {
+      const { el, fixture, expectList } = setup(true);
+      expectList(false).flush([nubank, carteira]);
+      fixture.detectChanges();
+
+      const opens = Array.from(el.querySelectorAll('[data-testid="open-account"]')).map((b) => b.textContent?.trim());
+      expect(opens).toEqual([expect.stringContaining('Carteira')]);
+      openAccount(el, fixture, 'Carteira');
+      expect(el.querySelector('[data-testid="account-tabs"]')).toBeNull();
+      expect(el.querySelector('[data-testid="detail-new-card"]')).toBeNull();
+    });
   });
 
   it('ao editar um cartão avisa que só as ocorrências fixas pendentes e futuras são recalculadas (FR-006)', async () => {
@@ -531,13 +608,13 @@ describe('AccountsPage', () => {
       fixture.detectChanges();
 
       const cells = balanceCells(el);
-      expect(cells).toHaveLength(3);
+      // O cartão (Beta) fica dentro do banco: só as duas contas com saldo têm o valor na lista.
+      expect(cells).toHaveLength(2);
       expect(cells[0].textContent).toContain('R$ 1.500,00');
       expect(cells[0].querySelector('.financial-value')?.className).toContain('text-gefinc-primary');
-      expect(cells[1].textContent?.trim()).toBe('—');
-      expect(cells[2].textContent).toContain('-R$ 200,00');
-      expect(cells[2].querySelector('.financial-value')?.className).toContain('text-gefinc-danger');
-      expect(cells[2].querySelector('svg')).not.toBeNull();
+      expect(cells[1].textContent).toContain('-R$ 200,00');
+      expect(cells[1].querySelector('.financial-value')?.className).toContain('text-gefinc-danger');
+      expect(cells[1].querySelector('svg')).not.toBeNull();
     });
 
     it('o cartão de crédito mostra a fatura atual e, se houver, a fechada que falta pagar', () => {
@@ -560,10 +637,11 @@ describe('AccountsPage', () => {
       });
       fixture.detectChanges();
 
-      const cell = balanceCells(el)[1];
-      expect(cell.querySelector('[data-testid=card-invoice]')?.textContent).toContain('R$ 489,90');
-      expect(cell.textContent).toContain('fatura atual');
-      expect(cell.querySelector('[data-testid=card-invoice-closed]')?.textContent).toContain('R$ 150,00');
+      openAccount(el, fixture, 'Alfa pessoal', 'cards');
+      const card = el.querySelector('[data-testid="bank-card"]') as HTMLElement;
+      expect(card.querySelector('[data-testid=card-invoice]')?.textContent).toContain('R$ 489,90');
+      expect(card.textContent).toContain('Fatura atual');
+      expect(card.querySelector('[data-testid=card-invoice-closed]')?.textContent).toContain('R$ 150,00');
     });
 
     it('no celular cada conta tem o saldo atual no cartão; o cartão de crédito não mostra saldo', () => {
@@ -573,10 +651,10 @@ describe('AccountsPage', () => {
       fixture.detectChanges();
 
       const cards = Array.from(el.querySelectorAll('[data-testid="account-card"]'));
+      expect(cards).toHaveLength(2);
       expect(cards[0].textContent).toContain('Saldo atual');
       expect(cards[0].textContent).toContain('R$ 1.500,00');
-      expect(cards[1].textContent).not.toContain('Saldo atual');
-      expect(cards[2].textContent).toContain('-R$ 200,00');
+      expect(cards[1].textContent).toContain('-R$ 200,00');
     });
 
     it('a lista de contas aparece antes dos saldos chegarem', () => {
@@ -599,7 +677,7 @@ describe('AccountsPage', () => {
 
       expect(el.textContent).toContain('Alfa pessoal');
       expect(el.querySelector('[data-testid="balances-error"]')?.textContent).toContain('Não foi possível carregar os saldos');
-      expect(balanceCells(el)[0].textContent?.trim()).toBe('—');
+      expect(balanceCells(el)[0].querySelector('[data-testid="balance-pending"]')?.textContent?.trim()).toBe('—');
 
       (el.querySelector('[data-testid="balances-error"] button') as HTMLButtonElement).click();
       http.expectOne((r) => r.url === `${API}/balances`).flush(withBalances);
@@ -743,8 +821,9 @@ describe('AccountsPage', () => {
 
       expect(actionMenuLabels(fixture, el, 'Alfa pessoal')).toContain('Transferir');
       expect(actionMenuLabels(fixture, el, 'Carteira')).toContain('Transferir');
-      expect(actionMenuLabels(fixture, el, 'Beta')).not.toContain('Transferir');
       expect(actionMenuLabels(fixture, el, 'Gama empresa')).not.toContain('Transferir');
+      openAccount(el, fixture, 'Alfa pessoal', 'cards');
+      expect(actionMenuLabels(fixture, el, 'Beta')).not.toContain('Transferir');
     });
 
     it('no celular a ação também aparece nos cartões das contas elegíveis', () => {
@@ -754,7 +833,7 @@ describe('AccountsPage', () => {
 
       expect(actionMenuLabels(fixture, el, 'Alfa pessoal')).toContain('Transferir');
       expect(actionMenuLabels(fixture, el, 'Carteira')).toContain('Transferir');
-      expect(actionMenuLabels(fixture, el, 'Beta')).not.toContain('Transferir');
+      expect(el.querySelector('[aria-label="Ações para Beta"]')).toBeNull();
     });
 
     it('crediário exibe rótulo Crediário, não mostra saldo nem ação Transferir', () => {
@@ -764,15 +843,16 @@ describe('AccountsPage', () => {
       expectBalances().flush(withBalances);
       fixture.detectChanges();
 
-      const row = Array.from(el.querySelectorAll('tbody tr')).find((tr) => tr.textContent?.includes('Casas Bahia')) as HTMLElement;
+      const row = Array.from(el.querySelectorAll('[data-testid="account-card"]')).find((tr) => tr.textContent?.includes('Casas Bahia')) as HTMLElement;
       expect(row.textContent).toContain('Crediário');
-      expect(row.querySelector('[data-testid="account-balance"]')?.textContent?.trim()).toBe('—');
+      expect(row.querySelector('[data-testid="account-balance"]')).toBeNull();
+      expect(row.querySelector('[data-testid="open-account"]')).toBeNull();
       expect(actionMenuLabels(fixture, el, 'Casas Bahia')).not.toContain('Transferir');
     });
   });
 
   describe('indicador Fora do Saldo Geral', () => {
-    it('na tabela exibe o selo apenas em conta ativa com includeInBalance=false e mantém o saldo real', () => {
+    it('na lista exibe o selo apenas em conta ativa com includeInBalance=false e mantém o saldo real', () => {
       const { el, fixture, expectList, expectBalances } = setup();
       expectList(false).flush([
         { ...itau, includeInBalance: false },
@@ -783,12 +863,12 @@ describe('AccountsPage', () => {
       expectBalances().flush(withBalances);
       fixture.detectChanges();
 
-      const row = (name: string) => Array.from(el.querySelectorAll('tbody tr')).find((tr) => tr.textContent?.includes(name)) as HTMLElement;
+      const row = (name: string) =>
+        Array.from(el.querySelectorAll('[data-testid="account-card"]')).find((tr) => tr.querySelector('[data-name]')?.textContent?.includes(name)) as HTMLElement;
       expect(row('Alfa pessoal').querySelector('[data-testid="excluded-from-balance"]')?.textContent).toContain('Fora do Saldo Geral');
       expect(row('Alfa pessoal').querySelector('[data-testid="account-balance"]')?.textContent).toContain('R$ 1.500,00');
       expect(row('Carteira').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
       expect(row('Gama empresa').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
-      expect(row('Beta').querySelector('[data-testid="excluded-from-balance"]')).toBeNull();
     });
 
     it('no celular exibe o selo no cartão da conta excluída do Saldo Geral e mantém o saldo real', () => {

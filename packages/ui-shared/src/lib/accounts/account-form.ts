@@ -250,6 +250,8 @@ export class AccountForm {
   readonly account = input<Account | null>(null);
   /** Contas bancárias disponíveis para vincular a um cartão. */
   readonly banks = input<Account[]>([]);
+  /** Cadastro de cartão a partir da página de um banco: o tipo já vem como cartão e a conta, esse banco. */
+  readonly cardFor = input<Account | null>(null);
   /** Muda para recomeçar o formulário do zero (ex.: atalho para cadastrar a conta bancária). */
   readonly resetToken = input(0);
   readonly saved = output<void>();
@@ -310,6 +312,7 @@ export class AccountForm {
   constructor() {
     effect(() => {
       const account = this.account();
+      const bank = account ? null : this.cardFor();
       this.resetToken();
       const opening = openingToField(account?.openingBalance);
       this.submitted.set(false);
@@ -327,8 +330,11 @@ export class AccountForm {
         closingDay: account?.closingDay ?? null,
         dueDay: account?.dueDay ?? null,
       });
-      // O tipo não muda depois do cadastro.
-      if (account) {
+      if (bank) {
+        this.form.patchValue({ type: 'CREDIT_CARD', holderType: null, bankAccountId: bank.id, name: `Cartão ${bank.name}` });
+      }
+      // O tipo não muda depois do cadastro (nem no cartão criado pela página do banco).
+      if (account || bank) {
         this.form.controls.type.disable();
       } else {
         this.form.controls.type.enable();

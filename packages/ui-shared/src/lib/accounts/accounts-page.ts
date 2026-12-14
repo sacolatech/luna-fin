@@ -1,10 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { ERROR_CODES, type Account, type AccountUsage, type HolderType, type SavingsBox } from '@gefinc/core-models';
-import { formatBRL, invoiceDueDate, toCents, todayIso } from '@gefinc/utils';
+import { formatBRL, fromCents, invoiceDueDate, toCents, todayIso } from '@gefinc/utils';
 import { ActionMenu, type ActionMenuItem } from '../action-menu/action-menu';
 import { AccountsApi, BalancesApi, InvoicesApi, SavingsBoxesApi, DATA_FRESHNESS, NoticeService, formatSyncedAt, isOfflineProblem, messageFor, toProblem } from '../api';
 import { BalanceValue } from '../balances/balance-value';
+import { Icon } from '../icons/icon';
 import { ConfirmDialog } from '../layout/confirm-dialog';
 import { Sheet } from '../layout/sheet';
 import { EmptyView, ErrorView, LoadingView } from '../state-views/state-views';
@@ -20,9 +24,142 @@ import { blockedAccountMessage } from './account-usage';
 /** Cadastro de contas bancárias, dinheiro e cartões de crédito (FR-011 a FR-013). */
 @Component({
   selector: 'gef-accounts-page',
-  imports: [AccountBadge, AccountForm, ActionMenu, BalanceValue, ConfirmDialog, EmptyView, ErrorView, LoadingView, NgTemplateOutlet, SavingsBoxForm, SavingsBoxList, Sheet, TransferForm],
+  imports: [AccountBadge, AccountForm, ActionMenu, BalanceValue, ConfirmDialog, EmptyView, ErrorView, Icon, LoadingView, NgTemplateOutlet, SavingsBoxForm, SavingsBoxList, Sheet, TransferForm],
   template: `
     <section class="space-y-4">
+      @if (selected(); as acc) {
+        <div class="space-y-4" data-testid="account-detail">
+          <button
+            type="button"
+            class="gef-hit-area -ml-1 inline-flex items-center gap-1 text-body-base font-semibold text-gefinc-primary"
+            data-testid="back-to-accounts"
+            (click)="closeAccount()"
+          >
+            <gef-icon name="chevron-left" [size]="18" />Contas e cartões
+          </button>
+
+          @if (message(); as text) {
+            <p class="gef-alert-error" role="alert">{{ text }}</p>
+          }
+
+          <div class="gef-card p-4 sm:p-5" data-testid="account-hero">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h1 class="sr-only">{{ acc.name }}</h1>
+                <gef-account-badge [account]="acc" [showBank]="true" />
+                <p class="mt-1 text-caption text-gefinc-muted">
+                  {{ labels[acc.type] }}
+                  @if (!acc.active) {
+                    · Inativa
+                  }
+                </p>
+              </div>
+              <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: acc }" />
+            </div>
+            <div class="mt-4" data-testid="account-balance">
+              <p class="text-caption text-gefinc-muted">{{ boxesOf(acc).length > 0 ? 'Saldo livre na conta' : 'Saldo atual' }}</p>
+              @if (balanceOf(acc); as value) {
+                <gef-balance-value class="text-title-lg font-bold" [value]="value" />
+              } @else {
+                <span class="text-gefinc-muted" data-testid="balance-pending">{{ balancesLoading() ? 'Carregando…' : '—' }}</span>
+              }
+            </div>
+            @if (savedOf(acc); as total) {
+              <div class="mt-3 grid grid-cols-2 gap-3 border-t border-gefinc-border pt-3">
+                <p data-testid="account-saved">
+                  <span class="block text-caption text-gefinc-muted">Guardado em caixinhas</span>
+                  <span class="financial-value font-semibold text-gefinc-primary">{{ money(savedIn(acc)) }}</span>
+                </p>
+                <p data-testid="account-total">
+                  <span class="block text-caption text-gefinc-muted">Total no banco</span>
+                  <span class="financial-value font-semibold">{{ money(total) }}</span>
+                </p>
+              </div>
+            }
+            @if (excludedFromBalance(acc)) {
+              <span class="gef-badge mt-3 border-gefinc-border text-gefinc-muted" data-testid="excluded-from-balance">Fora do Saldo Geral</span>
+            }
+          </div>
+
+          @if (canTransferFrom(acc) || canCreateBox(acc) || canAddCard(acc)) {
+            <div class="grid grid-cols-3 gap-2 md:max-w-xl" data-testid="account-quick-actions">
+              @if (canTransferFrom(acc)) {
+                <button type="button" class="gef-btn-secondary flex h-auto flex-col items-center gap-1 px-1 py-3 text-caption" data-testid="detail-transfer" (click)="startTransfer(acc)">
+                  <gef-icon name="transfer" [size]="20" />Transferir
+                </button>
+              }
+              @if (canCreateBox(acc)) {
+                <button type="button" class="gef-btn-secondary flex h-auto flex-col items-center gap-1 px-1 py-3 text-caption" data-testid="detail-new-box" (click)="startCreateBox(acc)">
+                  <gef-icon name="piggy" [size]="20" />Nova caixinha
+                </button>
+              }
+              @if (canAddCard(acc)) {
+                <button type="button" class="gef-btn-secondary flex h-auto flex-col items-center gap-1 px-1 py-3 text-caption" data-testid="detail-new-card" (click)="startCreateCard(acc)">
+                  <gef-icon name="card" [size]="20" />Novo cartão
+                </button>
+              }
+            </div>
+          }
+
+          @if (acc.type === 'CHECKING') {
+            <div class="flex gap-2 md:max-w-xl" role="radiogroup" aria-label="O que ver nesta conta" data-testid="account-tabs">
+              <label class="gef-segment">
+                <input type="radio" name="accountTab" [checked]="tab() === 'boxes'" (change)="tab.set('boxes')" />
+                <gef-icon name="piggy" [size]="16" /><span>Caixinhas ({{ boxesOf(acc).length }})</span>
+              </label>
+              <label class="gef-segment">
+                <input type="radio" name="accountTab" [checked]="tab() === 'cards'" (change)="tab.set('cards')" />
+                <gef-icon name="card" [size]="16" /><span>Cartões ({{ cardsOf(acc).length }})</span>
+              </label>
+            </div>
+          }
+
+          @if (tab() === 'cards' && acc.type === 'CHECKING') {
+            <section aria-label="Cartões de crédito" data-testid="bank-cards">
+              @if (cardsOf(acc).length > 0) {
+                <ul class="grid gap-2 md:grid-cols-2">
+                  @for (card of cardsOf(acc); track card.id) {
+                    <li class="gef-card p-4" data-testid="bank-card">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <gef-account-badge [account]="card" />
+                          <p class="mt-1 text-caption text-gefinc-muted">
+                            Fecha dia {{ card.closingDay }} · vence dia {{ card.dueDay }}
+                            @if (!card.active) {
+                              · Inativo
+                            }
+                          </p>
+                        </div>
+                        <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: card }" />
+                      </div>
+                      <ng-container *ngTemplateOutlet="invoiceTpl; context: { $implicit: card }" />
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="gef-card p-4 text-caption text-gefinc-muted" data-testid="no-cards">
+                  Nenhum cartão de crédito neste banco. Adicione o cartão para acompanhar a fatura, o fechamento e o vencimento.
+                </p>
+              }
+              @if (canAddCard(acc)) {
+                <button type="button" class="gef-hit-area mt-3 inline-flex items-center gap-1 text-body-base font-semibold text-gefinc-primary" data-testid="add-card" (click)="startCreateCard(acc)">
+                  <gef-icon name="plus" [size]="16" />Adicionar cartão de crédito
+                </button>
+              }
+            </section>
+          } @else {
+            <gef-savings-box-list
+              [wide]="true"
+              [boxes]="boxesOf(acc)"
+              [accountName]="acc.name"
+              [canCreate]="canCreateBox(acc)"
+              [canMove]="acc.active"
+              (create)="startCreateBox(acc)"
+              (action)="onBoxAction($event.box, $event.action)"
+            />
+          }
+        </div>
+      } @else {
       <header class="space-y-3">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 class="text-title-lg font-bold">Contas e cartões</h1>
@@ -86,159 +223,103 @@ import { blockedAccountMessage } from './account-usage';
         >
           <button type="button" class="gef-btn-secondary" (click)="startCreate()">Nova conta</button>
         </gef-empty>
-      } @else if (cardList()) {
-        <ul class="space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0">
-          @for (account of visible(); track account.id) {
-            <li data-testid="account-card" class="gef-card p-4">
+      } @else {
+        <ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-testid="account-list">
+          @for (account of listed(); track account.id) {
+            <li
+              data-testid="account-card"
+              class="gef-card relative flex flex-col p-4 transition-colors"
+              [class.hover:border-gefinc-primary]="openable(account)"
+              [class.opacity-70]="!account.active"
+            >
               <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <gef-account-badge [account]="account" [showBank]="true" />
-                  <p class="mt-1 text-caption text-gefinc-muted">
-                    {{ labels[account.type] }}
-                    @if (account.closingDay) {
-                      · Fecha dia {{ account.closingDay }} · vence dia {{ account.dueDay }}
-                    }
-                  </p>
-                </div>
-                <div class="flex flex-col items-end gap-1">
-                  <span [class]="account.active ? 'text-gefinc-primary' : 'text-gefinc-muted'">
-                    {{ account.active ? 'Ativa' : 'Inativa' }}
-                  </span>
-                  @if (excludedFromBalance(account)) {
-                    <span class="gef-badge border-gefinc-border text-gefinc-muted" data-testid="excluded-from-balance">Fora do Saldo Geral</span>
+                @if (openable(account)) {
+                  <button
+                    type="button"
+                    class="min-w-0 flex-1 text-left after:absolute after:inset-0 after:rounded-[inherit] after:content-['']"
+                    data-testid="open-account"
+                    [attr.aria-label]="'Abrir ' + account.name"
+                    (click)="openAccount(account)"
+                  >
+                    <gef-account-badge [account]="account" [showBank]="true" />
+                  </button>
+                } @else {
+                  <div class="min-w-0 flex-1"><gef-account-badge [account]="account" [showBank]="true" /></div>
+                }
+                <div class="relative z-10 flex items-center gap-1">
+                  @if (!account.active) {
+                    <span class="gef-badge border-gefinc-border text-gefinc-muted">Inativa</span>
                   }
+                  <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: account }" />
                 </div>
               </div>
+              <p class="mt-1 text-caption text-gefinc-muted">
+                {{ labels[account.type] }}
+                @if (account.closingDay) {
+                  · Fecha dia {{ account.closingDay }} · vence dia {{ account.dueDay }}
+                }
+              </p>
               @if (hasBalance(account)) {
-                <p class="mt-2 flex items-center justify-between gap-3 border-t border-gefinc-border pt-2" data-testid="account-balance">
+                <p class="mt-3 flex items-end justify-between gap-3" data-testid="account-balance">
                   <span class="text-caption text-gefinc-muted">{{ boxesOf(account).length > 0 ? 'Saldo livre' : 'Saldo atual' }}</span>
                   @if (balanceOf(account); as value) {
-                    <gef-balance-value [value]="value" />
+                    <gef-balance-value class="text-body-lg font-bold" [value]="value" />
                   } @else {
                     <span class="text-gefinc-muted" data-testid="balance-pending">{{ balancesLoading() ? 'Carregando…' : '—' }}</span>
                   }
                 </p>
-                @if (boxesOf(account).length > 0) {
-                  <ng-container *ngTemplateOutlet="boxesTpl; context: { $implicit: account }" />
+                @if (excludedFromBalance(account)) {
+                  <span class="gef-badge mt-2 self-start border-gefinc-border text-gefinc-muted" data-testid="excluded-from-balance">Fora do Saldo Geral</span>
                 }
               }
-              @if (invoiceOf(account); as inv) {
-                <div class="mt-2 border-t border-gefinc-border pt-2" data-testid="card-invoice">
-                  <p class="flex items-center justify-between gap-3">
-                    <span class="text-caption text-gefinc-muted">Fatura atual · vence {{ inv.due }}</span>
-                    <span class="financial-value font-semibold">{{ money(inv.open) }}</span>
-                  </p>
-                  @if (inv.closed) {
-                    <p
-                      class="mt-1 flex items-center justify-between gap-3 text-caption"
-                      [class]="inv.overdue ? 'text-gefinc-danger' : 'text-gefinc-warning'"
-                      data-testid="card-invoice-closed"
-                    >
-                      <span>{{ inv.overdue ? 'Fatura vencida' : 'Fatura fechada a pagar' }}</span>
-                      <span class="font-semibold">{{ money(inv.closed) }}</span>
-                    </p>
+              <ng-container *ngTemplateOutlet="invoiceTpl; context: { $implicit: account }" />
+              @if (openable(account)) {
+                <div class="mt-3 flex items-center gap-3 border-t border-gefinc-border pt-2 text-caption text-gefinc-muted" data-testid="account-summary">
+                  <span class="inline-flex min-w-0 items-center gap-1">
+                    <gef-icon name="piggy" [size]="14" />
+                    @if (boxesOf(account).length > 0) {
+                      {{ boxesOf(account).length }} {{ boxesOf(account).length === 1 ? 'caixinha' : 'caixinhas' }} · {{ money(savedIn(account)) }}
+                    } @else {
+                      Sem caixinhas
+                    }
+                  </span>
+                  @if (account.type === 'CHECKING') {
+                    <span class="inline-flex min-w-0 items-center gap-1">
+                      <gef-icon name="card" [size]="14" />
+                      @if (cardsOf(account).length > 0) {
+                        {{ cardsOf(account).length }} {{ cardsOf(account).length === 1 ? 'cartão' : 'cartões' }}
+                      } @else {
+                        Sem cartão
+                      }
+                    </span>
                   }
+                  <gef-icon class="ml-auto shrink-0 text-gefinc-primary" name="chevron-right" [size]="18" />
                 </div>
               }
-              <div class="mt-2 flex items-center justify-end gap-2 border-t border-gefinc-border pt-2">
-                @if (canCreateBox(account) && boxesOf(account).length === 0) {
-                  <button type="button" class="gef-hit-area mr-auto inline-flex items-center gap-1 text-caption font-semibold text-gefinc-primary" data-testid="create-box" (click)="startCreateBox(account)">
-                    <span aria-hidden="true">+</span> Nova caixinha
-                  </button>
-                }
-                <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: account }" />
-              </div>
             </li>
           }
         </ul>
-      } @else {
-        <div class="overflow-x-auto rounded-xl border border-gefinc-border">
-          <table class="w-full text-left text-body-base">
-            <thead class="bg-gefinc-surface text-caption uppercase text-gefinc-muted">
-              <tr>
-                <th class="px-4 py-3">Nome</th>
-                <th class="px-4 py-3">Tipo</th>
-                <th class="px-4 py-3 text-right">Saldo atual</th>
-                <th class="px-4 py-3">Fechamento</th>
-                <th class="px-4 py-3">Vencimento</th>
-                <th class="px-4 py-3">Situação</th>
-                <th class="px-4 py-3 text-right">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (account of visible(); track account.id) {
-                <tr class="border-t border-gefinc-border">
-                  <td class="max-w-72 px-4 py-3"><gef-account-badge [account]="account" [showBank]="true" /></td>
-                  <td class="px-4 py-3">{{ labels[account.type] }}</td>
-                  <td class="px-4 py-3 text-right" data-testid="account-balance">
-                    @if (!hasBalance(account)) {
-                      @if (invoiceOf(account); as inv) {
-                        <span class="block font-semibold" data-testid="card-invoice">{{ money(inv.open) }}</span>
-                        <span class="block text-caption text-gefinc-muted">fatura atual</span>
-                        @if (inv.closed) {
-                          <span
-                            class="block text-caption"
-                            [class]="inv.overdue ? 'block text-caption text-gefinc-danger' : 'block text-caption text-gefinc-warning'"
-                            data-testid="card-invoice-closed"
-                          >+ {{ money(inv.closed) }} {{ inv.overdue ? 'vencida' : 'fechada a pagar' }}</span>
-                        }
-                      } @else {
-                        <span class="text-gefinc-muted">—</span>
-                      }
-                    } @else if (balanceOf(account); as value) {
-                      <gef-balance-value [value]="value" />
-                    } @else {
-                      <span class="text-gefinc-muted" data-testid="balance-pending">{{ balancesLoading() ? 'Carregando…' : '—' }}</span>
-                    }
-                  </td>
-                  <td class="px-4 py-3">{{ account.closingDay ? 'dia ' + account.closingDay : '—' }}</td>
-                  <td class="px-4 py-3">{{ account.dueDay ? 'dia ' + account.dueDay : '—' }}</td>
-                  <td class="px-4 py-3">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      @if (account.active) {
-                        <span class="text-gefinc-primary">Ativa</span>
-                      } @else {
-                        <span class="text-gefinc-muted">Inativa</span>
-                      }
-                      @if (excludedFromBalance(account)) {
-                        <span class="gef-badge border-gefinc-border text-gefinc-muted" data-testid="excluded-from-balance">Fora do Saldo Geral</span>
-                      }
-                    </div>
-                  </td>
-                  <td class="px-4 py-2"><div class="flex justify-end">
-                    <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: account }" />
-                  </div></td>
-                </tr>
-                @if (hasBalance(account) && boxesOf(account).length > 0) {
-                  <tr class="bg-gefinc-primary/[0.02]" data-testid="boxes-row">
-                    <td colspan="7" class="px-4 pb-4 pt-1">
-                      <ng-container *ngTemplateOutlet="boxesTpl; context: { $implicit: account }" />
-                    </td>
-                  </tr>
-                }
-              }
-            </tbody>
-          </table>
-        </div>
       }
-      <ng-template #boxesTpl let-account>
-        <div class="mt-2 border-t border-gefinc-border pt-2">
-          <gef-savings-box-list
-            [wide]="!cardList()"
-            [boxes]="boxesOf(account)"
-            [accountName]="account.name"
-            [canCreate]="canCreateBox(account)"
-            [canMove]="account.active"
-            (create)="startCreateBox(account)"
-            (action)="onBoxAction($event.box, $event.action)"
-          />
-          @if (savedOf(account); as total) {
-            <p class="mt-2 flex items-center justify-between gap-3 text-caption" data-testid="account-total">
-              <span class="text-gefinc-muted">Total no banco (livre + caixinhas)</span>
-              <span class="financial-value font-semibold">{{ money(total) }}</span>
+      }
+      <ng-template #invoiceTpl let-account>
+        @if (invoiceOf(account); as inv) {
+          <div class="mt-3 border-t border-gefinc-border pt-2" data-testid="card-invoice">
+            <p class="flex items-center justify-between gap-3">
+              <span class="text-caption text-gefinc-muted">Fatura atual · vence {{ inv.due }}</span>
+              <span class="financial-value font-semibold">{{ money(inv.open) }}</span>
             </p>
-          }
-        </div>
+            @if (inv.closed) {
+              <p
+                class="mt-1 flex items-center justify-between gap-3 text-caption"
+                [class]="inv.overdue ? 'text-gefinc-danger' : 'text-gefinc-warning'"
+                data-testid="card-invoice-closed"
+              >
+                <span>{{ inv.overdue ? 'Fatura vencida' : 'Fatura fechada a pagar' }}</span>
+                <span class="font-semibold">{{ money(inv.closed) }}</span>
+              </p>
+            }
+          </div>
+        }
       </ng-template>
       <ng-template #actionsTpl let-account>
         <gef-action-menu
@@ -249,10 +330,11 @@ import { blockedAccountMessage } from './account-usage';
         />
       </ng-template>
     </section>
-    <gef-sheet [heading]="editing() ? 'Editar conta' : 'Nova conta'" [open]="formOpen()" (closed)="closeForm()">
+    <gef-sheet [heading]="formHeading()" [open]="formOpen()" (closed)="closeForm()">
       @if (formOpen()) {
         <gef-account-form
           [account]="editing()"
+          [cardFor]="cardBank()"
           [banks]="banks()"
           [resetToken]="formKey()"
           (saved)="onSaved()"
@@ -346,10 +428,24 @@ export class AccountsPage implements OnInit {
   private readonly notices = inject(NoticeService);
   private readonly freshness = inject(DATA_FRESHNESS);
   protected readonly viewport = inject(Viewport);
-  /** Cartões no celular, no tablet e no notebook pequeno; tabela só em tela larga (1280 px ou mais). */
-  protected cardList(): boolean {
-    return this.viewport.compact() || (this.viewport.cards?.() ?? false);
-  }
+  private readonly router = inject(Router, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Conta aberta (a "página" da conta, como num app de banco); `null`: a lista de contas. */
+  protected readonly selectedId = signal<number | null>(null);
+  protected readonly selected = computed(() => {
+    const id = this.selectedId();
+    return id === null ? null : (this.accounts().find((a) => a.id === id && holdsBalance(a)) ?? null);
+  });
+  /** Aba da conta aberta: caixinhas ou cartões de crédito do banco. */
+  protected readonly tab = signal<'boxes' | 'cards'>('boxes');
+  /** A conta foi aberta por um toque nesta tela (então "voltar" é o voltar do navegador). */
+  private openedHere = false;
+  /** Banco do cartão sendo cadastrado pela página da conta. */
+  protected readonly cardBank = signal<Account | null>(null);
+  protected readonly formHeading = computed(() =>
+    this.editing() ? (this.editing()!.type === 'CREDIT_CARD' ? 'Editar cartão' : 'Editar conta') : this.cardBank() ? 'Novo cartão de crédito' : 'Nova conta',
+  );
 
   protected readonly labels = ACCOUNT_TYPE_LABELS;
   protected readonly accounts = signal<Account[]>([]);
@@ -420,6 +516,15 @@ export class AccountsPage implements OnInit {
     { value: 'PJ', label: HOLDER_LABELS.PJ },
   ];
 
+  /**
+   * O que aparece na lista: contas e cartões, menos os cartões de um banco que está na lista (esses ficam
+   * dentro da página do banco, na aba Cartões).
+   */
+  protected readonly listed = computed(() => {
+    const ids = new Set(this.accounts().filter((a) => a.type !== 'CREDIT_CARD').map((a) => a.id));
+    return this.visible().filter((a) => !(a.type === 'CREDIT_CARD' && a.bankAccountId && ids.has(a.bankAccountId)));
+  });
+
   /** Contas bancárias que um cartão pode usar. */
   protected readonly banks = computed(() => this.accounts().filter((a) => a.type === 'CHECKING'));
   /** Transferir exige ao menos duas contas bancárias ou de dinheiro ativas (cartão nunca participa). */
@@ -446,7 +551,85 @@ export class AccountsPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.readSelection(this.router?.url ?? '');
+    this.router?.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((e) => this.readSelection(e.urlAfterRedirects));
     this.load();
+  }
+
+  /** A conta aberta vem do endereço (`?conta=ID`): o voltar do celular e do navegador fecha a conta. */
+  private readSelection(url: string): void {
+    if (!this.router || !url) return;
+    const raw = this.router.parseUrl(url).queryParams['conta'];
+    const id = raw ? Number(raw) : null;
+    if (id !== this.selectedId()) {
+      this.selectedId.set(Number.isInteger(id) ? id : null);
+      this.tab.set('boxes');
+      if (id === null) this.openedHere = false;
+    }
+  }
+
+  private writeSelection(id: number | null, replace = false): void {
+    if (!this.router) return;
+    const tree = this.router.parseUrl(this.router.url);
+    const params = { ...tree.queryParams };
+    if (id === null) delete params['conta'];
+    else params['conta'] = String(id);
+    tree.queryParams = params;
+    this.router.navigateByUrl(tree, { replaceUrl: replace }).catch(() => undefined);
+  }
+
+  /** Só conta bancária e dinheiro têm página (saldo, caixinhas e cartões); cartão e crediário ficam na lista. */
+  protected openable(account: Account): boolean {
+    return holdsBalance(account);
+  }
+
+  protected openAccount(account: Account): void {
+    this.message.set(null);
+    this.selectedId.set(account.id);
+    this.tab.set('boxes');
+    this.openedHere = true;
+    this.writeSelection(account.id);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: 0 });
+      } catch {
+        /* jsdom */
+      }
+    }
+  }
+
+  protected closeAccount(): void {
+    this.message.set(null);
+    this.selectedId.set(null);
+    if (this.openedHere && typeof history !== 'undefined' && history.length > 1 && this.router) {
+      this.openedHere = false;
+      history.back();
+    } else {
+      this.writeSelection(null, true);
+    }
+  }
+
+  /** Cartão novo só em conta bancária ativa. */
+  protected canAddCard(account: Account): boolean {
+    return account.type === 'CHECKING' && account.active;
+  }
+
+  /** Soma das caixinhas da conta. */
+  protected savedIn(account: Account): string {
+    const total = this.boxesOf(account).reduce((sum, b) => sum + toCents(b.balance), 0n);
+    return fromCents(total);
+  }
+
+  protected startCreateCard(bank: Account): void {
+    this.editing.set(null);
+    this.cardBank.set(bank);
+    this.formKey.update((k) => k + 1);
+    this.formOpen.set(true);
   }
 
   protected hasBalance(account: Account): boolean {
@@ -681,6 +864,7 @@ export class AccountsPage implements OnInit {
 
   protected startCreate(): void {
     this.editing.set(null);
+    this.cardBank.set(null);
     this.formKey.update((k) => k + 1);
     this.formOpen.set(true);
   }
@@ -691,6 +875,7 @@ export class AccountsPage implements OnInit {
   }
 
   protected startEdit(account: Account): void {
+    this.cardBank.set(null);
     this.editing.set(account);
     this.formOpen.set(true);
   }
@@ -698,13 +883,16 @@ export class AccountsPage implements OnInit {
   protected closeForm(): void {
     this.formOpen.set(false);
     this.editing.set(null);
+    this.cardBank.set(null);
   }
 
   protected onSaved(): void {
     const created = !this.editing();
+    const card = this.cardBank() !== null || this.editing()?.type === 'CREDIT_CARD';
     this.closeForm();
+    if (card && this.selected()) this.tab.set('cards');
     this.load();
-    this.notices.toast(created ? 'Conta cadastrada.' : 'Conta atualizada.');
+    this.notices.toast(card ? (created ? 'Cartão cadastrado.' : 'Cartão atualizado.') : created ? 'Conta cadastrada.' : 'Conta atualizada.');
   }
 
   /** A ação "Transferir" por conta só existe onde há com quem trocar saldo e a conta pode ser origem. */
@@ -719,6 +907,9 @@ export class AccountsPage implements OnInit {
     }
     if (this.canCreateBox(account)) {
       items.push({ id: 'box', label: 'Nova caixinha', icon: 'piggy' });
+    }
+    if (this.canAddCard(account)) {
+      items.push({ id: 'card', label: 'Novo cartão de crédito', icon: 'card' });
     }
     items.push({
       id: 'toggle',
@@ -739,6 +930,9 @@ export class AccountsPage implements OnInit {
         break;
       case 'box':
         this.startCreateBox(account);
+        break;
+      case 'card':
+        this.startCreateCard(account);
         break;
       case 'toggle':
         this.toggleActive(account);
