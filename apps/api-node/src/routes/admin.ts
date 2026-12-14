@@ -1,3 +1,4 @@
+import { regionOf } from '../brazil.js';
 import { Hono } from 'hono';
 import {
   auditDetail,
@@ -275,6 +276,10 @@ interface UserRow {
   id: number;
   email: string;
   name: string | null;
+  phone: string | null;
+  cep: string | null;
+  city: string | null;
+  state: string | null;
   created_at: Date;
   last_access_at: Date | null;
   role: Role;
@@ -286,7 +291,7 @@ interface UserRow {
   token_version: number;
 }
 
-const USER_COLUMNS = `id, email, name, created_at, last_access_at, role, suspended_at,
+const USER_COLUMNS = `id, email, name, phone, cep, city, state, created_at, last_access_at, role, suspended_at,
   deletion_requested_at, deletion_due_at, deletion_origin, deletion_request_id, token_version`;
 
 const isActive = (u: UserRow) => u.suspended_at === null && u.deletion_requested_at === null;
@@ -319,6 +324,8 @@ const STATUS_FILTERS: Record<string, string> = {
 
 const MATCH = (n: number) =>
   `(lower(unaccent(u.email)) LIKE '%' || replace(replace(replace(lower(unaccent($${n}::text)), '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' ESCAPE '\\'
+    OR lower(unaccent(coalesce(u.city, ''))) LIKE '%' || lower(unaccent($${n}::text)) || '%'
+    OR (regexp_replace($${n}::text, '\D', '', 'g') <> '' AND coalesce(u.phone, '') LIKE '%' || regexp_replace($${n}::text, '\D', '', 'g') || '%')
     OR lower(unaccent(coalesce(u.name, ''))) LIKE '%' || replace(replace(replace(lower(unaccent($${n}::text)), '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%' ESCAPE '\\')`;
 
 admin.get('/users', async (c) => {
@@ -364,7 +371,7 @@ admin.get('/users', async (c) => {
   const dir = ascending ? 'ASC' : 'DESC';
   const list = await rows<UserRow>(
     db,
-    `SELECT u.id, u.email, u.name, u.created_at, u.last_access_at, u.role, u.suspended_at,
+    `SELECT u.id, u.email, u.name, u.phone, u.cep, u.city, u.state, u.created_at, u.last_access_at, u.role, u.suspended_at,
             u.deletion_requested_at
      FROM users u WHERE ${filter}${status ? ' AND ' + STATUS_FILTERS[status] : ''}
      ORDER BY ${sortColumn} ${dir} NULLS LAST, u.id ${dir}
@@ -386,6 +393,11 @@ admin.get('/users', async (c) => {
       id: u.id,
       email: u.email,
       name: u.name,
+      phone: u.phone,
+      cep: u.cep,
+      city: u.city,
+      state: u.state,
+      region: regionOf(u.state),
       createdAt: u.created_at,
       lastAccessAt: u.last_access_at,
       role: u.role,
@@ -435,6 +447,11 @@ async function readUser(client: Db, id: number) {
     id: u.id,
     email: u.email,
     name: u.name,
+    phone: u.phone,
+    cep: u.cep,
+    city: u.city,
+    state: u.state,
+    region: regionOf(u.state),
     createdAt: u.created_at,
     lastAccessAt: u.last_access_at,
     role: u.role,

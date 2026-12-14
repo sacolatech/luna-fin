@@ -150,7 +150,7 @@ describe('UserList', () => {
     const label = el.querySelector(`label[for="${input.id}"]`);
 
     expect(input.id).not.toBe('');
-    expect(text(label)).toBe('Buscar por e-mail ou nome');
+    expect(text(label)).toBe('Buscar por e-mail, nome, telefone ou cidade');
     expect(input.getAttribute('maxlength')).toBe('100');
   });
 

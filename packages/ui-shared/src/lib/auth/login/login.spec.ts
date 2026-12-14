@@ -36,7 +36,7 @@ describe('Login', () => {
     submit(el);
     fixture.detectChanges();
     http.expectNone(`${API}/auth/login`);
-    expect(el.textContent).toContain('Informe um e-mail válido.');
+    expect(el.textContent).toContain('Informe o seu e-mail ou o telefone com DDD.');
   });
 
   it('entra e navega para a página inicial', async () => {

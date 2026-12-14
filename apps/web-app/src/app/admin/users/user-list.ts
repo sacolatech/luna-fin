@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import type { AdminUserCounts, AdminUserRow } from '@gefinc/core-models';
 import { EmptyView, ErrorView, Icon, LoadingView, Select, isOfflineProblem, messageFor, toProblem, type SelectOption } from '@gefinc/ui-shared';
 import type { Subscription } from 'rxjs';
+import { formatPhone, formatPlace } from './contact';
 import { AdminApi, type AdminSortDirection, type AdminUserSort, type AdminUserStatus } from '../admin.api';
 import { formatAdminDateTime } from '../admin-format';
 import { roleLabel, statusBadges, type StatusBadge } from '../admin-status';
@@ -46,7 +47,7 @@ const DIRECTION_OPTIONS: SelectOption[] = [
 
       <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <div>
-          <label class="gef-label" [attr.for]="searchId">Buscar por e-mail ou nome</label>
+          <label class="gef-label" [attr.for]="searchId">Buscar por e-mail, nome, telefone ou cidade</label>
           <input
             type="search"
             class="gef-input"
@@ -88,6 +89,7 @@ const DIRECTION_OPTIONS: SelectOption[] = [
             <thead>
               <tr>
                 <th scope="col">Usuário</th>
+                <th scope="col">Contato e local</th>
                 <th scope="col">Situação</th>
                 <th scope="col">Perfil</th>
                 <th scope="col">Criado em</th>
@@ -100,6 +102,10 @@ const DIRECTION_OPTIONS: SelectOption[] = [
                   <td>
                     <a class="font-medium text-gefinc-primary underline-offset-2 hover:underline" [routerLink]="['/admin/users', user.id]">{{ user.email }}</a>
                     <p class="text-caption text-gefinc-muted">{{ user.name || 'Sem nome' }}</p>
+                  </td>
+                  <td data-testid="contact">
+                    <p class="whitespace-nowrap">{{ phone(user.phone) }}</p>
+                    <p class="text-caption text-gefinc-muted">{{ place(user) }}</p>
                   </td>
                   <td data-testid="status">
                     <span class="flex flex-wrap gap-1">
@@ -146,6 +152,8 @@ export class UserList implements OnInit, OnDestroy {
 
   /** Texto do campo (a cada tecla). A busca só usa o que valeu depois da pausa: `appliedQuery`. */
   protected readonly search = signal('');
+  protected readonly phone = formatPhone;
+  protected readonly place = formatPlace;
   protected readonly status = signal<'' | AdminUserStatus>('');
   protected readonly sort = signal<AdminUserSort>('createdAt');
   protected readonly direction = signal<AdminSortDirection>('desc');

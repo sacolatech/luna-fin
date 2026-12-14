@@ -4345,8 +4345,15 @@ export interface components {
              * @description Sem mínimo de tamanho (não pode ser vazia); máximo de 72 bytes em UTF-8
              */
             password: string;
-            /** @description Nome de exibição opcional */
+            /** @description Nome completo (nome e sobrenome) */
             name?: string | null;
+            /** @description Telefone com DDD (só números ou com máscara) */
+            phone?: string | null;
+            /** @description CEP com 8 números */
+            cep?: string | null;
+            city?: string | null;
+            /** @description Sigla do estado (UF) */
+            state?: string | null;
         };
         Credentials: {
             /** Format: email */
@@ -4371,6 +4378,11 @@ export interface components {
             email: string;
             /** @description Nome de exibição; nulo até o usuário informar */
             name?: string | null;
+            phone?: string | null;
+            cep?: string | null;
+            city?: string | null;
+            state?: string | null;
+            region?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** @description Conveniência de interface (mostrar o painel); a barreira de acesso é sempre do servidor. Ausente em clientes e respostas antigas. */
@@ -4435,6 +4447,11 @@ export interface components {
             /** Format: email */
             email: string;
             name?: string | null;
+            phone?: string | null;
+            cep?: string | null;
+            city?: string | null;
+            state?: string | null;
+            region?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -4494,6 +4511,11 @@ export interface components {
             /** Format: email */
             email: string;
             name?: string | null;
+            phone?: string | null;
+            cep?: string | null;
+            city?: string | null;
+            state?: string | null;
+            region?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */

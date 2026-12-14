@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { UserNotice } from '@gefinc/core-models';
 import { AuthApi, SessionService, SystemApi, messageFor, toProblem } from '../../api';
@@ -7,6 +7,15 @@ import { isoToBR } from '@gefinc/utils';
 import { switchMap } from 'rxjs';
 import { Icon } from '../../icons/icon';
 import { AuthCard } from '../auth-card';
+import { validPhone } from '../register/brazil';
+
+/** Aceita e-mail ou telefone com DDD (com ou sem máscara). */
+function emailOrPhone(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '').trim();
+  if (value === '') return null;
+  if (value.includes('@')) return Validators.email(control);
+  return validPhone(value) ? null : { emailOrPhone: true };
+}
 
 @Component({
   selector: 'gef-login',
@@ -61,15 +70,27 @@ import { AuthCard } from '../auth-card';
       }
       <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-3 sm:space-y-4" novalidate>
         <div>
-          <label class="gef-label" for="email">E-mail</label>
-          <input id="email" class="gef-input" type="email" autocomplete="username" formControlName="email" />
+          <label class="gef-label" for="email">E-mail ou telefone</label>
+          <input id="email" class="gef-input" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" formControlName="email" />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <p class="gef-field-error">Informe um e-mail válido.</p>
+            <p class="gef-field-error">Informe o seu e-mail ou o telefone com DDD.</p>
           }
         </div>
         <div>
           <label class="gef-label" for="password">Senha</label>
-          <input id="password" class="gef-input" type="password" autocomplete="current-password" formControlName="password" />
+          <div class="relative">
+            <input #pw id="password" class="gef-input pr-20" type="password" autocomplete="current-password" formControlName="password" />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 px-3 text-caption font-semibold text-gefinc-primary"
+              data-testid="toggle-password"
+              [attr.aria-pressed]="showPassword()"
+              aria-controls="password"
+              (click)="showPassword.set(!showPassword()); pw.type = showPassword() ? 'text' : 'password'"
+            >
+              {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
           @if (form.controls.password.touched && form.controls.password.invalid) {
             <p class="gef-field-error">Informe a senha.</p>
           }
@@ -101,9 +122,10 @@ export class Login implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, emailOrPhone]],
     password: ['', Validators.required],
   });
+  protected readonly showPassword = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly pendingDeletionDate = signal<string | null>(null);

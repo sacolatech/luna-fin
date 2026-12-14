@@ -1,7 +1,8 @@
+import { STATE_REGION, normalizeCep, normalizePhone, regionOf } from '../brazil.js';
 import { Hono } from 'hono';
 import { db, one, pgCode, rows, tx, type Db } from '../db.js';
 import { dateInZone } from '../dates.js';
-import { ApiError, invalidField, notFound } from '../errors.js';
+import { ApiError, invalidField, notFound, validation } from '../errors.js';
 import { currentUser, maintenanceError, systemParams, type Ctx, type Env } from '../context.js';
 import {
   ACCESS_TTL_SECONDS,
@@ -48,6 +49,10 @@ interface UserRow {
   id: number;
   email: string;
   name: string | null;
+  phone: string | null;
+  cep: string | null;
+  city: string | null;
+  state: string | null;
   password_hash: string;
   created_at: Date;
   role: 'USER' | 'ADMIN' | 'ROOT';
@@ -59,7 +64,7 @@ interface UserRow {
   deletion_request_id: number | null;
 }
 
-const USER_COLUMNS = `id, email, name, password_hash, created_at, role, token_version, suspended_at,
+const USER_COLUMNS = `id, email, name, phone, cep, city, state, password_hash, created_at, role, token_version, suspended_at,
   deletion_requested_at, deletion_due_at, deletion_origin, deletion_request_id`;
 
 function profile(user: UserRow, notices?: unknown[]) {
@@ -67,6 +72,11 @@ function profile(user: UserRow, notices?: unknown[]) {
     id: user.id,
     email: user.email,
     name: user.name,
+    phone: user.phone,
+    cep: user.cep,
+    city: user.city,
+    state: user.state,
+    region: regionOf(user.state),
     createdAt: user.created_at.toISOString(),
     admin: user.role !== 'USER',
   };
@@ -199,6 +209,20 @@ auth.post('/register', async (c) => {
   const email = r.str('email');
   const password = r.str('password');
   const name = r.str('name');
+  const phone = normalizePhone(r.str('phone'));
+  const cep = normalizeCep(r.str('cep'));
+  const cityRaw = r.str('city');
+  const stateRaw = r.str('state');
+  r.notBlank('name', name, 'Informe o seu nome completo.');
+  if (name !== null && name.trim() !== '' && name.trim().split(/\s+/).length < 2) {
+    r.fail('name', 'Informe o nome completo (nome e sobrenome).');
+  }
+  if (phone === null) r.fail('phone', 'Informe um telefone válido com DDD.');
+  if (cep === null) r.fail('cep', 'Informe um CEP válido (8 números).');
+  r.notBlank('city', cityRaw, 'Informe a sua cidade.');
+  r.maxLen('city', cityRaw, 80, 'Nome de cidade muito longo.');
+  const state = stateRaw === null ? null : stateRaw.trim().toUpperCase();
+  if (state === null || !STATE_REGION[state]) r.fail('state', 'Escolha o seu estado.');
   r.notBlank('email', email, 'Informe o e-mail.');
   if (email !== null && email.trim() !== '' && !EMAIL_RE.test(email)) r.fail('email', 'E-mail inválido.');
   r.maxLen('email', email, 254, 'E-mail muito longo.');
@@ -223,12 +247,16 @@ auth.post('/register', async (c) => {
       if (await one(client, 'SELECT 1 FROM users WHERE lower(email) = lower($1)', [normalized])) {
         throw emailTaken();
       }
+      if (await one(client, 'SELECT 1 FROM users WHERE phone = $1', [phone])) {
+        throw validation().field('phone', 'Este telefone já está cadastrado.');
+      }
       const cleanName = name === null || name.trim() === '' ? null : name.trim();
       const created = await one<UserRow>(
         client,
-        `INSERT INTO users (email, name, password_hash, created_at) VALUES ($1, $2, $3, now())
+        `INSERT INTO users (email, name, password_hash, phone, cep, city, state, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, now())
          RETURNING ${USER_COLUMNS}`,
-        [normalized, cleanName, hash],
+        [normalized, cleanName?.replace(/\s+/g, ' ') ?? null, hash, phone, cep, cityRaw!.trim().replace(/\s+/g, ' '), state],
       );
       await client.query(
         `UPDATE invitations SET status = 'ACCEPTED', email = NULL, accepted_user_id = $2,
@@ -261,10 +289,13 @@ auth.post('/login', async (c) => {
   const ip = clientIp(c.req.raw.headers);
   await loginLimit(email!, ip);
   await eraseExpiredDeletions();
+  const asPhone = email!.includes('@') ? null : normalizePhone(email!);
   const user = await one<UserRow>(
     db,
-    `SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = lower($1)`,
-    [email!.trim()],
+    asPhone
+      ? `SELECT ${USER_COLUMNS} FROM users WHERE phone = $1`
+      : `SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = lower($1)`,
+    [asPhone ?? email!.trim()],
   );
   const matches = await passwordMatches(password!, user?.password_hash);
   if (!user || !matches) {

@@ -10,6 +10,7 @@ import { roleLabel, statusBadges, type StatusBadge } from '../admin-status';
 import { ActionDialog, type ActionDialogResult } from './action-dialog';
 import { DeletionDialog } from './deletion-dialog';
 import { EmailChangeDialog } from './email-change-dialog';
+import { formatCep, formatPhone, formatPlace } from './contact';
 import { PasswordResetDialog, type PasswordResetMode } from './password-reset-dialog';
 import { SessionList } from './session-list';
 
@@ -157,6 +158,9 @@ const ACTIONS: Record<ActionKind, ActionConfig> = {
                 }
               </dd>
             </div>
+            <div><dt class="text-caption text-gefinc-muted">Telefone</dt><dd data-testid="phone">{{ phone(u.phone) }}</dd></div>
+            <div><dt class="text-caption text-gefinc-muted">CEP</dt><dd data-testid="cep">{{ cep(u.cep) }}</dd></div>
+            <div><dt class="text-caption text-gefinc-muted">Cidade, estado e região</dt><dd data-testid="place">{{ place(u) }}</dd></div>
             <div><dt class="text-caption text-gefinc-muted">Criado em</dt><dd data-testid="created-at">{{ date(u.createdAt) }}</dd></div>
             <div><dt class="text-caption text-gefinc-muted">Último acesso</dt><dd data-testid="last-access">{{ u.lastAccessAt ? date(u.lastAccessAt) : 'Nunca acessou' }}</dd></div>
           </dl>
@@ -404,6 +408,9 @@ export class UserDetail implements OnInit, OnDestroy {
   protected readonly deletionBusy = signal(false);
   protected readonly deletionError = signal<string | null>(null);
 
+  protected readonly phone = formatPhone;
+  protected readonly cep = formatCep;
+  protected readonly place = formatPlace;
   protected readonly emailChangeOpen = signal(false);
   protected readonly emailChangeBusy = signal(false);
   protected readonly emailChangeError = signal<string | null>(null);
