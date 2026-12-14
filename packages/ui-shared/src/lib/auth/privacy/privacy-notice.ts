@@ -4,7 +4,8 @@ import { Icon } from '../../icons/icon';
 import { AuthCard } from '../auth-card';
 
 /**
- * Aviso de privacidade (rota pública `/privacidade`): o que a sessão guarda (IP e tipo de dispositivo e
+ * Aviso de privacidade (rota pública `/privacidade`): os dados do cadastro (nome, e-mail, telefone, CEP, cidade e
+ * estado), quem vê e até quando; o que a sessão guarda (IP e tipo de dispositivo e
  * de navegador), para quê, por quanto tempo e como é apagado. Texto mínimo, sujeito à revisão do dono do
  * produto antes da publicação (FR-061, R7).
  */
@@ -21,8 +22,30 @@ import { AuthCard } from '../auth-card';
         <gef-icon name="chevron-left" [size]="16" />Voltar
       </a>
       <div class="space-y-6 text-body-base" data-testid="privacy-notice">
+        <section class="space-y-2" aria-labelledby="privacy-signup">
+          <h2 id="privacy-signup" class="text-title-md font-semibold">Dados do cadastro</h2>
+          <p>
+            Para criar a conta pedimos nome completo, e-mail, telefone com DDD, CEP, cidade e estado (a região sai
+            do estado). Guardamos esses dados para identificar você, permitir a entrada com e-mail ou telefone e
+            para a administração do Luna Fin saber quem usa o app e de onde.
+          </p>
+          <p>
+            Quem vê: só você e a administração do Luna Fin. A administração não vê os seus dados financeiros
+            (contas, lançamentos, saldos). Esses dados não são vendidos, não são usados para publicidade e não são
+            compartilhados.
+          </p>
+          <p>
+            Ao digitar o CEP, só o CEP é consultado no ViaCEP, um serviço gratuito, para preencher a cidade e o
+            estado. Nenhum outro dado seu é enviado para lá.
+          </p>
+          <p>
+            Por quanto tempo: enquanto a conta existir. Quando você exclui a conta, nome, e-mail, telefone, CEP,
+            cidade e estado são apagados junto com ela.
+          </p>
+        </section>
+
         <section class="space-y-2" aria-labelledby="privacy-what">
-          <h2 id="privacy-what" class="text-title-md font-semibold">O que guardamos</h2>
+          <h2 id="privacy-what" class="text-title-md font-semibold">O que guardamos das sessões</h2>
           <p>
             Cada vez que você entra, a sessão guarda o endereço IP e o tipo de dispositivo e de navegador usados
             (por exemplo, "Chrome em Windows"). Por isso não guardamos o texto completo que o navegador envia,
@@ -55,6 +78,10 @@ import { AuthCard } from '../auth-card';
           <p>
             Quando você exclui a conta, o IP e o dispositivo ligados a você são apagados. Os dados de visitantes
             são apagados automaticamente depois de 90 dias.
+          </p>
+          <p>
+            Tentativas de login com senha errada ficam guardadas por até um dia, sem o e-mail, o telefone ou o IP
+            em texto legível, só para bloquear quem tenta adivinhar senhas.
           </p>
         </section>
 

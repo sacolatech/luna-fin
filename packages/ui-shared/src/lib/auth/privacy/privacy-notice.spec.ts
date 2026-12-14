@@ -45,6 +45,18 @@ describe('PrivacyNoticePage', () => {
     expect(content).toContain('só atinge visitantes');
   });
 
+  it('explica os dados do cadastro, quem vê, o ViaCEP e que são apagados com a conta', async () => {
+    const { el } = await setup();
+    const content = text(el);
+    for (const field of ['nome completo', 'e-mail', 'telefone', 'CEP', 'cidade', 'estado']) {
+      expect(content).toContain(field);
+    }
+    expect(content).toContain('Quem vê: só você e a administração');
+    expect(content).toContain('não vê os seus dados financeiros');
+    expect(content).toContain('ViaCEP');
+    expect(content).toContain('apagados junto com ela');
+  });
+
   it('nunca guarda o texto bruto do navegador e diz isso', async () => {
     const { el } = await setup();
 

@@ -139,6 +139,9 @@ const STEP_FIELDS = [
           <button type="button" class="gef-btn-secondary w-full" data-testid="register-back" (click)="back()">Voltar</button>
         }
       </form>
+      <p class="mt-3 text-center text-caption text-gefinc-muted">
+        Veja como usamos os seus dados na <a class="gef-link" routerLink="/privacidade" data-testid="register-privacy">página de Privacidade</a>.
+      </p>
       <div class="mt-3 space-y-2 border-t border-gefinc-border pt-3 text-center sm:mt-4 sm:space-y-3 sm:pt-4">
         <p class="text-caption text-gefinc-muted">Já tem conta?</p>
         <a class="gef-btn-secondary block w-full text-center" routerLink="/login">Entrar</a>
