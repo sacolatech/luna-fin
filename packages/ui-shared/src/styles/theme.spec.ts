@@ -879,7 +879,7 @@ describe('theme.css - cabeçalho e rodapé fixos do painel (3ª rodada)', () => 
   });
 
   it('no celular a barra de gestos entra pela variável (o painel de baixo mantém o rodapé colado)', () => {
-    const start = css.indexOf('.gef-sheet-backdrop:not(.gef-sheet-backdrop-left) .gef-sheet {');
+    const start = css.indexOf('.gef-sheet-backdrop:not(.gef-sheet-backdrop-left):not(.gef-sheet-backdrop-right) .gef-sheet {');
     expect(start).toBeGreaterThan(-1);
     const mobile = css.slice(start, css.indexOf('}', start));
     expect(mobile).toContain('--gef-sheet-pb: calc(env(safe-area-inset-bottom) + 1rem)');

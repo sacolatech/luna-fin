@@ -688,7 +688,7 @@ table td {
     .gef-sheet-backdrop {
       @apply items-end p-0;
     }
-    .gef-sheet-backdrop:not(.gef-sheet-backdrop-left) .gef-sheet {
+    .gef-sheet-backdrop:not(.gef-sheet-backdrop-left):not(.gef-sheet-backdrop-right) .gef-sheet {
       @apply max-h-[85dvh] max-w-none rounded-b-none rounded-t-3xl;
       --gef-sheet-pb: calc(env(safe-area-inset-bottom) + 1rem);
       /* sobe da base, sem mudar a escala (os alvos de toque mantêm os 44 px durante a animação) */
@@ -722,6 +722,13 @@ table td {
   }
   .gef-sheet-left {
     @apply flex h-full max-h-none w-72 max-w-[85vw] flex-col overflow-hidden rounded-none rounded-r-2xl p-0;
+  }
+  /* Gaveta do menu pela direita (o botão do menu fica no canto direito do topo). */
+  .gef-sheet-backdrop-right {
+    @apply items-stretch justify-end p-0;
+  }
+  .gef-sheet-right {
+    @apply flex h-full max-h-none w-72 max-w-[85vw] flex-col overflow-hidden rounded-none rounded-l-2xl p-0;
   }
   /* Atalho "Minha conta" (avatar + nome); o nome é cortado com reticências quando falta espaço. */
   .gef-account-chip {

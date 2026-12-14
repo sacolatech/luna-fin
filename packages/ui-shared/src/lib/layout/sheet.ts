@@ -30,9 +30,9 @@ const FOCUSABLE =
   imports: [Icon],
   template: `
     @if (open()) {
-      <div class="gef-sheet-backdrop" [class.gef-sheet-backdrop-left]="side() === 'left'" role="presentation" (click)="onBackdrop($event)" (keydown)="onKeydown($event)">
-        <div #dialog class="gef-sheet" [class.gef-sheet-left]="side() === 'left'" [attr.role]="role()" aria-modal="true" [attr.aria-label]="heading()" [attr.aria-describedby]="describedBy()">
-          <header class="flex items-center justify-between gap-3" [class]="side() === 'left' ? 'shrink-0 border-b border-gefinc-border px-4 py-3' : 'gef-sheet-head'">
+      <div class="gef-sheet-backdrop" [class.gef-sheet-backdrop-left]="side() === 'left'" [class.gef-sheet-backdrop-right]="side() === 'right'" role="presentation" (click)="onBackdrop($event)" (keydown)="onKeydown($event)">
+        <div #dialog class="gef-sheet" [class.gef-sheet-left]="side() === 'left'" [class.gef-sheet-right]="side() === 'right'" [attr.role]="role()" aria-modal="true" [attr.aria-label]="heading()" [attr.aria-describedby]="describedBy()">
+          <header class="flex items-center justify-between gap-3" [class]="side() !== 'bottom' ? 'shrink-0 border-b border-gefinc-border px-4 py-3' : 'gef-sheet-head'">
             <h2 class="text-title-md font-bold text-gefinc-text">{{ heading() }}</h2>
             <button type="button" class="gef-icon-btn border border-gefinc-field-border" aria-label="Fechar" (click)="requestClose()">
               <gef-icon name="close" [size]="18" />
@@ -58,7 +58,7 @@ export class Sheet {
   readonly heading = input.required<string>();
   readonly open = input.required<boolean>();
   /** `bottom` (padrão) sobe da base da tela; `left` abre como gaveta lateral do menu. */
-  readonly side = input<'bottom' | 'left'>('bottom');
+  readonly side = input<'bottom' | 'left' | 'right'>('bottom');
   /** `alertdialog` para confirmações que exigem uma resposta (ex.: exclusão); o padrão é `dialog`. */
   readonly role = input<'dialog' | 'alertdialog'>('dialog');
   /** Seletor CSS do elemento que recebe o foco ao abrir; sem ele (ou sem correspondência), o primeiro focável. */

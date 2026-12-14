@@ -89,7 +89,7 @@ describe('Shell (menu lateral)', () => {
     expect(link.getAttribute('aria-label')).toBe('Minha conta — Ana Souza');
     expect(link.textContent).toContain('Ana Souza');
     expect(link.querySelector('gef-avatar')?.textContent?.trim()).toBe('A');
-    expect(chip.parentElement?.classList.contains('ml-auto')).toBe(true);
+    expect(chip.closest('.ml-auto')).not.toBeNull();
     expect(load).toHaveBeenCalled();
   });
 
@@ -107,8 +107,28 @@ describe('Shell (menu lateral)', () => {
     const topbar = el.querySelector('header.gef-topbar') as HTMLElement;
 
     expect(topbar.querySelector('button[aria-label="Abrir menu"]')?.classList.contains('lg:hidden')).toBe(true);
-    expect(topbar.querySelector('gef-logo')?.classList.contains('lg:hidden')).toBe(true);
-    expect(topbar.querySelector('gef-account-chip')?.classList.contains('lg:hidden')).toBe(false);
+    expect(topbar.querySelector('[data-testid="topbar-profile"]')?.classList.contains('lg:hidden')).toBe(true);
+    expect(topbar.querySelector('gef-account-chip')?.parentElement?.classList.contains('lg:block')).toBe(true);
+  });
+
+  it('como num app de banco: perfil à esquerda, menu à direita e "Olá, primeiro nome" só no painel', async () => {
+    const { fixture, el, router } = await setup();
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    const topbar = el.querySelector('header.gef-topbar') as HTMLElement;
+    const children = Array.from(topbar.children);
+    const profile = topbar.querySelector('[data-testid="topbar-profile"]') as HTMLAnchorElement;
+    expect(children[0]).toBe(profile);
+    expect(profile.getAttribute('href')).toBe('/settings');
+    expect(profile.getAttribute('aria-label')).toBe('Minha conta — Ana Souza');
+    expect(topbar.querySelector('[data-testid="greeting"]')?.textContent?.trim()).toBe('Olá, Ana');
+    const menu = topbar.querySelector('button[aria-label="Abrir menu"]') as HTMLElement;
+    expect(menu.closest('.ml-auto')).not.toBeNull();
+
+    await router.navigateByUrl('/settings');
+    fixture.detectChanges();
+    expect(topbar.querySelector('[data-testid="greeting"]')).toBeNull();
+    expect(topbar.querySelector('gef-logo')).not.toBeNull();
   });
 
   it('o atalho da barra do topo também marca a página atual', async () => {
@@ -196,7 +216,7 @@ describe('Shell (menu lateral)', () => {
     fixture.detectChanges();
 
     const drawer = el.querySelector('[role="dialog"]') as HTMLElement;
-    expect(drawer.classList.contains('gef-sheet-left')).toBe(true);
+    expect(drawer.classList.contains('gef-sheet-right')).toBe(true);
     const links = Array.from(drawer.querySelectorAll<HTMLAnchorElement>('a.gef-nav-link'));
     expect(links.map((l) => l.textContent?.trim())).toEqual(NAV_ITEMS.map((i) => i.label));
 

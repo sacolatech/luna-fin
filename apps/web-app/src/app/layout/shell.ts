@@ -1,6 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, startWith } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   AccountChip,
   Avatar,
@@ -133,12 +135,25 @@ function writeCollapsed(collapsed: boolean): void {
 
       <div class="flex min-w-0 flex-1 flex-col">
         <header class="gef-topbar">
-          <button type="button" class="gef-sidenav-toggle lg:hidden" aria-label="Abrir menu" (click)="drawerOpen.set(true)">
-            <gef-icon name="menu" [size]="22" />
-          </button>
-          <gef-logo class="shrink-0 lg:hidden" variant="full" [size]="28" />
+          <!-- Como num app de banco: o perfil à esquerda, o menu à direita e, no painel, a saudação pelo nome. -->
+          <a
+            class="shrink-0 rounded-full lg:hidden"
+            data-testid="topbar-profile"
+            [routerLink]="profileLink"
+            [attr.aria-label]="currentUser.displayName() ? 'Minha conta — ' + currentUser.displayName() : 'Minha conta'"
+          >
+            <gef-avatar [initial]="currentUser.initial()" />
+          </a>
+          @if (isHome()) {
+            <p class="min-w-0 truncate text-title-sm font-bold" data-testid="greeting">{{ greeting() }}</p>
+          } @else {
+            <gef-logo class="shrink-0 lg:hidden" variant="full" [size]="28" />
+          }
           <div class="ml-auto flex min-w-0 items-center gap-2">
-            <gef-account-chip class="min-w-0" [link]="profileLink" />
+            <div class="hidden min-w-0 lg:block"><gef-account-chip class="min-w-0" [link]="profileLink" /></div>
+            <button type="button" class="gef-sidenav-toggle lg:hidden" aria-label="Abrir menu" (click)="drawerOpen.set(true)">
+              <gef-icon name="menu" [size]="22" />
+            </button>
           </div>
         </header>
 
@@ -158,7 +173,7 @@ function writeCollapsed(collapsed: boolean): void {
       </div>
     </div>
 
-    <gef-sheet heading="Menu" side="left" [open]="drawerOpen()" (closed)="drawerOpen.set(false)">
+    <gef-sheet heading="Menu" side="right" [open]="drawerOpen()" (closed)="drawerOpen.set(false)">
       <div class="flex min-h-0 flex-1 flex-col">
         <a routerLink="/" class="mx-4 mb-1 inline-flex min-h-11 shrink-0 items-center self-start" aria-label="Luna Fin, ir para o painel" (click)="drawerOpen.set(false)" data-testid="drawer-logo">
           <gef-logo variant="full" [size]="34" />
@@ -201,6 +216,23 @@ export class Shell {
   protected readonly session = inject(SessionService);
   protected readonly currentUser = inject(CurrentUser);
   private readonly router = inject(Router);
+
+  /** Endereço atual (sem `?` e `#`): a saudação aparece só no painel (tela inicial). */
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url),
+      map((url) => url.split(/[?#]/)[0]),
+    ),
+    { initialValue: '/' },
+  );
+  protected readonly isHome = computed(() => this.path() === '/' || this.path() === '');
+  /** "Olá, Enzo": só o primeiro nome, como nos apps de banco. */
+  protected readonly greeting = computed(() => {
+    const first = this.currentUser.displayName()?.trim().split(/\s+/)[0];
+    return first ? `Olá, ${first}` : 'Olá!';
+  });
 
   protected readonly collapsed = signal(readCollapsed());
   protected readonly drawerOpen = signal(false);
