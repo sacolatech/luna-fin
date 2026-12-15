@@ -8,3 +8,4 @@ export * from './lib/transactions/transactions-page';
 export * from './lib/invoices/invoices-page';
 export * from './lib/invoices/cashflow-page';
 export * from './lib/transfers/transfers-page';
+export * from './lib/dashboard/month-compare';

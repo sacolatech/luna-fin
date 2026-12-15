@@ -4,9 +4,11 @@ import { InjectionToken } from '@angular/core';
 export interface AppPaths {
   transactions: string;
   accounts: string;
+  /** Tela de comparar meses (só no web por enquanto; sem ela o atalho do painel não aparece). */
+  compare?: string;
 }
 
 export const APP_PATHS = new InjectionToken<AppPaths>('APP_PATHS', {
   providedIn: 'root',
-  factory: () => ({ transactions: '/transactions', accounts: '/accounts' }),
+  factory: () => ({ transactions: '/transactions', accounts: '/accounts', compare: '/compare' }),
 });

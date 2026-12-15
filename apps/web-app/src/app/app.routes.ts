@@ -50,6 +50,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('@gefinc/ui-shared/pages').then((m) => m.InvoicesPage),
       },
       {
+        path: 'compare',
+        loadComponent: () => import('@gefinc/ui-shared/pages').then((m) => m.MonthCompare),
+      },
+      {
         path: 'cashflow',
         loadComponent: () => import('@gefinc/ui-shared/pages').then((m) => m.CashflowPage),
       },

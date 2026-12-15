@@ -72,9 +72,16 @@ const CARD_COLORS = ['#ff5a36', '#ff9a3c', '#ffcfb8', '#f59e0b', '#f43f5e'];
                 <p class="financial-value text-title-md font-extrabold">{{ money(toReceive(d)) }}</p>
               </a>
             </div>
-            <p class="text-caption text-gefinc-muted" data-indicator="total-month">
-              Total do mês <span class="financial-value font-semibold text-gefinc-text">{{ money(d.totalMonth) }}</span>
-            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-caption text-gefinc-muted" data-indicator="total-month">
+                Total do mês <span class="financial-value font-semibold text-gefinc-text">{{ money(d.totalMonth) }}</span>
+              </p>
+              @if (paths.compare; as compare) {
+                <a class="gef-btn-secondary gef-btn-inline" data-testid="compare-link" [routerLink]="compare" [queryParams]="{ b: month() }">
+                  <gef-icon name="cashflow" [size]="16" />Comparar com o mês anterior
+                </a>
+              }
+            </div>
 
               <div class="grid gap-6 lg:grid-cols-2">
                 <div class="gef-card p-4">
