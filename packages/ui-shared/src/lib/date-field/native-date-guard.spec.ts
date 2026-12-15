@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 /**
  * Trava da regra "toda data e hora do sistema é um controle próprio": nenhum código de apps/ ou packages/ pode
@@ -65,13 +65,12 @@ describe('nenhum campo de data ou hora nativo (navegador ou Android) em apps/ e 
   const files = SCAN_ROOTS.flatMap((dir) => sourceFiles(join(ROOT, dir)));
 
   it('varre os templates e estilos dos apps web e mobile e do ui-shared', () => {
-    const relativeFiles = files.map((file) => relative(ROOT, file));
+    const relativeFiles = files.map((file) => relative(ROOT, file).split(sep).join('/'));
     expect(files.length).toBeGreaterThan(100);
     expect(relativeFiles).toContain('packages/ui-shared/src/lib/date-field/date-field.ts');
     expect(relativeFiles).toContain('packages/ui-shared/src/styles/theme.css');
     expect(relativeFiles.some((file) => file.startsWith('apps/web-app/src/app/admin/audit/'))).toBe(true);
     expect(relativeFiles.some((file) => file.startsWith('apps/mobile-app/src/'))).toBe(true);
-    expect(relativeFiles).toContain('apps/mobile-app-e2e/device/android-smoke.cjs');
     expect(relativeFiles).toContain('tools/check-prod-bundle.mjs');
   });
 

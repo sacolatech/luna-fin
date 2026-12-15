@@ -10,7 +10,7 @@ import { join, relative, sep } from 'node:path';
  */
 const PACKAGE_ROOT = join(__dirname, '..');
 const SRC_ROOT = __dirname;
-const DONUT = join('lib', 'charts', 'category-donut.ts');
+const DONUT = 'lib/charts/category-donut.ts';
 
 const MESSAGE = 'efeito colateral em ui-shared: liste o arquivo em sideEffects do package.json ou remova';
 const CHART_MESSAGE =
@@ -76,7 +76,7 @@ describe('sideEffects: false do ui-shared', () => {
   });
 
   it('chart.js só é importado em category-donut.ts', () => {
-    const offenders = files.filter((file) => !file.endsWith(DONUT) && importsChartJs(readFileSync(file, 'utf8'))).map(rel);
+    const offenders = files.filter((file) => rel(file) !== DONUT && importsChartJs(readFileSync(file, 'utf8'))).map(rel);
     expect({ message: CHART_MESSAGE, offenders }).toEqual({ message: CHART_MESSAGE, offenders: [] });
   });
 

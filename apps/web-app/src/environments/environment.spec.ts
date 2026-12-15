@@ -6,9 +6,11 @@ describe('environment', () => {
     expect(dev.apiUrl).toBe('/api/v1');
   });
 
-  it('aponta para a API publica por https em producao', () => {
-    expect(prod.apiUrl.startsWith('https://')).toBe(true);
+  it('em produção usa a API do próprio site (mesmo endereço https), nunca http nem localhost', () => {
+    // O site e a API são publicados juntos na Vercel: o caminho relativo herda o https do site.
+    expect(prod.apiUrl === '/api/v1' || prod.apiUrl.startsWith('https://')).toBe(true);
     expect(prod.apiUrl.endsWith('/api/v1')).toBe(true);
+    expect(prod.apiUrl).not.toContain('http://');
     expect(prod.apiUrl).not.toContain('localhost');
   });
 });
