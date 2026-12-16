@@ -567,6 +567,20 @@ a {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.app-link {
+  display: inline-block;
+  padding: 2px 0;
+  color: var(--orange-text);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.step-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 .install-desk {
   margin-top: 28px;
   color: var(--ink-soft);
