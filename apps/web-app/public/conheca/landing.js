@@ -1,39 +1,16 @@
-// Landing do Luna Fin: escolhe a aba do celular (Android/iPhone) e oferece o botão de instalar quando o navegador permite.
+// Landing do Luna Fin: põe primeiro o passo a passo do celular de quem abre e oferece o botão de instalar no Android.
 (function () {
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  if (tabs.length === 0) return;
-
-  function select(tab, focus) {
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-    if (focus) tab.focus();
-  }
-
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener('click', function () {
-      select(tab, false);
-    });
-    tab.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      e.preventDefault();
-      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      select(next, true);
-    });
-  });
-
-  // iPhone/iPad (inclusive iPad que se apresenta como Mac): já abre na aba do iPhone.
   var ua = navigator.userAgent || '';
   var isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if (isApple) select(document.getElementById('tab-iphone'), false);
+  var grid = document.querySelector('.install-grid');
+  var iphone = document.getElementById('card-iphone');
+  if (isApple && grid && iphone) grid.insertBefore(iphone, grid.firstChild);
 
-  // Android (Chrome, Edge, Samsung Internet): o navegador avisa quando dá para instalar; aí mostramos o botão.
+  // Chrome, Edge e Samsung Internet avisam quando dá para instalar; só então o botão aparece.
   var deferred = null;
   var button = document.getElementById('install-android');
   var done = document.getElementById('install-done');
+  if (!button || !done) return;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
