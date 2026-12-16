@@ -1,0 +1,472 @@
+/* Landing do Luna Fin: o topo é o "mundo" do ícone do app (degradê laranja com a gatinha preta); o resto é a noite. */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('/conheca/fonts/fredoka.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Jakarta';
+  src: url('/conheca/fonts/jakarta.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --peach: #ffb27a;
+  --ember: #ff6a2b;
+  --flame: #e8361b;
+  --cat: #160b07;
+  --cat-2: #24140d;
+  --milk: #fff6f1;
+  --dust: #c9b8ae;
+  --gradient: linear-gradient(140deg, var(--peach) 0%, var(--ember) 55%, var(--flame) 100%);
+  --display: 'Fredoka', 'Jakarta', system-ui, sans-serif;
+  --body: 'Jakarta', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pad: clamp(20px, 5vw, 56px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cat);
+  color: var(--milk);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--milk);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10;
+  background: var(--cat);
+  color: var(--milk);
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: 600 1.0625rem/1 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-dark {
+  background: var(--cat);
+  color: var(--milk);
+}
+.btn-dark:hover {
+  background: var(--cat-2);
+}
+.btn-ghost {
+  border-color: var(--cat);
+  color: var(--cat);
+}
+.btn-ghost:hover {
+  background: rgb(22 11 7 / 0.08);
+}
+.btn-orange {
+  background: var(--gradient);
+  color: var(--cat);
+}
+
+.link {
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Topo: dentro do ícone do app */
+.hero {
+  background: var(--gradient);
+  color: var(--cat);
+  padding: max(16px, env(safe-area-inset-top)) var(--pad) 0;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 1.375rem/1 var(--display);
+  text-decoration: none;
+}
+.brand img {
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgb(22 11 7 / 0.15);
+}
+.topbar-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgb(22 11 7 / 0.1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero-grid {
+  display: grid;
+  gap: 40px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-top: clamp(32px, 7vw, 72px);
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 9.5vw, 4.75rem);
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+}
+.lead {
+  margin-top: 20px;
+  font-size: clamp(1.0625rem, 2.6vw, 1.25rem);
+  max-width: 34ch;
+  color: rgb(22 11 7 / 0.86);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.fineprint {
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  color: rgb(22 11 7 / 0.75);
+}
+
+/* O celular com as orelhas da Luna por cima: o elemento marcante da página */
+.hero-phone {
+  position: relative;
+  justify-self: center;
+  width: min(300px, 78vw);
+  margin-top: 26px;
+}
+.ears {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -24px;
+  width: 88%;
+  fill: var(--cat);
+}
+.phone {
+  position: relative;
+  border: 10px solid var(--cat);
+  border-bottom: 0;
+  border-radius: 46px 46px 0 0;
+  background: var(--cat);
+  overflow: hidden;
+  height: min(560px, 120vw);
+  box-shadow: 0 30px 60px -20px rgb(80 20 0 / 0.55);
+}
+.phone img {
+  border-radius: 36px 36px 0 0;
+}
+
+/* Recursos */
+.features {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(56px, 10vw, 112px) var(--pad) 24px;
+  display: grid;
+  gap: clamp(64px, 10vw, 120px);
+}
+.feature {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.feature h3 {
+  font-size: clamp(1.875rem, 6vw, 2.75rem);
+  color: var(--peach);
+  max-width: 16ch;
+}
+.feature p {
+  margin-top: 14px;
+  max-width: 40ch;
+  color: var(--dust);
+}
+.shot {
+  margin: 0;
+  justify-self: center;
+  width: min(300px, 80vw);
+  height: min(460px, 106vw);
+  overflow: hidden;
+  border-radius: 34px;
+  border: 8px solid var(--cat-2);
+  box-shadow: 0 0 0 1px rgb(255 178 122 / 0.18);
+}
+
+/* Confiança */
+.trust {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(56px, 10vw, 104px) var(--pad);
+}
+.trust h2 {
+  font-size: clamp(2rem, 6.5vw, 3rem);
+  max-width: 16ch;
+}
+.trust ul {
+  list-style: none;
+  margin: 28px 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 22px;
+}
+.trust li {
+  padding-left: 22px;
+  border-left: 3px solid var(--ember);
+  color: var(--dust);
+  max-width: 52ch;
+}
+.trust strong {
+  display: block;
+  color: var(--milk);
+  font-weight: 700;
+}
+
+/* Instalar: volta ao laranja */
+.install {
+  background: var(--gradient);
+  color: var(--cat);
+  padding: clamp(56px, 10vw, 104px) var(--pad);
+  scroll-margin-top: 0;
+}
+.install > * {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.install h2 {
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+}
+.install-lead {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(22 11 7 / 0.12);
+  width: fit-content;
+  margin-left: max(0px, (100% - 640px) / 2);
+}
+.tabs button {
+  min-height: 46px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cat);
+  font: 600 1rem/1 var(--body);
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--cat);
+  color: var(--milk);
+}
+.panel {
+  margin-top: 26px;
+}
+.install-btn {
+  margin-bottom: 22px;
+}
+.install-done {
+  margin-bottom: 18px;
+  font-weight: 700;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 14px;
+}
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.0625rem;
+}
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cat);
+  color: var(--peach);
+  font: 600 1.125rem/1 var(--display);
+}
+.share-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-note {
+  margin-top: 26px;
+  font-size: 0.9375rem;
+  color: rgb(22 11 7 / 0.8);
+}
+
+/* Fechamento */
+.closing {
+  text-align: center;
+  padding: clamp(64px, 12vw, 120px) var(--pad);
+}
+.closing h2 {
+  font-size: clamp(2.25rem, 8vw, 3.75rem);
+  margin-bottom: 28px;
+}
+.closing p {
+  margin-top: 18px;
+  color: var(--dust);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 28px var(--pad) max(28px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(255 178 122 / 0.14);
+  color: var(--dust);
+  font-size: 0.9375rem;
+}
+.footer img {
+  border-radius: 8px;
+}
+.footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Telas largas: lado a lado */
+@media (min-width: 860px) {
+  .hero-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: end;
+  }
+  .hero-copy {
+    padding-bottom: 96px;
+  }
+  .hero-phone {
+    width: 320px;
+  }
+  .phone {
+    height: 600px;
+  }
+  .feature {
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+  .feature:nth-child(odd of .feature) .shot {
+    order: -1;
+  }
+  .shot {
+    width: 320px;
+    height: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn {
+    transition: none;
+  }
+}

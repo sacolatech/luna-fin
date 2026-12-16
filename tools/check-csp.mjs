@@ -5,7 +5,7 @@
 // produção; por isso o build da Vercel roda esta checagem e falha antes de publicar.
 // Uso: node tools/check-csp.mjs --dist <pasta do build> [--config vercel.json] [--write]
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -30,8 +30,22 @@ const inlineScripts = (html) =>
     (m) => m[1],
   );
 
-const html = readFileSync(join(values.dist, 'index.html'), 'utf8');
-const scripts = inlineScripts(html);
+// Todas as páginas .html do build (o app em index.html e páginas estáticas como /conheca/).
+const htmlFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? htmlFiles(join(dir, e.name))
+      : e.name.endsWith('.html')
+        ? [join(dir, e.name)]
+        : [],
+  );
+const scripts = [
+  ...new Set(
+    htmlFiles(values.dist).flatMap((f) =>
+      inlineScripts(readFileSync(f, 'utf8')),
+    ),
+  ),
+];
 // Hashes do build atual (obrigatórios) e das variantes com quebra de linha LF e CRLF (aceitas): o build feito no
 // Windows e o feito no Linux geram o mesmo index.html com quebras de linha diferentes.
 const expected = scripts.map(hash);
