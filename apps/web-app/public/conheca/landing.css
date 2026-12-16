@@ -1,7 +1,8 @@
 /*
  * Landing do Luna Fin (/conheca).
- * Direção: página clara e calma, como um extrato bem organizado. O laranja da marca aparece só nas ações e no
- * marcador de "hoje"; o elemento central é o calendário de vencimentos do mês, a coisa que o app resolve.
+ * Direção: a mesma noite quente do app (fundo quase preto puxado para o marrom, brilho laranja no topo), como um
+ * extrato bem organizado. O laranja aparece nas ações e no marcador de "hoje"; o elemento central é o calendário
+ * de vencimentos do mês, a coisa que o app resolve. Paleta tirada do tema escuro do app (theme.css).
  */
 @font-face {
   font-family: 'Fredoka';
@@ -17,17 +18,22 @@
 }
 
 :root {
-  --ink: #160b07;
-  --ink-soft: #3d2e27;
-  --muted: #6b5d55;
-  --paper: #ffffff;
-  --sand: #f6f1ed;
-  --line: #e6ddd7;
-  --orange: #ff5a1f;
-  --orange-text: #c2410c;
-  --ok: #166534;
-  --ok-bg: #e9f5ed;
-  --open-bg: #fff1e8;
+  /* nomes por papel: ink = texto, paper = fundo */
+  --ink: #fbf7f4;
+  --ink-soft: #e2d4cc;
+  --muted: #b5a59c;
+  --paper: #120b08;
+  --sand: #1b120d;
+  --card: #1f150f;
+  --card-head: #2a1b13;
+  --line: #36251c;
+  --orange: #ff5a36;
+  --orange-text: #ff9a70;
+  --peach: #ffcfb8;
+  --cat: #160b07;
+  --ok: #6ee7a0;
+  --ok-bg: rgb(110 231 160 / 0.12);
+  --open-bg: rgb(255 90 54 / 0.16);
   --display: 'Fredoka', 'Jakarta', system-ui, sans-serif;
   --body: 'Jakarta', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --wrap: 1200px;
@@ -53,6 +59,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--body);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -126,24 +133,25 @@ a {
 }
 .btn-primary {
   background: var(--orange);
-  color: var(--ink);
+  color: var(--cat);
 }
 .btn-primary:hover {
-  background: #ff7440;
+  background: #ff7552;
 }
 .btn-dark {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cat);
+  color: #fbf7f4;
 }
 .btn-dark:hover {
-  background: var(--ink-soft);
+  background: #2b1a12;
 }
 .btn-quiet {
-  background: var(--sand);
+  background: #2a1c15;
   color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .btn-quiet:hover {
-  background: #eee6e0;
+  background: #33231a;
 }
 .btn-small {
   min-height: 44px;
@@ -163,13 +171,13 @@ a {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(255 255 255 / 0.94);
+  background: rgb(18 11 8 / 0.95);
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
 }
 @supports (backdrop-filter: blur(8px)) {
   .site-header {
-    background: rgb(255 255 255 / 0.82);
+    background: rgb(18 11 8 / 0.78);
     backdrop-filter: blur(8px);
   }
 }
@@ -219,6 +227,11 @@ a {
 }
 
 /* Topo */
+.hero-glow {
+  background:
+    radial-gradient(ellipse 900px 480px at 78% 0%, rgb(255 90 54 / 0.26), transparent 70%),
+    radial-gradient(ellipse 700px 420px at 0% 10%, rgb(255 154 112 / 0.1), transparent 70%);
+}
 .hero {
   display: grid;
   gap: 48px;
@@ -251,8 +264,8 @@ a {
   align-self: start;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: 0 24px 48px -28px rgb(22 11 7 / 0.28);
+  background: var(--card);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 154 112 / 0.06);
   overflow: hidden;
 }
 .month-head {
@@ -261,7 +274,7 @@ a {
   align-items: flex-end;
   gap: 16px;
   padding: 22px 22px 18px;
-  background: var(--sand);
+  background: var(--card-head);
   border-bottom: 1px solid var(--line);
 }
 .month-name {
@@ -279,7 +292,7 @@ a {
 }
 .money {
   font: 600 1.625rem/1.1 var(--display);
-  color: var(--ink);
+  color: var(--peach);
   font-variant-numeric: tabular-nums;
 }
 .due-list {
@@ -298,7 +311,7 @@ a {
   padding: 12px 22px;
 }
 .due-list li + li:not(.today) {
-  border-top: 1px solid #f1ebe7;
+  border-top: 1px solid #2b1d15;
 }
 .day {
   grid-area: day;
@@ -413,8 +426,8 @@ a {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--orange);
+  color: var(--cat);
   font: 600 1.125rem/1 var(--display);
 }
 .how-steps h3 {
@@ -429,12 +442,14 @@ a {
 /* Telas do app */
 .screens {
   padding-block: var(--section);
-  background: var(--ink);
-  color: var(--paper);
+  background:
+    radial-gradient(ellipse 800px 360px at 50% 0%, rgb(255 90 54 / 0.14), transparent 70%),
+    #0c0705;
+  color: var(--ink);
 }
 .screens-lead {
   margin-top: 12px;
-  color: #c9bbb3;
+  color: var(--muted);
 }
 .screens-row {
   display: grid;
@@ -465,11 +480,11 @@ a {
 .screens-row figcaption {
   margin-top: 16px;
   font-size: 0.9375rem;
-  color: #c9bbb3;
+  color: var(--muted);
   max-width: 34ch;
 }
 .screens-row strong {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 /* Privacidade */
@@ -510,7 +525,7 @@ a {
 .install-card {
   padding: 28px;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--card);
   border: 1px solid var(--line);
 }
 .install-card h3 {
@@ -546,7 +561,8 @@ a {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--sand);
+  background: #33231a;
+  color: var(--peach);
   font: 600 1rem/1 var(--display);
 }
 .steps span {
@@ -634,7 +650,8 @@ a {
 
 /* Fechamento */
 .closing {
-  background: var(--orange);
+  color: var(--cat);
+  background: linear-gradient(120deg, #ff9a70 0%, var(--orange) 60%, #e8361b 100%);
   padding-block: clamp(56px, 8vw, 96px);
 }
 .closing-row {

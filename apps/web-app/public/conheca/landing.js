@@ -1,5 +1,13 @@
 // Landing do Luna Fin: põe primeiro o passo a passo do celular de quem abre e oferece o botão de instalar no Android.
 (function () {
+  // O endereço mostrado nos passos é o do próprio site: quando trocar o domínio, ele muda sozinho.
+  var host = location.host;
+  if (host && !/^(localhost|127\.0\.0\.1)(:|$)/.test(host)) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-host]'), function (a) {
+      a.textContent = host;
+    });
+  }
+
   var ua = navigator.userAgent || '';
   var isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var grid = document.querySelector('.install-grid');

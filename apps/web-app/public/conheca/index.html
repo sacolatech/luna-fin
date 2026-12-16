@@ -2,27 +2,46 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Luna Fin: saiba o que vence no mês antes da fatura chegar</title>
     <meta
       name="description"
       content="Anote seus gastos e veja contas, cartões e faturas do mês num lugar só. Grátis, no Android, no iPhone e no computador, sem pedir a senha do seu banco."
     />
-    <link rel="canonical" href="https://luna-fin.vercel.app/conheca/" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#120b08" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:url" content="https://luna-fin.vercel.app/conheca/" />
     <meta property="og:title" content="Luna Fin: saiba o que vence no mês" />
-    <meta property="og:description" content="Contas, cartões e faturas do mês num lugar só. Grátis, no celular e no computador." />
-    <meta property="og:image" content="https://luna-fin.vercel.app/icon-512.png" />
+    <meta
+      property="og:description"
+      content="Contas, cartões e faturas do mês num lugar só. Grátis, no celular e no computador."
+    />
+    <meta
+      property="og:image"
+      content="https://luna-fin.vercel.app/icon-512.png"
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Luna Fin" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/conheca/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/conheca/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/conheca/fonts/fredoka.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/conheca/fonts/jakarta.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/conheca/landing.css" />
     <script src="/conheca/landing.js" defer></script>
   </head>
@@ -48,78 +67,95 @@
     </header>
 
     <main id="conteudo">
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <h1 id="hero-title">Saiba o que vence no mês antes da fatura chegar.</h1>
-          <p class="hero-lead">
-            Anote seus gastos e o Luna Fin junta contas, cartões e faturas numa tela só. Você vê quanto ainda vai pagar e
-            em que dia.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/register">Criar conta grátis</a>
-            <a class="btn btn-quiet" href="#instalar">Instalar no celular</a>
+      <div class="hero-glow">
+        <section class="hero wrap" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 id="hero-title">
+              Saiba o que vence no mês antes da fatura chegar.
+            </h1>
+            <p class="hero-lead">
+              Anote seus gastos e o Luna Fin junta contas, cartões e faturas
+              numa tela só. Você vê quanto ainda vai pagar e em que dia.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/register">Criar conta grátis</a>
+              <a class="btn btn-quiet" href="#instalar">Instalar no celular</a>
+            </div>
+            <p class="hero-note">
+              Grátis. Funciona no Android, no iPhone e no computador.
+            </p>
           </div>
-          <p class="hero-note">Grátis. Funciona no Android, no iPhone e no computador.</p>
-        </div>
 
-        <figure class="month" aria-labelledby="month-caption">
-          <div class="month-head">
-            <div>
-              <p class="month-name">Dezembro</p>
-              <p class="month-sub">Hoje é dia 16</p>
+          <figure class="month" aria-labelledby="month-caption">
+            <div class="month-head">
+              <div>
+                <p class="month-name">Dezembro</p>
+                <p class="month-sub">Hoje é dia 16</p>
+              </div>
+              <div class="month-total">
+                <p>Falta pagar</p>
+                <p class="money">R$ 786,40</p>
+              </div>
             </div>
-            <div class="month-total">
-              <p>Falta pagar</p>
-              <p class="money">R$ 786,40</p>
-            </div>
-          </div>
-          <ol class="due-list">
-            <li class="is-done">
-              <span class="day">05</span>
-              <span class="what">Salário <small>Nubank</small></span>
-              <span class="amount in">+ R$ 5.200,00</span>
-              <span class="tag">Recebido</span>
-            </li>
-            <li class="is-done">
-              <span class="day">10</span>
-              <span class="what">Aluguel <small>Nubank</small></span>
-              <span class="amount">R$ 1.450,00</span>
-              <span class="tag">Pago</span>
-            </li>
-            <li class="today" aria-hidden="true"><span>hoje</span></li>
-            <li>
-              <span class="day">20</span>
-              <span class="what">Conta de luz <small>Itaú</small></span>
-              <span class="amount">R$ 154,00</span>
-              <span class="tag tag-open">A vencer</span>
-            </li>
-            <li>
-              <span class="day">22</span>
-              <span class="what"
-                ><img src="/banks/nubank.webp" alt="" width="20" height="20" />Fatura Cartão Nubank
-                <small>3 compras</small></span
-              >
-              <span class="amount">R$ 256,50</span>
-              <span class="tag tag-open">A vencer</span>
-            </li>
-            <li>
-              <span class="day">26</span>
-              <span class="what"
-                ><img src="/banks/inter.webp" alt="" width="20" height="20" />Fatura Inter <small>parcela 1 de 10</small></span
-              >
-              <span class="amount">R$ 276,00</span>
-              <span class="tag tag-open">A vencer</span>
-            </li>
-            <li>
-              <span class="day">28</span>
-              <span class="what">Internet <small>Itaú</small></span>
-              <span class="amount">R$ 99,90</span>
-              <span class="tag tag-open">A vencer</span>
-            </li>
-          </ol>
-          <figcaption id="month-caption">Exemplo: o mês de dezembro de uma pessoa usando o Luna Fin.</figcaption>
-        </figure>
-      </section>
+            <ol class="due-list">
+              <li class="is-done">
+                <span class="day">05</span>
+                <span class="what">Salário <small>Nubank</small></span>
+                <span class="amount in">+ R$ 5.200,00</span>
+                <span class="tag">Recebido</span>
+              </li>
+              <li class="is-done">
+                <span class="day">10</span>
+                <span class="what">Aluguel <small>Nubank</small></span>
+                <span class="amount">R$ 1.450,00</span>
+                <span class="tag">Pago</span>
+              </li>
+              <li class="today" aria-hidden="true"><span>hoje</span></li>
+              <li>
+                <span class="day">20</span>
+                <span class="what">Conta de luz <small>Itaú</small></span>
+                <span class="amount">R$ 154,00</span>
+                <span class="tag tag-open">A vencer</span>
+              </li>
+              <li>
+                <span class="day">22</span>
+                <span class="what"
+                  ><img
+                    src="/banks/nubank.webp"
+                    alt=""
+                    width="20"
+                    height="20"
+                  />Fatura Cartão Nubank <small>3 compras</small></span
+                >
+                <span class="amount">R$ 256,50</span>
+                <span class="tag tag-open">A vencer</span>
+              </li>
+              <li>
+                <span class="day">26</span>
+                <span class="what"
+                  ><img
+                    src="/banks/inter.webp"
+                    alt=""
+                    width="20"
+                    height="20"
+                  />Fatura Inter <small>parcela 1 de 10</small></span
+                >
+                <span class="amount">R$ 276,00</span>
+                <span class="tag tag-open">A vencer</span>
+              </li>
+              <li>
+                <span class="day">28</span>
+                <span class="what">Internet <small>Itaú</small></span>
+                <span class="amount">R$ 99,90</span>
+                <span class="tag tag-open">A vencer</span>
+              </li>
+            </ol>
+            <figcaption id="month-caption">
+              Exemplo: o mês de dezembro de uma pessoa usando o Luna Fin.
+            </figcaption>
+          </figure>
+        </section>
+      </div>
 
       <section class="how" id="como-funciona" aria-labelledby="how-title">
         <div class="wrap">
@@ -127,15 +163,24 @@
           <ol class="how-steps">
             <li>
               <h3>Cadastre suas contas e cartões</h3>
-              <p>Nubank, Itaú, Inter e mais de 50 bancos já aparecem com o logo. Para o cartão, informe o dia que fecha e o dia que vence.</p>
+              <p>
+                Nubank, Itaú, Inter e mais de 50 bancos já aparecem com o logo.
+                Para o cartão, informe o dia que fecha e o dia que vence.
+              </p>
             </li>
             <li>
               <h3>Anote cada gasto</h3>
-              <p>Valor, categoria e onde pagou. Compra parcelada você lança uma vez só, e as parcelas se espalham pelos meses.</p>
+              <p>
+                Valor, categoria e onde pagou. Compra parcelada você lança uma
+                vez só, e as parcelas se espalham pelos meses.
+              </p>
             </li>
             <li>
               <h3>Acompanhe o mês</h3>
-              <p>O app monta as faturas, mostra o que já foi pago, o que vence e onde o dinheiro está indo.</p>
+              <p>
+                O app monta as faturas, mostra o que já foi pago, o que vence e
+                onde o dinheiro está indo.
+              </p>
             </li>
           </ol>
         </div>
@@ -144,7 +189,9 @@
       <section class="screens" aria-labelledby="screens-title">
         <div class="wrap">
           <h2 id="screens-title">As telas que você vai usar</h2>
-          <p class="screens-lead">Imagens reais do app, com dados de exemplo.</p>
+          <p class="screens-lead">
+            Imagens reais do app, com dados de exemplo.
+          </p>
           <div class="screens-row">
             <figure>
               <img
@@ -154,7 +201,10 @@
                 loading="lazy"
                 alt="Painel do mês: saldo geral de R$ 12.192,00, contas Itaú e Nubank, R$ 786,40 a pagar e R$ 2.048,00 pagos."
               />
-              <figcaption><strong>Painel do mês.</strong> Saldo de todas as contas e o que falta pagar.</figcaption>
+              <figcaption>
+                <strong>Painel do mês.</strong> Saldo de todas as contas e o que
+                falta pagar.
+              </figcaption>
             </figure>
             <figure>
               <img
@@ -164,7 +214,10 @@
                 loading="lazy"
                 alt="Fatura do Cartão Nubank: total de R$ 256,50 com vencimento em 22/12/2026 e as compras da fatura."
               />
-              <figcaption><strong>Faturas.</strong> Cada compra no cartão cai na fatura do mês certo.</figcaption>
+              <figcaption>
+                <strong>Faturas.</strong> Cada compra no cartão cai na fatura do
+                mês certo.
+              </figcaption>
             </figure>
             <figure>
               <img
@@ -174,7 +227,10 @@
                 loading="lazy"
                 alt="Comparar meses: em dezembro foram gastos R$ 91,40 a mais que em novembro; a maior mudança foi em Compras."
               />
-              <figcaption><strong>Comparar meses.</strong> O que subiu e o que caiu em relação ao mês passado.</figcaption>
+              <figcaption>
+                <strong>Comparar meses.</strong> O que subiu e o que caiu em
+                relação ao mês passado.
+              </figcaption>
             </figure>
           </div>
         </div>
@@ -185,64 +241,136 @@
         <dl class="privacy-list">
           <div>
             <dt>Não pedimos a senha do seu banco</dt>
-            <dd>O Luna Fin não se conecta à sua conta bancária. Você anota os valores, e só isso fica guardado.</dd>
+            <dd>
+              O Luna Fin não se conecta à sua conta bancária. Você anota os
+              valores, e só isso fica guardado.
+            </dd>
           </div>
           <div>
             <dt>Só você vê seus lançamentos</dt>
-            <dd>Cada pessoa tem a própria conta, e o servidor confere quem está pedindo cada informação.</dd>
+            <dd>
+              Cada pessoa tem a própria conta, e o servidor confere quem está
+              pedindo cada informação.
+            </dd>
           </div>
           <div>
             <dt>Tentativas de senha são limitadas</dt>
-            <dd>Depois de várias senhas erradas o acesso trava por um tempo, para ninguém ficar adivinhando a sua.</dd>
+            <dd>
+              Depois de várias senhas erradas o acesso trava por um tempo, para
+              ninguém ficar adivinhando a sua.
+            </dd>
           </div>
           <div>
             <dt>Conexão criptografada</dt>
             <dd>Tudo viaja protegido entre o seu aparelho e o servidor.</dd>
           </div>
         </dl>
-        <p><a class="text-link" href="/privacidade">Ler o aviso de privacidade</a></p>
+        <p>
+          <a class="text-link" href="/privacidade"
+            >Ler o aviso de privacidade</a
+          >
+        </p>
       </section>
 
       <section class="install" id="instalar" aria-labelledby="install-title">
         <div class="wrap">
           <h2 id="install-title">Instale no celular</h2>
           <p class="install-lead">
-            O Luna Fin não precisa de loja de apps: ele vai direto do navegador para a sua tela inicial, com o ícone da Luna.
+            O Luna Fin não precisa de loja de apps: ele vai direto do navegador
+            para a sua tela inicial, com o ícone da Luna.
           </p>
           <div class="install-grid">
-            <article class="install-card" id="card-android" aria-labelledby="android-title">
+            <article
+              class="install-card"
+              id="card-android"
+              aria-labelledby="android-title"
+            >
               <h3 id="android-title">Android</h3>
-              <button type="button" class="btn btn-primary" id="install-android" hidden>Instalar agora</button>
-              <p class="install-done" id="install-done" role="status" hidden>Pronto, o Luna Fin está na sua tela inicial.</p>
+              <button
+                type="button"
+                class="btn btn-primary"
+                id="install-android"
+                hidden
+              >
+                Instalar agora
+              </button>
+              <p class="install-done" id="install-done" role="status" hidden>
+                Pronto, o Luna Fin está na sua tela inicial.
+              </p>
               <ol class="steps">
-                <li><span>Toque em <a class="app-link" href="/login">luna-fin.vercel.app</a> para abrir o app no Chrome.</span></li>
-                <li><span>Toque nos <strong>três pontinhos</strong>, no canto de cima.</span></li>
-                <li><span>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</span></li>
+                <li>
+                  <span
+                    >Toque em
+                    <a class="app-link" href="/login" data-host
+                      >luna-fin.vercel.app</a
+                    >
+                    para abrir o app no Chrome.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Toque nos <strong>três pontinhos</strong>, no canto de
+                    cima.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Escolha <strong>Instalar app</strong> ou
+                    <strong>Adicionar à tela inicial</strong>.</span
+                  >
+                </li>
               </ol>
             </article>
-            <article class="install-card" id="card-iphone" aria-labelledby="iphone-title">
+            <article
+              class="install-card"
+              id="card-iphone"
+              aria-labelledby="iphone-title"
+            >
               <h3 id="iphone-title">iPhone</h3>
               <ol class="steps">
                 <li>
                   <span
-                    >Toque em <a class="app-link" href="/login">luna-fin.vercel.app</a> para abrir o app no Safari.
-                    <small class="step-hint">Veio pelo Instagram? Toque nos três pontinhos e escolha Abrir no navegador.</small></span
+                    >Toque em
+                    <a class="app-link" href="/login" data-host
+                      >luna-fin.vercel.app</a
+                    >
+                    para abrir o app no Safari.
+                    <small class="step-hint"
+                      >Veio pelo Instagram? Toque nos três pontinhos e escolha
+                      Abrir no navegador.</small
+                    ></span
                   >
                 </li>
                 <li>
                   <span
                     >Toque em <strong>Compartilhar</strong>
-                    <svg class="share-icon" viewBox="0 0 24 24" role="img" aria-label="(quadrado com uma seta para cima)">
-                      <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
+                    <svg
+                      class="share-icon"
+                      viewBox="0 0 24 24"
+                      role="img"
+                      aria-label="(quadrado com uma seta para cima)"
+                    >
+                      <path
+                        d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"
+                      />
                     </svg>
                     na barra de baixo.</span
                   >
                 </li>
-                <li><span>Escolha <strong>Adicionar à Tela de Início</strong> e toque em <strong>Adicionar</strong>.</span></li>
+                <li>
+                  <span
+                    >Escolha <strong>Adicionar à Tela de Início</strong> e toque
+                    em <strong>Adicionar</strong>.</span
+                  >
+                </li>
               </ol>
             </article>
           </div>
-          <p class="install-desk">No computador, é só entrar em <a class="text-link" href="/login">luna-fin.vercel.app</a> pelo navegador.</p>
+          <p class="install-desk">
+            No computador, é só entrar em
+            <a class="text-link" href="/login" data-host>luna-fin.vercel.app</a>
+            pelo navegador.
+          </p>
         </div>
       </section>
 
@@ -251,23 +379,40 @@
         <div class="faq-list">
           <details>
             <summary>É grátis mesmo?</summary>
-            <p>Sim. Você cria a conta e usa todas as telas sem pagar nada e sem cadastrar cartão de crédito.</p>
+            <p>
+              Sim. Você cria a conta e usa todas as telas sem pagar nada e sem
+              cadastrar cartão de crédito.
+            </p>
           </details>
           <details>
             <summary>Preciso informar a senha do meu banco?</summary>
-            <p>Não. O Luna Fin não acessa sua conta bancária; você anota os gastos e ele organiza.</p>
+            <p>
+              Não. O Luna Fin não acessa sua conta bancária; você anota os
+              gastos e ele organiza.
+            </p>
           </details>
           <details>
             <summary>Funciona no iPhone?</summary>
-            <p>Funciona. Pelo Safari você coloca o Luna Fin na tela inicial e ele abre como um app, sem a barra do navegador.</p>
+            <p>
+              Funciona. Pelo Safari você coloca o Luna Fin na tela inicial e ele
+              abre como um app, sem a barra do navegador.
+            </p>
           </details>
           <details>
-            <summary>Posso usar no celular e no computador ao mesmo tempo?</summary>
-            <p>Pode. É a mesma conta: o que você anota no celular aparece no computador, e o contrário também.</p>
+            <summary>
+              Posso usar no celular e no computador ao mesmo tempo?
+            </summary>
+            <p>
+              Pode. É a mesma conta: o que você anota no celular aparece no
+              computador, e o contrário também.
+            </p>
           </details>
           <details>
             <summary>E se eu quiser apagar minha conta?</summary>
-            <p>Em Minha conta você pede a exclusão. A conta é apagada de vez depois de 30 dias, e até lá dá para desistir.</p>
+            <p>
+              Em Minha conta você pede a exclusão. A conta é apagada de vez
+              depois de 30 dias, e até lá dá para desistir.
+            </p>
           </details>
         </div>
       </section>
